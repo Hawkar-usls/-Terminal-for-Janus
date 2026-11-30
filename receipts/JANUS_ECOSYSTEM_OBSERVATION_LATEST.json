@@ -1,11 +1,11 @@
 {
   "schema": "janus.terminal.ecosystem_observation.v1",
-  "observed_at": "2026-11-23T20:19:55+00:00",
-  "sequence": 7,
-  "predecessor_sha256": "09b2b646cfcfbbec579b656a57ed3ea3c4182cdd5adf7b232679948ba6586ef9",
+  "observed_at": "2026-11-30T21:30:41+00:00",
+  "sequence": 8,
+  "predecessor_sha256": "960440838aca85179b5f186ad7910b492dd7d6bbf25c544749c5a1ec26d3835b",
   "source": "GITHUB_REST_PUBLIC_API",
   "source_pages_complete": 1,
-  "public_repository_count": 49,
+  "public_repository_count": 50,
   "public_repository_names": [
     "Hawkar-usls/-Terminal-for-Janus",
     "Hawkar-usls/AI-Cardputer-adv-A-Portable-AI-Assistant",
@@ -52,6 +52,7 @@
     "Hawkar-usls/janus-meta-registry",
     "Hawkar-usls/lineara.xyz",
     "Hawkar-usls/neuromorphic-vision-sensor",
+    "Hawkar-usls/oolite",
     "Hawkar-usls/player",
     "Hawkar-usls/tranception",
     "Hawkar-usls/vcmi",
@@ -172,13 +173,14 @@
   ],
   "unclassified_public": [
     "Hawkar-usls/Janus-Portal",
-    "Hawkar-usls/neuromorphic-vision-sensor"
+    "Hawkar-usls/neuromorphic-vision-sensor",
+    "Hawkar-usls/oolite"
   ],
   "counts": {
     "active_visible": 19,
     "candidates_visible": 10,
     "excluded_visible": 18,
-    "unclassified_visible": 2
+    "unclassified_visible": 3
   },
   "authority": {
     "github_listing_proves_runtime": false,
@@ -188,5 +190,5 @@
     "external_effect_authorized": false,
     "human_review_required_before_activation": true
   },
-  "observation_sha256": "960440838aca85179b5f186ad7910b492dd7d6bbf25c544749c5a1ec26d3835b"
+  "observation_sha256": "1a9af590935ff887b3179b10639681682e20c72dbfb86102505fb5e312ce19af"
 }

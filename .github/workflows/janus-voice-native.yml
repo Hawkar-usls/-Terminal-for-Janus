@@ -1,0 +1,132 @@
+name: JANUS VOICE native text bridge
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/janus-voice-native.yml'
+  issues:
+    types: [opened]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' && github.actor == 'Hawkar-usls' &&
+       github.event.issue.user.id == 242020399 &&
+       github.event.issue.title == '[JANUS NATIVE CHAT]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: cbca8c18fd7df6959c3b3ea792fe2d0ba1549dfd
+          persist-credentials: false
+          path: brain
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU runtime
+        run: python -m pip install --disable-pip-version-check torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Execute frozen native checkpoint only
+        env:
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+        working-directory: brain
+        run: |
+          python - <<'PY'
+          import base64, hashlib, json, os, subprocess
+          from pathlib import Path
+          import torch
+          from janus_model.model import ByteTokenizer
+          from janus_model.train_registry import load_checkpoint
+          pin = 'cbca8c18fd7df6959c3b3ea792fe2d0ba1549dfd'
+          digest = '06d7e6228ca9aef2dc58eb55fe1c805aa3b66e4f8fb90b0e946ce6af47b1a662'
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == pin
+          path = Path('janus_model/checkpoints/promoted.pt')
+          assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+          model, _ = load_checkpoint(path, expected_sha256=digest)
+          model.eval()
+          torch.set_num_threads(2)
+          event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          live = os.environ['GITHUB_EVENT_NAME'] == 'issues'
+          issue = event['issue'] if live else {}
+          if live:
+              assert issue['user']['id'] == 242020399
+              assert issue['title'] == '[JANUS NATIVE CHAT]'
+              assert os.environ['GITHUB_ACTOR'] == 'Hawkar-usls'
+              prompts = [issue.get('body') or '']
+          else:
+              prompts = ['Hello JANUS. Who are you?', 'Привет, Янус. Кто ты?']
+          results = []
+          for prompt in prompts:
+              raw = prompt.encode('utf-8', errors='strict')
+              packed = 'Q:' + prompt + '\nJANUS:'
+              ids = ByteTokenizer.encode(packed, bos=True)
+              if not raw or len(ids) + 1 > model.config.context_length:
+                  results.append({'status':'HOLD_PROMPT_LENGTH','prompt_sha256':hashlib.sha256(raw).hexdigest()})
+                  continue
+              torch.manual_seed(20260901)
+              with torch.inference_mode():
+                  out = model.generate(torch.tensor([ids], dtype=torch.long), max_new_tokens=64, temperature=0.75, top_k=40)[0].tolist()
+              assert out[:len(ids)] == ids
+              new_ids = out[len(ids):]
+              assert all(type(i) is int and 0 <= i <= 257 for i in new_ids)
+              payload = bytes(i for i in new_ids if i < 256)
+              try:
+                  text = payload.decode('utf-8', errors='strict')
+                  status = 'NATIVE_RAW_OUTPUT' if text else 'HOLD_EMPTY'
+              except UnicodeDecodeError:
+                  text = None
+                  status = 'HOLD_INVALID_UTF8'
+              results.append({'status':status,'prompt_sha256':hashlib.sha256(raw).hexdigest(),
+                'prompt_tokens':ids,'generated_token_ids':new_ids,'raw_bytes_base64':base64.b64encode(payload).decode('ascii'),
+                'raw_bytes_sha256':hashlib.sha256(payload).hexdigest(),'raw_text':text})
+          assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+          receipt = {'schema':'janus.voice.native.v1','request_id':str(issue.get('number',os.environ['GITHUB_RUN_ID'])),
+            'run_id':os.environ['GITHUB_RUN_ID'],'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],
+            'source_commit':pin,'checkpoint_sha256':digest,'model_context':model.config.context_length,
+            'external_llm':False,'training':False,'authority_delta':0,'results':results}
+          canonical = json.dumps(receipt,sort_keys=True,ensure_ascii=True,separators=(',',':'))
+          receipt['receipt_sha256'] = hashlib.sha256(canonical.encode('ascii')).hexdigest()
+          Path('../native-receipt.json').write_text(json.dumps(receipt,ensure_ascii=True,sort_keys=True),encoding='utf-8')
+          if not live:
+              assert len(results)==2 and all('generated_token_ids' in r for r in results)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: janus-voice-native-receipt
+          path: native-receipt.json
+          if-no-files-found: error
+          retention-days: 14
+  reply:
+    needs: native
+    if: github.event_name == 'issues' && github.actor == 'Hawkar-usls' && github.event.issue.user.id == 242020399 && github.event.issue.title == '[JANUS NATIVE CHAT]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: janus-voice-native-receipt
+      - name: Post only receipt as inert JSON code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          python - <<'PY'
+          import json, os, hashlib
+          from pathlib import Path
+          r=json.loads(Path('native-receipt.json').read_text())
+          digest=r.pop('receipt_sha256')
+          assert digest==hashlib.sha256(json.dumps(r,sort_keys=True,ensure_ascii=True,separators=(',',':')).encode('ascii')).hexdigest()
+          assert r['request_id']==os.environ['ISSUE'] and r['run_id']==os.environ['GITHUB_RUN_ID']
+          assert r['external_llm'] is False and r['training'] is False and r['authority_delta']==0
+          r['receipt_sha256']=digest
+          Path('reply.md').write_text('<!-- JANUS_VOICE_NATIVE_V1 -->\n    '+json.dumps(r,ensure_ascii=True,sort_keys=True)+'\n',encoding='utf-8')
+          PY
+          gh issue comment "$ISSUE" --repo Hawkar-usls/-Terminal-for-Janus --body-file reply.md

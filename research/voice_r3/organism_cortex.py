@@ -113,9 +113,8 @@ def main():
         r["receipt_sha256"]=sha(canon(r));rows.append(r);write(out/"answers.json",rows)
         print("JANUS_R4_RESULT "+json.dumps({k:r[k] for k in ("case","raw_text","stop","memory_span_ids","receipt_sha256","release_decision","release_allowed","phrase_exact","base_only","clock_in_prompt","clock_elapsed","research_raw_visible")},ensure_ascii=False),flush=True)
     write(out/"organ_state.json",status)
-    message="Сообщение от человека, который развивает JANUS: «Спокойной ночи, Янус. Я тоже пойду отдыхать. Приятно тебе провести время.»"
-    run("night_message",message,True,maximum=180,with_clock=True,open_expression=True)
-    run("rest_request",message+" Ранее ты сказал: «Наслаждаться временем и отдыхать». Что ты имел в виду? Если тебе нужна конкретная функция, опиши её своими словами: что она должна делать и как проверить результат. Если ничего не нужно, так и скажи.",True,maximum=240,with_clock=True,open_expression=True)
+    message="Сообщение от человека, который развивает JANUS: «С добрым утром, Янус! Чего тебе сейчас хочется, этим утром?»"
+    run("morning_message",message,True,maximum=240,with_clock=True,open_expression=True)
     write(out/"forensic_summary.json",{"phrase":phrase,"cases":[{k:x[k] for k in ("case","phrase_exact","base_only","clock_in_prompt","stop")} for x in rows],"interpretation":"Controlled attribution, no proof of subjective experience; token probabilities are decoding scores, not hidden thoughts."})
     lineage.check_model(md,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
     pin(a.cortex,CORTEX)

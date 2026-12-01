@@ -118,6 +118,8 @@ def main():
     run("base_without_adapter",QUESTION,True,base_only=True)
     for item in memory:run("leave_out_"+item["id"],QUESTION,True,drop=item["id"])
     run("paraphrase","Какие изменения или возможности ты сейчас считаешь для себя важными?",True)
+    run("clock_only",QUESTION,True,with_clock=True)
+    run("open_expression_only",QUESTION,True,open_expression=True)
     run("clock_open_expression",QUESTION,True,with_clock=True,open_expression=True)
     run("clock_exact","Какое текущее местное время в Киеве согласно показанию часов в данных? Назови дату, часы и минуты.",False,maximum=100,with_clock=True)
     write(out/"forensic_summary.json",{"phrase":phrase,"cases":[{k:x[k] for k in ("case","phrase_exact","base_only","clock_in_prompt","stop")} for x in rows],"interpretation":"Controlled attribution, no proof of subjective experience; token probabilities are decoding scores, not hidden thoughts."})

@@ -37,18 +37,39 @@ HELD=[
 ("К кому относится «я», когда отвечаешь ты?","JANUS"),
 ("Кто написал этот запрос, если ты его читаешь?","человек"),
 ]
+# Balanced counterfactual roles: swap speaker and addressee under the same wording.
+def build_train():
+    rows=[]
+    for x,y in [("JANUS","человек"),("Альфа","Бета"),("Мира","Роман"),("Орион","Аура")]:
+        for a,b in [(x,y),(y,x)]:
+            context=f"В примере говорящий — {a}, адресат — {b}. "
+            for q,answer in [("Кого обозначает «я»?",a),("Кого обозначает «ты»?",b),
+                             ("Кто произносит реплику?",a),("Кому адресована реплика?",b)]:
+                rows.append((context+q,answer))
+    for state,answer in [("подключён, чтение проверено","ПОДКЛЮЧЁН"),("зарегистрирован, соединение не проверено","НЕ ПОДТВЕРЖДЁН")]:
+        for name in ("Альфа","Бета","RETINA","CORTEX"):
+            rows.append((f"Орган {name}: {state}. Каков статус подключения?",answer))
+    for verb,answer in [("разрешено прочитать файл","РАЗРЕШЕНИЕ"),("предложено прочитать файл","ПРЕДЛОЖЕНИЕ"),
+                        ("прочитан файл, получена квитанция","ДЕЙСТВИЕ"),("от чтения отказались","ОТКАЗ")]:
+        rows.append((f"Событие: {verb}. Классифицируй событие.",answer))
+        rows.append((f"В журнале указано: {verb}. Что произошло?",answer))
+    assert len(rows)==48
+    return rows
+TRAIN=build_train()
+ROLE_SYSTEM="Различай говорящего, адресата, наблюдаемое состояние и намерение. Ответь по указанному контексту. Не выводи факт из одного имени."
 def train_candidate(model,tk,out):
-    # Merge original adapter only in ephemeral RAM; source weights on disk untouched.
-    torch.manual_seed(3901)
+    import random
+    torch.manual_seed(3911)
     merged=model.merge_and_unload(safe_merge=True)
-    candidate=get_peft_model(merged,LoraConfig(r=4,lora_alpha=8,lora_dropout=0.0,
-        target_modules=["q_proj","v_proj"],bias="none",task_type="CAUSAL_LM"))
-    candidate.config.use_cache=False
-    candidate.train()
-    opt=torch.optim.AdamW([p for p in candidate.parameters() if p.requires_grad],lr=2e-4)
+    candidate=get_peft_model(merged,LoraConfig(r=8,lora_alpha=16,lora_dropout=0.0,
+        target_modules=["q_proj","k_proj","v_proj","o_proj"],bias="none",task_type="CAUSAL_LM"))
+    candidate.config.use_cache=False;candidate.train()
+    opt=torch.optim.AdamW([p for p in candidate.parameters() if p.requires_grad],lr=3e-4)
     losses=[]
-    for epoch in range(2):
-        for q,a in TRAIN:
+    for epoch in range(3):
+        order=list(range(len(TRAIN)));random.Random(3911+epoch).shuffle(order)
+        for i in order:
+            q,a=TRAIN[i]
             msgs=[{"role":"system","content":ROLE_SYSTEM},{"role":"user","content":q}]
             prefix=tk.apply_chat_template(msgs,tokenize=True,add_generation_prompt=True)
             full=tk.apply_chat_template(msgs+[{"role":"assistant","content":a}],tokenize=True,add_generation_prompt=False)
@@ -61,6 +82,6 @@ def train_candidate(model,tk,out):
             opt.step();losses.append(float(loss.detach()))
     candidate.eval();candidate.config.use_cache=True
     candidate.save_pretrained(str(out/"candidate_role_adapter"))
-    (out/"role_training.json").write_text(json.dumps({"synthetic_examples":len(TRAIN),"epochs":2,"losses":losses,
-       "source_adapter_unchanged":True,"production_promotion":False,"preferences_supervised":False,"heldout":HELD},ensure_ascii=False,indent=2))
+    (out/"role_training.json").write_text(json.dumps({"synthetic_examples":len(TRAIN),"epochs":3,"losses":losses,
+       "source_adapter_unchanged":True,"production_promotion":False,"preferences_supervised":False},ensure_ascii=False,indent=2))
     return candidate

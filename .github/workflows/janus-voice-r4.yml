@@ -1,4 +1,4 @@
-name: JANUS VOICE R9.2 speech homeostasis
+name: JANUS VOICE R9.3 cognitive speech fusion
 on:
   pull_request:
     paths:
@@ -6,6 +6,7 @@ on:
       - 'research/voice_r3/demi_voice_gate.py'
       - 'research/voice_r3/self_reference.py'
       - 'research/voice_r3/speech_homeostasis.py'
+      - 'research/voice_r3/cognitive_fusion.py'
       - 'research/voice_r3/protected_self_exam.py'
       - '.github/workflows/janus-voice-r4.yml'
 permissions:
@@ -78,7 +79,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-voice-r9-2-speech-homeostasis
+          name: janus-voice-r9-3-cognitive-speech-fusion
           path: results/
           if-no-files-found: warn
           retention-days: 30

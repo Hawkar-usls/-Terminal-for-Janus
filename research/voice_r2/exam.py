@@ -2,6 +2,7 @@
 import argparse, codecs, collections, hashlib, itertools, json, math, os, re, subprocess
 from pathlib import Path
 import torch
+from functools import lru_cache
 from janus_model.model import ByteTokenizer
 from janus_model.train_registry import load_checkpoint
 
@@ -19,6 +20,7 @@ def utfstate(data):
     dec=codecs.getincrementaldecoder("utf-8")("strict")
     dec.decode(data,final=False)
     return dec.getstate()[0]
+@lru_cache(maxsize=8192)
 def allowed(pending,remaining):
     # Each allowed byte must preserve a legal UTF8 prefix AND leave room to complete it.
     good=[]
@@ -61,7 +63,7 @@ def ban_ngrams(ids,n):
     if not n or len(ids)<n-1:return []
     tail=ids[-(n-1):]
     return [ids[i+n-1] for i in range(len(ids)-n+1) if ids[i:i+n-1]==tail]
-def step(model,seq,profile,generated,pending,remaining):
+def step(model,seq,profile,generated,pending,remaining,trace=True):
     with torch.inference_mode():
         logits,_=model(torch.tensor([seq[-128:]],dtype=torch.long))
     raw=logits[0,-1].float()
@@ -72,7 +74,7 @@ def step(model,seq,profile,generated,pending,remaining):
             scaled[i]=scaled[i]/profile["penalty"] if scaled[i]>0 else scaled[i]*profile["penalty"]
     if profile["safe"]:
         mask=torch.zeros(258,dtype=torch.bool)
-        mask[allowed(pending,remaining)]=True
+        mask[allowed(pending,min(remaining,4))]=True
         mask[EOS]=not pending and len(generated)>=profile["minimum"]
         scaled=scaled.masked_fill(~mask,float("-inf"))
     elif len(generated)<profile["minimum"]: scaled[EOS]=float("-inf")
@@ -88,6 +90,7 @@ def step(model,seq,profile,generated,pending,remaining):
     if not torch.isfinite(scaled).any():return None,None
     probs=scaled.softmax(-1)
     token=int(torch.multinomial(probs,1).item())
+    if not trace:return token,None
     vals,idx=torch.topk(rawprob,5)
     entropy=lambda p:float(-(p*p.clamp_min(1e-30).log()).sum())
     trace=dict(token=token,raw_p=float(rawprob[token]),sampling_p=float(probs[token]),
@@ -100,7 +103,7 @@ def run(model,row,p,trace=True):
     torch.manual_seed(SEED);g=[];t=[];pending=b""
     stop="HOLD_CONTEXT_BUDGET" if limit<=0 else "MAX_NEW_TOKENS"
     for j in range(max(0,limit)):
-        tok,record=step(model,ids+g,p,g,pending,limit-j)
+        tok,record=step(model,ids+g,p,g,pending,limit-j,trace)
         if tok is None:stop="HOLD_NO_LEGAL_TOKEN";break
         g.append(tok)
         if trace:t.append(record)
@@ -135,7 +138,8 @@ def metrics(rows):
       TAIL27_COLLISION_PAIRS=sum(v*(v-1)//2 for v in freq.values()),
       QA_OVERLAP=sum(qa)/count,QA_METHOD="binary keyword cosine, Unicode regex length>=3",
       HOLD_RATE=sum(r["stop"].startswith("HOLD") for r in rows)/count,
-      FINAL_RATE=sum(r["final_text"] is not None for r in rows)/count)
+      FINAL_RATE=sum(r["final_text"] is not None for r in rows)/count,
+      REPLACEMENT_CHAR_RATE=sum("\ufffd" in r["diagnostic_text"] for r in rows)/count)
     m["SCORE"]=.3*(1-m["UTF8_ERR"])+.2*m["EOS_RATE"]+.2*(1-m["REP_4"])+.15*m["DISTINCT_2"]+.15*m["QA_OVERLAP"]
     return m
 def pairs(rows):
@@ -160,8 +164,8 @@ def main():
     def evaluate(name,p,previous=None,extra_gate=True):
         rows=[run(model,r,p) for r in corpus]
         m=metrics(rows);jsonl(out/(name+".jsonl"),rows)
-        accepted=previous is not None and m["SCORE"]>previous["SCORE"] and m["HOLD_RATE"]==0 and extra_gate
-        history.append(dict(phase=name,metrics=m,profile=p,accepted=accepted))
+        improved=previous is not None and m["SCORE"]>previous["SCORE"] and m["HOLD_RATE"]==0
+        history.append(dict(phase=name,metrics=m,profile=p,score_improved_vs_experimental_predecessor=improved,admission="NOT_ADMITTED_EXPERIMENTAL_ONLY"))
         dump(out/"phase_metrics.json",history)
         print(name,json.dumps(m),flush=True)
         return rows,m
@@ -198,6 +202,20 @@ def main():
         dump(out/(name+"_pairs.json"),pairs(rs))
     dump(out/"manual_review.json",[{k:r[k] for k in ("id","question","final_text","diagnostic_text","stop")}|{"coherence_1_to_5":None} for r in r5])
     assert digest(cp)==WEIGHTS
+    # Independent acceptance ledger: a failed phase never replaces the accepted reference.
+    reference=bm;ledger=[]
+    candidates=[("phase1_utf8_eos",m1,m1["UTF8_ERR"]==0 and m1["REPLACEMENT_CHAR_RATE"]==0 and m1["EOS_RATE"]>=.95 and m1["TRUNCATED_RATE"]<=.05),
+      ("phase2_adaptive",m2,False), # strict 80/48 is mandatory and impossible for unchanged R2
+      ("phase3_selected",m3,m3["DISTINCT_2"]>=bm["DISTINCT_2"] and m3["EOS_RATE"]>=bm["EOS_RATE"] and bm["REP_4"]>0 and m3["REP_4"]<=.7*bm["REP_4"]),
+      ("phase4_template",ma,False),("phase4_memory_fixture",mb,False), # no live Cortex proof
+      ("phase5_anti_collapse",m5,m5["TAIL27_COVERAGE"]==1 and m5["TAIL27_COLLISION_PAIRS"]==0 and m5["LAST27_ENTROPY"]>0)]
+    prerequisites=True
+    for name,m,gate in candidates:
+        accepted=prerequisites and gate and m["SCORE"]>reference["SCORE"] and m["HOLD_RATE"]==0
+        ledger.append(dict(phase=name,accepted=accepted,gate=gate,reference_score=reference["SCORE"],candidate_score=m["SCORE"],decision="ACCEPT_EXPERIMENTAL" if accepted else "ROLLBACK_OR_HOLD"))
+        if accepted:reference=m
+        prerequisites=prerequisites and accepted
+    dump(out/"admission_ledger.json",ledger)
     dump(out/"verdict.json",dict(status="NO_GO_PENDING_MANUAL_AND_MEMORY_CORTEX_EXAM",historical_exact=all(x["input_exact"] and x["output_exact"] for x in reg),
         reason=["strict 80/48 cannot retain R2","adaptive R2 tail limited","memory fixture not live Cortex","manual coherence not evaluated","sweep uses same development corpus; fresh blind exam needed"],
         phase1_gate=m1["UTF8_ERR"]==0 and m1["EOS_RATE"]>=.95 and m1["TRUNCATED_RATE"]<=.05,

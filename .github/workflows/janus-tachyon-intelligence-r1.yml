@@ -1,5 +1,11 @@
 name: JANUS TACHYON Intelligence Multiplier R1
 on:
+  push:
+    branches:
+      - research/janus-tachyon-intelligence-multiplier-r1
+    paths:
+      - 'research/voice_r3/tachyon_intelligence_multiplier.py'
+      - '.github/workflows/janus-tachyon-intelligence-r1.yml'
   pull_request:
     paths:
       - 'research/voice_r3/tachyon_intelligence_multiplier.py'

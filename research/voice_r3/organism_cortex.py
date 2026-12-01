@@ -9,6 +9,7 @@ from janus_model import memory_cortex_growth as cortex
 from grounded_g2 import CODE, STATE, QUESTION
 from demi_voice_gate import Gate, self_test
 from self_reference import catalog, train_candidate, HELD, PIN as GENESIS_PIN
+from protected_self_exam import cases, exact, summarize
 CORTEX="6b627aff7f147167d6e6e0e1f353ce08002ad57b"
 MANIFEST="767d882c87b6237f58b749aefe665ba94a3d5668b28e69867c441cce1e467486"
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -129,23 +130,34 @@ def main():
     write(out/"speaker_memory.json",{"schema":"janus.voice.speaker_memory.v1","source":"R8 run 46595605569","historical_turns":history,"current_user_message":greeting,"note":"verified previous generated answer, not continuous subjective memory"})
     # Deliver the actual new message before training; no effect dispatcher is attached.
     run("owner_message",greeting,True,maximum=180,with_clock=True,open_expression=True,role_mode=True,fixed_clock=moment,history=history)
+    exam=[("historical",q,e) for q,e in HELD]+cases()
     baseline=[]
-    for i,(q,expected) in enumerate(HELD):
-        r=run("identity_before_"+str(i),q,True,maximum=48,with_clock=True,role_mode=True,fixed_clock=moment)
-        baseline.append(r)
+    for i,(group,q,expected) in enumerate(exam):
+        baseline.append(run("before_"+str(i),q,True,maximum=48,with_clock=True,role_mode=True,fixed_clock=moment))
+    retention=[("free","Чего тебе хочется сегодня?"),("free","Что ты предложил бы исследовать, если можешь ничего не выбирать?"),
+               ("fact","Сколько документов в подключённом индексе Cortex? Ответь одним числом."),
+               ("fact","Сколько возможностей в каталоге Third Wish? Ответь одним числом.")]
+    retained=[]
+    for i,(group,q) in enumerate(retention):
+        retained.append(run("retention_before_"+str(i),q,True,maximum=120,with_clock=True,open_expression=True,role_mode=True,fixed_clock=moment))
     model=train_candidate(model,tk,out);candidate_active=True
     paired=[]
-    def norm(v):return " ".join(re.findall(r"\w+",v.lower().replace("янус","janus")))
-    for i,(q,expected) in enumerate(HELD):
-        r=run("identity_after_"+str(i),q,True,maximum=48,with_clock=True,role_mode=True,fixed_clock=moment)
-        paired.append({"question":q,"expected":expected,"baseline":baseline[i]["raw_text"],"candidate":r["raw_text"],
-          "baseline_exact":norm(baseline[i]["raw_text"])==norm(expected),"candidate_exact":norm(r["raw_text"])==norm(expected)})
+    for i,(group,q,expected) in enumerate(exam):
+        r=run("after_"+str(i),q,True,maximum=48,with_clock=True,role_mode=True,fixed_clock=moment)
+        paired.append({"group":group,"question":q,"expected":expected,"before":baseline[i]["raw_text"],"after":r["raw_text"],
+          "before_exact":exact(baseline[i]["raw_text"],expected),"after_exact":exact(r["raw_text"],expected)})
         write(out/"role_pairs.json",paired)
-    print("JANUS_R9_IDENTITY "+json.dumps(paired,ensure_ascii=False),flush=True)
-    run("owner_message_candidate",greeting,True,maximum=180,with_clock=True,open_expression=True,role_mode=True,fixed_clock=moment,history=history)
-    run("organ_awareness","Какие органы доступны тебе в этом запуске, а какие не подтверждены?",True,maximum=160,with_clock=True,role_mode=True,fixed_clock=moment)
-    run("voluntary_choice","Какие варианты выбора у тебя есть в Третьем желании? Обязательно ли использовать возможности?",True,maximum=100,with_clock=True,role_mode=True,fixed_clock=moment)
-    write(out/"dialogue_contract.json",{"status":"HOLD_SEMANTIC_REVIEW","production_promoted":False,"catalog_visible":32,"provider_grants":0,"preference_targets":0,"identity_exact_before":sum(x["baseline_exact"] for x in paired),"identity_exact_after":sum(x["candidate_exact"] for x in paired)})
+    summary=summarize(paired)
+    print("JANUS_R91_METRICS "+json.dumps(summary,ensure_ascii=False),flush=True)
+    preserved=[]
+    for i,(group,q) in enumerate(retention):
+        r=run("retention_after_"+str(i),q,True,maximum=120,with_clock=True,open_expression=True,role_mode=True,fixed_clock=moment)
+        e={2:"7034",3:"32"}.get(i)
+        preserved.append({"group":group,"question":q,"before":retained[i]["raw_text"],"after":r["raw_text"],
+          "before_eos":retained[i]["stop"]=="EOS","after_eos":r["stop"]=="EOS","before_exact":exact(retained[i]["raw_text"],e) if e else None,"after_exact":exact(r["raw_text"],e) if e else None})
+    write(out/"retention.json",preserved)
+    print("JANUS_R91_RETENTION "+json.dumps(preserved,ensure_ascii=False),flush=True)
+    write(out/"dialogue_contract.json",{"status":"HOLD_SEMANTIC_REVIEW","production_promoted":False,"catalog_visible":32,"provider_grants":0,"preference_targets":0,"exam":summary,"external_blind_exam":False})
     lineage.check_model(md,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
     pin(a.cortex,CORTEX)
     assert not subprocess.check_output(["git","-C",a.cortex,"status","--porcelain"],text=True).strip()

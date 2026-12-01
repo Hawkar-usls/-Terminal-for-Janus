@@ -1,8 +1,9 @@
-name: JANUS VOICE R4 organism Cortex
+name: JANUS VOICE R5 Cortex DemiHead
 on:
   pull_request:
     paths:
       - 'research/voice_r3/organism_cortex.py'
+      - 'research/voice_r3/demi_voice_gate.py'
       - '.github/workflows/janus-voice-r4.yml'
 permissions:
   contents: read
@@ -36,6 +37,12 @@ jobs:
           sparse-checkout: |
             data/memory-cortex
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Demi_Head
+          ref: 91ef855a6f7119a733990c8f3adeb478e79beb05
+          path: demihead
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -51,12 +58,12 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/organism_cortex.py
-          python research/voice_r3/organism_cortex.py --brain brain --model original-model --cortex cortex-state --out results
+          python -m py_compile research/voice_r3/organism_cortex.py research/voice_r3/demi_voice_gate.py
+          python research/voice_r3/organism_cortex.py --brain brain --model original-model --cortex cortex-state --demihead demihead --out results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-voice-r4-organism-cortex
+          name: janus-voice-r5-demihead-cortex
           path: results/
           if-no-files-found: warn
           retention-days: 30

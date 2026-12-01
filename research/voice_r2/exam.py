@@ -152,7 +152,7 @@ def pairs(rows):
         out.append(dict(pair=[a["id"],b["id"]],first_divergence=k,late_divergence=bool(n and k/n>.5),shared_suffix=suffix))
     return out
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument("--brain",required=True);ap.add_argument("--corpus",required=True);ap.add_argument("--out",required=True)
+    ap=argparse.ArgumentParser();ap.add_argument("--brain",required=True);ap.add_argument("--corpus",required=True);ap.add_argument("--out",required=True);ap.add_argument("--baseline-only",action="store_true")
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True);corpus=json.loads(Path(a.corpus).read_text())
     brain=Path(a.brain);cp=brain/"janus_model/checkpoints/promoted.pt"
     assert subprocess.check_output(["git","-C",str(brain),"rev-parse","HEAD"],text=True).strip()==PIN
@@ -175,6 +175,9 @@ def main():
         hist=old["historical"]["results"][0]
         reg.append(dict(id=old["id"],input_exact=hist["prompt_tokens"]==new["input_tokens"],output_exact=hist["generated_token_ids"]==new["generated_tokens"],historical=hist))
     dump(out/"historical_replay.json",reg)
+    if a.baseline_only:
+        assert digest(cp)==WEIGHTS
+        return
     p1=dict(BASE,safe=True)
     r1,m1=evaluate("phase1_utf8_eos",p1,bm)
     # Explicit strict budget vs lossless adaptive reservation; no hidden truncation.

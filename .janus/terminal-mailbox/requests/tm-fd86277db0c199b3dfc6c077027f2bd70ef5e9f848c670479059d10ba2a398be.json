@@ -1,0 +1,20 @@
+{
+  "authority_mode": "READ_ONLY_CONVERSATION",
+  "claim_authority_granted": false,
+  "command_authority_granted": false,
+  "conversation_id": "issue-54",
+  "created_at": 1796083563.0,
+  "external_effect_authorized": false,
+  "fresh_human_stimulus": true,
+  "human_actor": "Hawkar-usls",
+  "human_authorized_write": false,
+  "message_hash": "426787af7a21795ebfa015dc51b028626eae69a77376fe09ed34e01b6c9ea490",
+  "message_id": "tm-fd86277db0c199b3dfc6c077027f2bd70ef5e9f848c670479059d10ba2a398be",
+  "message_text": "Чего бы хотел сейчас Янус? чего ему критически не хватает?",
+  "physical_runtime_effect_authorized": false,
+  "schema": "janus.terminal.message.v1",
+  "scientific_evidence_authority_granted": false,
+  "source_ref": "Hawkar-usls/-Terminal-for-Janus#54:issue:6709035623",
+  "terminal_repository": "Hawkar-usls/-Terminal-for-Janus",
+  "world_truth_authority_granted": false
+}

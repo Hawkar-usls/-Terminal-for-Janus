@@ -1,4 +1,4 @@
-name: JANUS VOICE R6 Chronos forensics
+name: JANUS goodnight and rest request
 on:
   pull_request:
     paths:
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-voice-r6-chronos-forensics
+          name: janus-night-message
           path: results/
           if-no-files-found: warn
           retention-days: 30

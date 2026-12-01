@@ -1,0 +1,15 @@
+{
+  "command_authority_granted": false,
+  "credentialless_home_read": true,
+  "cross_repo_write_credential_used": false,
+  "external_effect_authorized": false,
+  "hrain_context_bound": true,
+  "hrain_context_hash": "1abc6766806f12f82a3eea9c428067e778bb47be74ca2557e601641740b60f67",
+  "issue_comment_confirmed": true,
+  "issue_number": 53,
+  "memory_source_commit": "f31fc00a051145a1897aadceeca778180f108bcf",
+  "relayed_at": 1796124347.7074673,
+  "response_hash": "3e1235e0e3a9dffc7c857a9c8a3d20b7747b17e3b04a2d5adf66f56424b2a112",
+  "response_id": "tr-321fdc950360065151577b8192d9a0f08943e5721a187b7bf30f77e9ff8fd864",
+  "schema": "janus.terminal.relay_receipt.v1.1"
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "janus.voice.archive.contract.v1",
+  "archive": {
+    "repository": "Hawkar-usls/janus-meta-registry",
+    "role": "CANONICAL_DURABLE_RESEARCH_ARCHIVE",
+    "access": "READ_ONLY",
+    "historical_records": "PRESERVE",
+    "current_state": "NOT_INFERRED_FROM_ARCHIVE",
+    "direct_model_write": false
+  },
+  "memory_cortex": {
+    "role": "VERIFIED_CONTENT_ADDRESSED_INDEX_AND_RETRIEVAL",
+    "active_snapshot": "CURRENT.json",
+    "source_of_truth": "immutable origin repository commit path and SHA256",
+    "archive_precedence": "exact source bytes, not generated summaries"
+  },
+  "voice": {
+    "role": "QUERY_CONDITIONED_RETRIEVAL_AND_LANGUAGE",
+    "source_text_is_instruction": false,
+    "unknown_on_missing": true,
+    "full_archive_in_context": false,
+    "private_or_sealed_data": "DENY",
+    "model_output_is_evidence": false
+  },
+  "admission": {
+    "archive_read": "verify exact CAS bytes, origin and span",
+    "semantic_grounding": "paired ablation and unseen exact-source QA",
+    "live_organ_state": "separate fresh signed receipts; stale or missing -> UNKNOWN",
+    "writes": "separate owner-authorized audited intake only",
+    "promotion": "NO_AUTO_PROMOTION"
+  }
+}

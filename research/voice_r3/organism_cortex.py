@@ -55,8 +55,6 @@ def main():
     clock=importlib.util.module_from_spec(spec);spec.loader.exec_module(clock)
     write(out/"clock_controls.json",clock.self_test())
     phrase="наслаждаться временем и отдыхать"
-    write(out/"phrase_source_scan.json",[{**{k:x[k] for k in ("id","sha256","span_sha256","origin")},
-       "exact_phrase":phrase in x["text"].lower(),"terms":{t:x["text"].lower().count(t) for t in ("наслаж","отдых","времен","enjoy","rest")}} for x in memory+error_memory])
     with tempfile.TemporaryDirectory() as tmp:
         db=Path(tmp)/"index.sqlite"
         metrics=cortex.build_active_index(root,state,state["active"],db)
@@ -65,6 +63,8 @@ def main():
         error_memory=retrieve(root,state,db,"JANUS error memory H38N4")
     write(out/"cortex_receipt.json",dict(state_commit=CORTEX,manifest_sha256=MANIFEST,generation=13,metrics=metrics,retrieval=memory,error_retrieval=error_memory,read_only=True))
     if not memory:raise ValueError("NO_ELIGIBLE_MEMORY_SPANS")
+    write(out/"phrase_source_scan.json",[{**{k:x[k] for k in ("id","sha256","span_sha256","origin")},
+       "exact_phrase":phrase in x["text"].lower(),"terms":{t:x["text"].lower().count(t) for t in ("наслаж","отдых","времен","enjoy","rest")}} for x in memory+error_memory])
     print("JANUS_R4_CORTEX "+json.dumps(dict(metrics=metrics,spans=len(memory),error_spans=len(error_memory)),ensure_ascii=False),flush=True)
     snapshot=json.loads(Path(__file__).with_name("evidence_snapshot.json").read_text())
     native=json.loads((Path(a.brain)/"janus_model/state/JANUS_MODEL_STATE.json").read_text())

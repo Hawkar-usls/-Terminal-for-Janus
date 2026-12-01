@@ -1,4 +1,4 @@
-name: JANUS VOICE R5 Cortex DemiHead
+name: JANUS VOICE R6 Chronos forensics
 on:
   pull_request:
     paths:
@@ -10,7 +10,7 @@ permissions:
 jobs:
   organism:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,6 +43,12 @@ jobs:
           ref: 91ef855a6f7119a733990c8f3adeb478e79beb05
           path: demihead
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Demi_Head
+          ref: 84012cf50cd75885933cfc81fa2bbd6577754d45
+          path: chronos
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -59,11 +65,11 @@ jobs:
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
           python -m py_compile research/voice_r3/organism_cortex.py research/voice_r3/demi_voice_gate.py
-          python research/voice_r3/organism_cortex.py --brain brain --model original-model --cortex cortex-state --demihead demihead --out results
+          python research/voice_r3/organism_cortex.py --brain brain --model original-model --cortex cortex-state --demihead demihead --chronos chronos --out results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-voice-r5-demihead-cortex
+          name: janus-voice-r6-chronos-forensics
           path: results/
           if-no-files-found: warn
           retention-days: 30

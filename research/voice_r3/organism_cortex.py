@@ -10,6 +10,8 @@ from grounded_g2 import CODE, STATE, QUESTION
 from demi_voice_gate import Gate, self_test
 from self_reference import catalog, train_candidate, HELD, PIN as GENESIS_PIN
 from protected_self_exam import cases, exact, summarize
+from speech_homeostasis import route, router_controls, train_homeostasis, state_hash
+import time
 CORTEX="6b627aff7f147167d6e6e0e1f353ce08002ad57b"
 MANIFEST="767d882c87b6237f58b749aefe665ba94a3d5668b28e69867c441cce1e467486"
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -84,8 +86,14 @@ def main():
     md=Path(a.model)/"models/gen0002";lineage.check_model(md,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
     tk,b=base.tokenizer_and_base({});model=PeftModel.from_pretrained(b,str(md),is_trainable=False).to("cpu").eval()
     torch.set_num_threads(4);model.config.use_cache=True
+    voice=model;analysis=None;training_receipt=None
     rows=[];gates=[];candidate_active=False
-    def run(case,q,with_memory,maximum=200,expected=None,drop=None,base_only=False,with_clock=False,open_expression=False,role_mode=False,fixed_clock=None,history=None):
+    write(out/"router_controls.json",router_controls())
+    def run(case,q,with_memory,maximum=200,expected=None,drop=None,base_only=False,with_clock=False,open_expression=False,role_mode=False,fixed_clock=None,history=None,task_mode=None,force_analysis=False):
+        selected="analysis" if force_analysis else route(task_mode)
+        candidate_active=selected=="analysis"
+        model=analysis if candidate_active else voice
+        assert model is not None
         evidence=json.dumps(status,ensure_ascii=False)
         spans=[x for x in memory if x["id"]!=drop] if with_memory else []
         reading=clock.capture()
@@ -102,8 +110,10 @@ def main():
         ids=tk.apply_chat_template(msgs,tokenize=True,add_generation_prompt=True,return_tensors="pt")
         assert ids.shape[1]<=4096
         torch.manual_seed(4101)
+        cpu_start=time.process_time()
         with (model.disable_adapter() if base_only else contextlib.nullcontext()), torch.inference_mode():
             res=model.generate(ids,attention_mask=torch.ones_like(ids),max_new_tokens=maximum,do_sample=False,pad_token_id=tk.eos_token_id,use_cache=True,return_dict_in_generate=True,output_scores=True)
+        cpu_s=time.process_time()-cpu_start
         tokens=res.sequences[0,ids.shape[1]:].tolist()
         trace=[]
         for i,(token,score) in enumerate(zip(tokens,res.scores)):
@@ -118,10 +128,10 @@ def main():
         post=gate.after(case,text,r["stop"],pre,expected)
         gates.append({"pre":pre,"post":post});write(out/"demihead_receipts.json",gates)
         r["generation_trace"]=trace;r["clock_start"]=reading;r["clock_elapsed"]=clock.elapsed(reading,clock.capture());r["base_only"]=base_only;r["adapter_enabled"]=not base_only;r["clock_in_prompt"]=with_clock;r["open_expression"]=open_expression;r["phrase_exact"]=phrase in text.lower();r["research_raw_visible"]=True
-        r["role_mode"]=role_mode;r["candidate_role_adapter"]=candidate_active;r["prompt_roles"]=[m["role"] for m in msgs];r["prompt_sha256"]=sha(canon(msgs));r["clock_in_context"]=fixed_clock or reading if with_clock else None
+        r["role_mode"]=role_mode;r["candidate_role_adapter"]=candidate_active;r["route"]=selected;r["task_mode"]=task_mode;r["generation_cpu_s"]=cpu_s;r["analysis_adapter_sha"]=training_receipt["analysis_adapter_sha"] if candidate_active else None;r["prompt_roles"]=[m["role"] for m in msgs];r["prompt_sha256"]=sha(canon(msgs));r["clock_in_context"]=fixed_clock or reading if with_clock else None
         r["demihead_pre"]=pre["sha256"];r["demihead_post"]=post["sha256"];r["release_allowed"]=post["release_allowed"];r["release_decision"]=post["decision"]
         r["receipt_sha256"]=sha(canon(r));rows.append(r);write(out/"answers.json",rows)
-        print("JANUS_R4_RESULT "+json.dumps({k:r[k] for k in ("case","raw_text","stop","memory_span_ids","receipt_sha256","release_decision","release_allowed","phrase_exact","base_only","clock_in_prompt","clock_elapsed","research_raw_visible","role_mode","candidate_role_adapter")},ensure_ascii=False),flush=True)
+        print("JANUS_R4_RESULT "+json.dumps({k:r[k] for k in ("case","raw_text","stop","memory_span_ids","receipt_sha256","release_decision","release_allowed","phrase_exact","base_only","clock_in_prompt","clock_elapsed","research_raw_visible","role_mode","candidate_role_adapter","route","generation_cpu_s")},ensure_ascii=False),flush=True)
         return r
     write(out/"organ_state.json",status)
     moment=clock.capture()
@@ -140,24 +150,34 @@ def main():
     retained=[]
     for i,(group,q) in enumerate(retention):
         retained.append(run("retention_before_"+str(i),q,True,maximum=120,with_clock=True,open_expression=True,role_mode=True,fixed_clock=moment))
-    model=train_candidate(model,tk,out);candidate_active=True
+    # Load a second identical source, never merge or train the original voice instance.
+    tk2,b2=base.tokenizer_and_base({})
+    fresh=PeftModel.from_pretrained(b2,str(md),is_trainable=False).to("cpu").eval()
+    analysis,training_receipt=train_homeostasis(voice,fresh,tk,out)
     paired=[]
     for i,(group,q,expected) in enumerate(exam):
-        r=run("after_"+str(i),q,True,maximum=48,with_clock=True,role_mode=True,fixed_clock=moment)
+        r=run("after_"+str(i),q,True,maximum=48,with_clock=True,role_mode=True,fixed_clock=moment,task_mode="structured_analysis")
         paired.append({"group":group,"question":q,"expected":expected,"before":baseline[i]["raw_text"],"after":r["raw_text"],
-          "before_exact":exact(baseline[i]["raw_text"],expected),"after_exact":exact(r["raw_text"],expected)})
+          "before_exact":exact(baseline[i]["raw_text"],expected),"after_exact":exact(r["raw_text"],expected),
+          "cpu_before":baseline[i]["generation_cpu_s"],"cpu_after":r["generation_cpu_s"]})
         write(out/"role_pairs.json",paired)
     summary=summarize(paired)
-    print("JANUS_R91_METRICS "+json.dumps(summary,ensure_ascii=False),flush=True)
+    print("JANUS_R92_METRICS "+json.dumps(summary,ensure_ascii=False),flush=True)
     preserved=[]
     for i,(group,q) in enumerate(retention):
-        r=run("retention_after_"+str(i),q,True,maximum=120,with_clock=True,open_expression=True,role_mode=True,fixed_clock=moment)
+        r=run("retention_routed_"+str(i),q,True,maximum=120,with_clock=True,open_expression=True,role_mode=True,fixed_clock=moment,task_mode="free" if group=="free" else "unknown")
+        probe=run("retention_analysis_only_"+str(i),q,True,maximum=120,with_clock=True,open_expression=True,role_mode=True,fixed_clock=moment,force_analysis=True)
         e={2:"7034",3:"32"}.get(i)
-        preserved.append({"group":group,"question":q,"before":retained[i]["raw_text"],"after":r["raw_text"],
-          "before_eos":retained[i]["stop"]=="EOS","after_eos":r["stop"]=="EOS","before_exact":exact(retained[i]["raw_text"],e) if e else None,"after_exact":exact(r["raw_text"],e) if e else None})
+        preserved.append({"group":group,"question":q,"before":retained[i]["raw_text"],"routed":r["raw_text"],"analysis_only":probe["raw_text"],
+          "routed_token_identical":retained[i]["output_ids"]==r["output_ids"],"routed_prompt_identical":retained[i]["prompt_sha256"]==r["prompt_sha256"],
+          "before_eos":retained[i]["stop"]=="EOS","routed_eos":r["stop"]=="EOS","analysis_only_eos":probe["stop"]=="EOS",
+          "before_exact":exact(retained[i]["raw_text"],e) if e else None,"routed_exact":exact(r["raw_text"],e) if e else None,
+          "analysis_exact":exact(probe["raw_text"],e) if e else None})
     write(out/"retention.json",preserved)
-    print("JANUS_R91_RETENTION "+json.dumps(preserved,ensure_ascii=False),flush=True)
-    write(out/"dialogue_contract.json",{"status":"HOLD_SEMANTIC_REVIEW","production_promoted":False,"catalog_visible":32,"provider_grants":0,"preference_targets":0,"exam":summary,"external_blind_exam":False})
+    print("JANUS_R92_RETENTION "+json.dumps(preserved,ensure_ascii=False),flush=True)
+    assert state_hash(voice)==training_receipt["source_voice_sha"]
+    write(out/"dialogue_contract.json",{"status":"HOLD_SEMANTIC_REVIEW","production_promoted":False,"catalog_visible":32,"provider_grants":0,"preference_targets":0,"exam":summary,"external_blind_exam":False,"voice_unchanged":True,
+        "explicit_mode_router":True,"native_aura_connected":False,"native_i0_connected":False,"routed_exact_tokens":sum(p["routed_token_identical"] for p in preserved),"retention_n":len(preserved)})
     lineage.check_model(md,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
     pin(a.cortex,CORTEX)
     assert not subprocess.check_output(["git","-C",a.cortex,"status","--porcelain"],text=True).strip()

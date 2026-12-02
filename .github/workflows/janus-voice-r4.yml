@@ -1,5 +1,8 @@
-name: JANUS VOICE ARMOR OF GOD R1
+name: JANUS ARMOR R2 cognitive immunity
 on:
+  push:
+    branches:
+      - research/janus-armor-r2-cognitive-immunity
   pull_request:
     paths:
       - 'research/voice_r3/organism_cortex.py'
@@ -8,6 +11,7 @@ on:
       - 'research/voice_r3/speech_homeostasis.py'
       - 'research/voice_r3/cognitive_fusion.py'
       - 'research/voice_r3/armor_binding.py'
+      - 'research/voice_r3/armor_cognitive_immunity.py'
       - 'research/voice_r3/protected_self_exam.py'
       - '.github/workflows/janus-voice-r4.yml'
 permissions:
@@ -73,6 +77,15 @@ jobs:
             data/Janus_OPIR_ANTIFUCK-v1.3.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 4ec27dd529b2be16dec245da26d16c0c627f78ef
+          path: tachyon-source
+          sparse-checkout: |
+            research/tachyon/chronos_native_r20.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -89,11 +102,11 @@ jobs:
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
           python -m py_compile research/voice_r3/organism_cortex.py research/voice_r3/demi_voice_gate.py
-          python research/voice_r3/organism_cortex.py --brain brain --model original-model --cortex cortex-state --demihead demihead --chronos chronos --genesis genesis --armor armor-source --out results
+          python research/voice_r3/organism_cortex.py --brain brain --model original-model --cortex cortex-state --demihead demihead --chronos chronos --genesis genesis --armor armor-source --tachyon tachyon-source --out results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-voice-armor-of-god-r1
+          name: janus-armor-r2-cognitive-immunity
           path: results/
           if-no-files-found: warn
           retention-days: 30

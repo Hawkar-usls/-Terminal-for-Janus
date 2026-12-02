@@ -1,4 +1,4 @@
-name: JANUS VOICE R9.3 cognitive speech fusion
+name: JANUS VOICE ARMOR OF GOD R1
 on:
   pull_request:
     paths:
@@ -7,6 +7,7 @@ on:
       - 'research/voice_r3/self_reference.py'
       - 'research/voice_r3/speech_homeostasis.py'
       - 'research/voice_r3/cognitive_fusion.py'
+      - 'research/voice_r3/armor_binding.py'
       - 'research/voice_r3/protected_self_exam.py'
       - '.github/workflows/janus-voice-r4.yml'
 permissions:
@@ -59,6 +60,19 @@ jobs:
           ref: 8a51fcbab9d5ec82d2d1d80d09ef64132f03cb0b
           path: genesis
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 3a991bf69ad042a8a9df3963b54d49d5ba01a77a
+          path: armor-source
+          sparse-checkout: |
+            data/JANUS-ARMOR-OF-GOD-CURRENT-AUTHORITY.json
+            data/JANUS-ARMOR-OF-GOD-FAITH-CRISIS-RETURN-MECHANISM-v2.0.json
+            data/JANUS-ARMOR-OF-GOD-ADVERSARIAL-RECOVERY-AND-ANTI-PARANOIA-v2.4.json
+            data/JANUS-ARMOR-OF-GOD-FUNDAMENTUM-EPISTEMIC-WITNESS-TRUTH-GUARD-v2.5.json
+            data/Janus_OPIR_ANTIFUCK-v1.3.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -75,11 +89,11 @@ jobs:
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
           python -m py_compile research/voice_r3/organism_cortex.py research/voice_r3/demi_voice_gate.py
-          python research/voice_r3/organism_cortex.py --brain brain --model original-model --cortex cortex-state --demihead demihead --chronos chronos --genesis genesis --out results
+          python research/voice_r3/organism_cortex.py --brain brain --model original-model --cortex cortex-state --demihead demihead --chronos chronos --genesis genesis --armor armor-source --out results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-voice-r9-3-cognitive-speech-fusion
+          name: janus-voice-armor-of-god-r1
           path: results/
           if-no-files-found: warn
           retention-days: 30

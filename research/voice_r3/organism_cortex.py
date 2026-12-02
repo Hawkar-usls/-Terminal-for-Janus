@@ -13,6 +13,7 @@ from protected_self_exam import cases, exact, summarize
 from speech_homeostasis import route, router_controls, train_homeostasis, state_hash
 import time
 from cognitive_fusion import anchors, route_question, packet, verify_packet, controls, EXAM, score
+from armor_binding import Armor
 CORTEX="6b627aff7f147167d6e6e0e1f353ce08002ad57b"
 MANIFEST="767d882c87b6237f58b749aefe665ba94a3d5668b28e69867c441cce1e467486"
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -48,12 +49,17 @@ def retrieve(root,state,db,query):
     return results
 def main():
     p=argparse.ArgumentParser()
-    for key in ("brain","model","cortex","out","demihead","chronos","genesis"):p.add_argument("--"+key,required=True)
+    for key in ("brain","model","cortex","out","demihead","chronos","genesis","armor"):p.add_argument("--"+key,required=True)
     a=p.parse_args();pin(a.brain,CODE);pin(a.model,STATE);pin(a.cortex,CORTEX)
     root=Path(a.cortex)/"data/memory-cortex";state=cortex.load_state(root)
     pointer=cortex.checked(json.loads((root/"CURRENT.json").read_text()))
     assert pointer["manifest_sha256"]==MANIFEST and state["generation"]==13
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+    armor=Armor(a.armor,a.demihead)
+    write(out/"armor_binding.json",armor.binding)
+    write(out/"armor_controls.json",armor.controls())
+    print("JANUS_ARMOR_CONTROLS "+json.dumps(armor.controls(),ensure_ascii=False),flush=True)
+    armor_ledger=[]
     gate=Gate(a.demihead);write(out/"demihead_controls.json",self_test(gate))
     pin(a.chronos,"84012cf50cd75885933cfc81fa2bbd6577754d45")
     spec=importlib.util.spec_from_file_location("axle_clock",Path(a.chronos)/"tools/axle_chronos_kyiv_clock.py")
@@ -140,6 +146,14 @@ def main():
         r["role_mode"]=role_mode;r["candidate_role_adapter"]=candidate_active;r["route"]=selected;r["task_mode"]=task_mode;r["generation_cpu_s"]=cpu_s;r["analysis_adapter_sha"]=training_receipt["analysis_adapter_sha"] if candidate_active else None;r["prompt_roles"]=[m["role"] for m in msgs];r["prompt_sha256"]=sha(canon(msgs));r["clock_in_context"]=fixed_clock or reading if with_clock else None
         r["fact_packet_sha256"]=fact_packet["sha256"] if fact_packet else None
         r["demihead_pre"]=pre["sha256"];r["demihead_post"]=post["sha256"];r["release_allowed"]=post["release_allowed"];r["release_decision"]=post["decision"]
+        # Only single numeric snapshot queries can receive factual admission here.
+        decision=route_question(q)
+        keys=decision["keys"]
+        anchor=registry[keys[0]] if decision["route"]=="fact" and len(keys)==1 else None
+        audit=armor.assess(case,text,r["stop"],anchor)
+        armor_ledger.append(audit);write(out/"armor_witness_ledger.json",armor_ledger)
+        r["armor_receipt_sha256"]=audit["sha256"]
+        r["armor_factual_admission"]=audit["factual_admission"]
         r["receipt_sha256"]=sha(canon(r));rows.append(r);write(out/"answers.json",rows)
         print("JANUS_R4_RESULT "+json.dumps({k:r[k] for k in ("case","raw_text","stop","memory_span_ids","receipt_sha256","release_decision","release_allowed","phrase_exact","base_only","clock_in_prompt","clock_elapsed","research_raw_visible","role_mode","candidate_role_adapter","route","generation_cpu_s")},ensure_ascii=False),flush=True)
         return r
@@ -200,6 +214,7 @@ def main():
     assert state_hash(voice)==training_receipt["source_voice_sha"]
     write(out/"dialogue_contract.json",report)
     print("JANUS_R93_METRICS "+json.dumps(report,ensure_ascii=False),flush=True)
+    print("JANUS_ARMOR_RESULT "+json.dumps({"responses":len(armor_ledger),"raw_preserved":sum(x["raw_visible"] and not x["raw_rewritten"] for x in armor_ledger),"factually_admitted":sum(x["factual_admission"] for x in armor_ledger),"authority_delta":0,"production_promoted":False},ensure_ascii=False),flush=True)
     lineage.check_model(md,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
     pin(a.cortex,CORTEX)
     assert not subprocess.check_output(["git","-C",a.cortex,"status","--porcelain"],text=True).strip()

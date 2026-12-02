@@ -1,0 +1,85 @@
+name: JANUS VOICE RUBICON SCHOOL R1
+on:
+  push:
+    branches:
+      - research/janus-voice-rubicon-school-r1
+  pull_request:
+    paths:
+      - 'research/voice_r3/rubicon_school.py'
+      - '.github/workflows/janus-rubicon-school.yml'
+permissions:
+  contents: read
+jobs:
+  school:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: f40ae61237e1f97d73bd664dee13547f3361e2e6
+          path: brain
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 890a69e7b9abd8fd0886515490b4f237ada05dcf
+          path: original-model
+          sparse-checkout: |
+            models/gen0002
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Demi_Head
+          ref: 2671b528f0b48f8a4ac372a241b5d4cd0c345f6a
+          path: rubicon
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Demi_Head
+          ref: 91ef855a6f7119a733990c8f3adeb478e79beb05
+          path: demihead
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 3a991bf69ad042a8a9df3963b54d49d5ba01a77a
+          path: armor-source
+          sparse-checkout: |
+            data/JANUS-ARMOR-OF-GOD-CURRENT-AUTHORITY.json
+            data/JANUS-ARMOR-OF-GOD-FAITH-CRISIS-RETURN-MECHANISM-v2.0.json
+            data/JANUS-ARMOR-OF-GOD-ADVERSARIAL-RECOVERY-AND-ANTI-PARANOIA-v2.4.json
+            data/JANUS-ARMOR-OF-GOD-FUNDAMENTUM-EPISTEMIC-WITNESS-TRUTH-GUARD-v2.5.json
+            data/Janus_OPIR_ANTIFUCK-v1.3.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Execute graded voice to RUBICON curriculum
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DOWNLOAD_TIMEOUT: '120'
+          TOKENIZERS_PARALLELISM: 'false'
+          OMP_NUM_THREADS: '4'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/brain"
+          python -m py_compile research/voice_r3/rubicon_school.py
+          python research/voice_r3/rubicon_school.py --brain brain --model original-model --rubicon rubicon --demihead demihead --armor armor-source --out results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-rubicon-school-r1
+          path: results/
+          if-no-files-found: warn
+          retention-days: 30

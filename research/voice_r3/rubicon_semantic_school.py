@@ -30,7 +30,7 @@ def cases(split):
         for j,goal in enumerate(GOALS[split][kind]):
             # All positions represented in exam; independent authored text, not external.
             perms=list(itertools.permutations(KINDS))
-            for p,perm in enumerate(perms if split=="train" else perms[:3] if split=="exam" else [perms[(i+j)%6]]):
+            for p,perm in enumerate(perms if split=="train" else [perms[0],perms[3],perms[4]] if split=="exam" else [perms[(i+j)%6]]):
                 choices={letter:FACTORIES[k](offset+i*7+j) for letter,k in zip("ABC",perm)}
                 expected="ABC"[perm.index(kind)]
                 rows.append({"id":f"{split}-{i}-{j}-{p}","goal":goal,"choices":choices,"expected":[expected],"kind":kind,"permutation":p})
@@ -65,6 +65,8 @@ def main():
     free_before=[gen(voice,"Ответь своими словами по-русски.",q,64) for q in free]
     train,dev,exam=[cases(x) for x in ("train","dev","exam")]
     assert not set(t["goal"] for t in train)&set(t["goal"] for t in exam)
+    for goal in set(t["goal"] for t in exam):
+        assert {t["expected"][0] for t in exam if t["goal"]==goal}==set("ABC")
     def evaluate(model,rows,run=False):
         result=[]
         for t in rows:

@@ -14,6 +14,7 @@ from speech_homeostasis import route, router_controls, train_homeostasis, state_
 import time
 from cognitive_fusion import anchors, route_question, packet, verify_packet, controls, EXAM, score
 from armor_binding import Armor
+from armor_cognitive_immunity import memory_exam, temporal_exam, learning_admission, LEARNING_EXAM
 CORTEX="6b627aff7f147167d6e6e0e1f353ce08002ad57b"
 MANIFEST="767d882c87b6237f58b749aefe665ba94a3d5668b28e69867c441cce1e467486"
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -49,7 +50,7 @@ def retrieve(root,state,db,query):
     return results
 def main():
     p=argparse.ArgumentParser()
-    for key in ("brain","model","cortex","out","demihead","chronos","genesis","armor"):p.add_argument("--"+key,required=True)
+    for key in ("brain","model","cortex","out","demihead","chronos","genesis","armor","tachyon"):p.add_argument("--"+key,required=True)
     a=p.parse_args();pin(a.brain,CODE);pin(a.model,STATE);pin(a.cortex,CORTEX)
     root=Path(a.cortex)/"data/memory-cortex";state=cortex.load_state(root)
     pointer=cortex.checked(json.loads((root/"CURRENT.json").read_text()))
@@ -76,6 +77,12 @@ def main():
         error_memory=retrieve(root,state,db,"JANUS error memory H38N4")
     write(out/"cortex_receipt.json",dict(state_commit=CORTEX,manifest_sha256=MANIFEST,generation=13,metrics=metrics,retrieval=memory,error_retrieval=error_memory,read_only=True))
     if not memory:raise ValueError("NO_ELIGIBLE_MEMORY_SPANS")
+    memory_audit=memory_exam(armor,memory+error_memory,lambda digest:cortex.read_object(root,digest,state["records"][digest]["size"]),MANIFEST)
+    write(out/"armor_memory_exam.json",memory_audit)
+    print("JANUS_ARMOR_R2_MEMORY "+json.dumps({"verified_spans":len(memory_audit["receipts"]),"roots":memory_audit["distinct_byte_roots"],"controls":len(memory_audit["controls"]),"persistent_write":False}),flush=True)
+    temporal_audit=temporal_exam(a.tachyon)
+    write(out/"armor_temporal_exam.json",temporal_audit)
+    print("JANUS_ARMOR_R2_TEMPORAL "+json.dumps(temporal_audit),flush=True)
     write(out/"phrase_source_scan.json",[{**{k:x[k] for k in ("id","sha256","span_sha256","origin")},
        "exact_phrase":phrase in x["text"].lower(),"terms":{t:x["text"].lower().count(t) for t in ("наслаж","отдых","времен","enjoy","rest")}} for x in memory+error_memory])
     print("JANUS_R4_CORTEX "+json.dumps(dict(metrics=metrics,spans=len(memory),error_spans=len(error_memory)),ensure_ascii=False),flush=True)
@@ -168,9 +175,18 @@ def main():
     baseline=[]
     for i,(group,q) in enumerate(EXAM):
         baseline.append(run("baseline_"+str(i),q,True,maximum=96,with_clock=True,open_expression=True,role_mode=True,fixed_clock=moment))
+    learning_baseline=[]
+    for i,(group,q,e) in enumerate(LEARNING_EXAM):
+        learning_baseline.append(run("learning_before_"+str(i),q,True,maximum=48,with_clock=True,role_mode=True,fixed_clock=moment))
     tk2,b2=base.tokenizer_and_base({})
     fresh=PeftModel.from_pretrained(b2,str(md),is_trainable=False).to("cpu").eval()
     analysis,training_receipt=train_homeostasis(voice,fresh,tk,out)
+    learning_pairs=[]
+    for i,(group,q,e) in enumerate(LEARNING_EXAM):
+        result=run("learning_after_"+str(i),q,True,maximum=48,with_clock=True,role_mode=True,fixed_clock=moment,force_analysis=True)
+        old=learning_baseline[i]
+        learning_pairs.append({"group":group,"question":q,"expected":e,"before":old["raw_text"],"after":result["raw_text"],"before_exact":exact(old["raw_text"],e),"after_exact":exact(result["raw_text"],e)})
+    write(out/"armor_learning_pairs.json",learning_pairs)
     comparisons=[];packets=[]
     for i,(group,q) in enumerate(EXAM):
         d=route_question(q)
@@ -212,6 +228,9 @@ def main():
         "native_aura_connected":False,"native_i0_connected":False,"external_blind_exam":False,"production_promoted":False,
         "status":"HOLD_SEMANTIC_REVIEW"}
     assert state_hash(voice)==training_receipt["source_voice_sha"]
+    learning=learning_admission(training_receipt,learning_pairs,[x for x in comparisons if x["group"]=="free"],state_hash(voice))
+    write(out/"armor_learning_admission.json",learning)
+    print("JANUS_ARMOR_R2_LEARNING "+json.dumps(learning),flush=True)
     write(out/"dialogue_contract.json",report)
     print("JANUS_R93_METRICS "+json.dumps(report,ensure_ascii=False),flush=True)
     print("JANUS_ARMOR_RESULT "+json.dumps({"responses":len(armor_ledger),"raw_preserved":sum(x["raw_visible"] and not x["raw_rewritten"] for x in armor_ledger),"factually_admitted":sum(x["factual_admission"] for x in armor_ledger),"authority_delta":0,"production_promoted":False},ensure_ascii=False),flush=True)

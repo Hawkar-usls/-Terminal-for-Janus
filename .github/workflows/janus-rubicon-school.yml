@@ -1,18 +1,18 @@
-name: JANUS VOICE RUBICON SCHOOL R1
+name: JANUS RUBICON SCHOOL R1.1 semantic command learning
 on:
   push:
     branches:
-      - research/janus-voice-rubicon-school-r1
+      - research/janus-rubicon-school-r1-1-1
   pull_request:
     paths:
-      - 'research/voice_r3/rubicon_school.py'
+      - 'research/voice_r3/rubicon_semantic_school.py'
       - '.github/workflows/janus-rubicon-school.yml'
 permissions:
   contents: read
 jobs:
   school:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,8 +74,8 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/rubicon_school.py
-          python research/voice_r3/rubicon_school.py --brain brain --model original-model --rubicon rubicon --demihead demihead --armor armor-source --out results
+          python -m py_compile research/voice_r3/rubicon_semantic_school.py
+          python research/voice_r3/rubicon_semantic_school.py --brain brain --model original-model --rubicon rubicon --demihead demihead --armor armor-source --out results
       - uses: actions/upload-artifact@v4
         if: always()
         with:

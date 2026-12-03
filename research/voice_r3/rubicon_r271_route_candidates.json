@@ -1,0 +1,65 @@
+{
+  "schema": "janus.rubicon.route_recovery.v1",
+  "source_registry_blob": "58db78b1ad658445578e08c7bd06d5b5c2a335a8",
+  "original_run": 47178470656,
+  "original_unmapped": 5,
+  "candidates": [
+    {
+      "id": "INTELLECTUAL_TIMESTAMP",
+      "repository": "Hawkar-usls/-Terminal-for-Janus",
+      "commit": "40ce67f785a0d0dfd282902e36055ac5ba3eb9d8",
+      "path": "research/voice_r3/organism_cortex.py",
+      "blob": "847d8b3902f21bb1676a51a68157db202b6902ea",
+      "organ": "Memory Cortex",
+      "scope": "retrieve: exact archival spans and provenance; capability-at-acquisition timestamp still missing",
+      "status": "MANUAL_CANDIDATE_REVIEW_ONLY",
+      "url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/blob/40ce67f785a0d0dfd282902e36055ac5ba3eb9d8/research/voice_r3/organism_cortex.py"
+    },
+    {
+      "id": "AUTODIDACT",
+      "repository": "Hawkar-usls/-Terminal-for-Janus",
+      "commit": "40ce67f785a0d0dfd282902e36055ac5ba3eb9d8",
+      "path": "research/voice_r3/speech_homeostasis.py",
+      "blob": "a8c079de028dde32d22123c8acaf5efdbac2945e",
+      "organ": "AUTODIDACT",
+      "scope": "train_homeostasis: protected learning candidate and retention; not active AUTODIDACT",
+      "status": "MANUAL_CANDIDATE_REVIEW_ONLY",
+      "url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/blob/40ce67f785a0d0dfd282902e36055ac5ba3eb9d8/research/voice_r3/speech_homeostasis.py"
+    },
+    {
+      "id": "META_PREDICTIVITY",
+      "repository": "Hawkar-usls/-Terminal-for-Janus",
+      "commit": "ace3d0c998c76b4276d3da84afc77aa676d42079",
+      "path": "research/voice_r3/tachyon_intelligence_multiplier_r2.py",
+      "blob": "6cf95024a8543e8857874cabe5b5104e9af96129",
+      "organ": "TACHYON",
+      "scope": "review_selection and measured neural inference; forecasting acquisition requirements not implemented",
+      "status": "MANUAL_CANDIDATE_REVIEW_ONLY",
+      "url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/blob/ace3d0c998c76b4276d3da84afc77aa676d42079/research/voice_r3/tachyon_intelligence_multiplier_r2.py"
+    },
+    {
+      "id": "LUCK_METROLOGY",
+      "repository": "Hawkar-usls/Demi_Head",
+      "commit": "5e445fb324b29272cc66b3b2d44dad8cb806c934",
+      "path": "tools/rubicon_r23_journal_metrology.py",
+      "blob": "b4f3b8b1697e37360ad2f26e53ad6e3c27e6124d",
+      "organ": "I0 / NIMB",
+      "scope": "journal-inclusive CPU/wall benchmark; seven-dimensional metrology still missing",
+      "status": "MANUAL_CANDIDATE_REVIEW_ONLY",
+      "url": "https://github.com/Hawkar-usls/Demi_Head/blob/5e445fb324b29272cc66b3b2d44dad8cb806c934/tools/rubicon_r23_journal_metrology.py"
+    },
+    {
+      "id": "UNIVERSAL_PREDICTIVITY",
+      "repository": "Hawkar-usls/-Terminal-for-Janus",
+      "commit": "40ce67f785a0d0dfd282902e36055ac5ba3eb9d8",
+      "path": "research/voice_r3/armor_cognitive_immunity.py",
+      "blob": "1d825fcf7ef953a631e33441d49634a2c66ee5eb",
+      "organ": "TACHYON / AUTODIDACT",
+      "scope": "temporal_exam and learning_admission: potential transfer validation, not cross-domain transfer implementation",
+      "status": "MANUAL_CANDIDATE_REVIEW_ONLY",
+      "url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/blob/40ce67f785a0d0dfd282902e36055ac5ba3eb9d8/research/voice_r3/armor_cognitive_immunity.py"
+    }
+  ],
+  "scope": "Manual source inspection; candidate libraries verified readable at pinned commits. No runtime connection, no claim of autonomous discovery or admission.",
+  "native_admission": false
+}

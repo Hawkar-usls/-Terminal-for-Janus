@@ -88,12 +88,12 @@ def probe():
     result["live_transport_gate"]="PASS" if status==401 and result["bearer_challenge"] and result["metadata_verified"] else "HOLD"
     return result
 
-def login():
+def login(persistent=False):
     # Registration only on explicit local login; no CI registration or stored secrets.
     _,o=metadata()
     status,_,client=request(o["registration_endpoint"],"POST",canonical({
         "client_name":"JANUS MCP CORE local","redirect_uris":[REDIRECT],
-        "grant_types":["authorization_code"],"response_types":["code"],
+        "grant_types":["authorization_code","refresh_token"] if persistent else ["authorization_code"],"response_types":["code"],
         "token_endpoint_auth_method":"none"
     }),{"Content-Type":"application/json","Accept":"application/json"})
     if status not in (200,201) or not isinstance(client,dict) or not isinstance(client.get("client_id"),str) or client.get("client_secret"):
@@ -103,14 +103,14 @@ def login():
         def log_message(self,*args):pass
         def do_GET(self):
             p=urllib.parse.urlsplit(self.path);q=urllib.parse.parse_qs(p.query)
-            valid=(p.path=="/callback" and q.get("state")==[state] and len(q.get("code",[]))==1 and "error" not in q)
+            valid=(p.path=="/callback" and q.get("state")==[state] and len(q.get("code",[]))==1 and bool(q["code"][0]) and "error" not in q and q.get("iss",[o["issuer"]])==[o["issuer"]])
             if valid and not received:received["code"]=q["code"][0]
-            self.send_response(200 if valid else 400);self.send_header("Content-Type","text/plain; charset=utf-8")
+            self.send_response(200 if valid else 400);self.send_header("Content-Type","text/plain; charset=utf-8");self.send_header("Cache-Control","no-store");self.send_header("Referrer-Policy","no-referrer")
             self.end_headers();self.wfile.write(b"JANUS callback received. Return to terminal." if valid else b"Authorization not accepted.")
     with http.server.HTTPServer(("127.0.0.1",8765),Callback) as server:
         query=urllib.parse.urlencode({"response_type":"code","client_id":client["client_id"],
             "redirect_uri":REDIRECT,"code_challenge":challenge,"code_challenge_method":"S256",
-            "state":state,"resource":RESOURCE,"scope":"email profile"})
+            "state":state,"resource":RESOURCE,"scope":"email profile offline_access" if persistent else "email profile"})
         print("Open AI Lounge consent in your browser. Do not share the authorization code.")
         url=o["authorization_endpoint"]+("&" if "?" in o["authorization_endpoint"] else "?")+query
         if not webbrowser.open(url):raise Hold("BROWSER_OPEN_HOLD")
@@ -122,6 +122,7 @@ def login():
     s,_,token=request(o["token_endpoint"],"POST",form,{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"})
     if s!=200 or not isinstance(token,dict) or token.get("token_type","").lower()!="bearer" or not isinstance(token.get("access_token"),str) or not token["access_token"]:
         raise Hold("TOKEN_EXCHANGE_HOLD")
+    if persistent:return {"client_id":client["client_id"],"token":token}
     return token["access_token"]
 
 class MCP:

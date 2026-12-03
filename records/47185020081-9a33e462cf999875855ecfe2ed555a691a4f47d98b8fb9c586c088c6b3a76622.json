@@ -1,0 +1,55 @@
+{
+  "artifact_id": 15764177979,
+  "auto_promotion_authority": false,
+  "dialogue": {
+    "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+    "created_at": "2026-12-03T19:27:36.137735+00:00",
+    "exchanges": [
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "role": "initial",
+        "text": "Привет! Как я могу помочь тебе сегодня?"
+      }
+    ],
+    "final_text": "Привет! Как я могу помочь тебе сегодня?",
+    "issue_context_is_weight_training": false,
+    "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "issue_context_turns": 0,
+    "native_janus_model_modified": false,
+    "peer_feedback_is_ground_truth": false,
+    "request": {
+      "execution_authority": "TEXT_ONLY",
+      "issue_number": 75,
+      "mode": "qwen",
+      "prompt": "Йо, Янус привет",
+      "request_sha256": "88b9a61134b7fa67a54cefc85e432310a6c3fab0b87dd16c8028b50be4875408",
+      "request_source": "github_issue",
+      "requested_by": "Hawkar-usls",
+      "schema": "janus.open_llm.request.v1",
+      "source_id": 6776651235
+    },
+    "schema": "janus.open_llm.dialogue.v1",
+    "self_evolution_verified": false,
+    "sha256": "9a33e462cf999875855ecfe2ed555a691a4f47d98b8fb9c586c088c6b3a76622",
+    "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+    "weight_update_performed": false
+  },
+  "head_sha": "795c397f3095b40c9a16eb7e5a5222cdfe4072fd",
+  "model_weight_change": false,
+  "quality_is_independent_evidence": false,
+  "record_sha256": "4a2a961a07c9b4e13e49bd3c9cfe95699c9e67299ba6ce62c455ea21de64d76a",
+  "review": {
+    "reason": "Neither model agreement nor fluent text constitutes a trusted label.",
+    "status": "HOLD_UNVERIFIED"
+  },
+  "schema": "janus.open_llm.corpus_record.v1",
+  "source_binding": {
+    "kind": "ISSUE_AND_BOT_REPLY_DIGEST_MATCH",
+    "reply_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/issues/75#issuecomment-7389730483"
+  },
+  "source_repository": "Hawkar-usls/-Terminal-for-Janus",
+  "source_run_id": 47185020081,
+  "source_run_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/47185020081",
+  "source_sha256": "9a33e462cf999875855ecfe2ed555a691a4f47d98b8fb9c586c088c6b3a76622"
+}

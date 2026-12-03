@@ -153,13 +153,35 @@ def main():
     turns, receipts, decisions, checks = [], {}, [], []
     def save(name, data):
         (out / name).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Keep the venv executable path: resolve() follows its symlink to the
+    # base interpreter and discards the venv's pyvenv.cfg/package discovery.
+    gateway_python = os.path.abspath(a.gateway_python)
+    probe = subprocess.run([gateway_python, "-c",
+        "import sys, mcp; print(sys.prefix != sys.base_prefix)"],
+        cwd=a.gateway, env={k:v for k,v in env.items() if k!="GITHUB_TOKEN"},
+        capture_output=True, text=True, timeout=15)
+    preflight = {"venv_active": probe.stdout.strip()=="True",
+                 "sdk_import_ok": probe.returncode==0,
+                 "returncode": probe.returncode}
+    save("gateway_preflight.json", preflight)
+    print("OMNI_R52_GATEWAY_PREFLIGHT " + json.dumps(preflight), flush=True)
+    if not preflight["venv_active"] or not preflight["sdk_import_ok"]:
+        raise RuntimeError("GATEWAY_VENV_OR_SDK_HOLD")
     with tempfile.TemporaryFile() as log:
-        proc = subprocess.Popen([str(Path(a.gateway_python).resolve()), "-m", "mcp_gateway.server"],
+        proc = subprocess.Popen([gateway_python, "-m", "mcp_gateway.server"],
                                 cwd=a.gateway, env=env, stdout=log, stderr=log)
         env.pop("GITHUB_TOKEN", None)
         try:
             for _ in range(100):
                 if proc.poll() is not None:
+                    log.seek(0)
+                    tail = log.read(65536).decode("utf-8", errors="replace")
+                    # Preserve error classification without exporting arbitrary server logs or tokens.
+                    diagnostic = {"exit_code":proc.returncode,
+                        "error_classes":sorted(set(re.findall(r"\b(?:ModuleNotFoundError|ImportError|TypeError|ValueError|OSError|PermissionError|RuntimeError)\b",tail))),
+                        "sdk_module_missing":bool(re.search(r"No module named ['\"]mcp",tail))}
+                    save("gateway_startup_failure.json", diagnostic)
+                    print("OMNI_R52_GATEWAY_EXIT " + json.dumps(diagnostic), flush=True)
                     raise RuntimeError("GATEWAY_EXIT")
                 try:
                     with socket.create_connection(("127.0.0.1", port), timeout=.2):
@@ -175,6 +197,12 @@ def main():
             # Harness control is deliberately separate from model-selected calls.
             unknown = client.tool("janus.capability_evidence", {"capability": "independent_neural_answer_quality"})
             save("unknown_control.json", unknown)
+            if not (unknown.get("status")=="UNKNOWN_SEARCH_EXISTING_CODE"
+                    and unknown.get("catalog_commit")==GATEWAY
+                    and unknown.get("execution_authorized") is False
+                    and unknown.get("new_implementation_justified") is False):
+                print("OMNI_R52_UPSTREAM_HOLD " + json.dumps({"status":unknown.get("status"),"catalog_matches":unknown.get("catalog_commit")==GATEWAY}),flush=True)
+                raise RuntimeError("LIVE_CATALOG_PREFLIGHT_HOLD")
             torch.set_num_threads(4)
             torch.manual_seed(5201)
             tk, b = base.tokenizer_and_base({})

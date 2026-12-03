@@ -1,9 +1,9 @@
-name: JANUS OMNI R5.2b semantic selection diagnostic
+name: JANUS OMNI R5.2c semantic relation diagnostic
 on:
   push:
     branches: [research/omni-r52-native-self-knowledge]
     paths:
-      - 'research/voice_r3/omni_native_self_knowledge_r52b.py'
+      - 'research/voice_r3/omni_native_self_knowledge_r52c.py'
       - '.github/workflows/janus-omni-r52-native.yml'
 permissions:
   contents: read
@@ -68,12 +68,12 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/omni_native_self_knowledge_r52b.py
-          python research/voice_r3/omni_native_self_knowledge_r52b.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results
+          python -m py_compile research/voice_r3/omni_native_self_knowledge_r52c.py
+          python research/voice_r3/omni_native_self_knowledge_r52c.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-omni-r52b-diagnostic
+          name: janus-omni-r52c-relation
           path: |
             results/*.json
           if-no-files-found: warn

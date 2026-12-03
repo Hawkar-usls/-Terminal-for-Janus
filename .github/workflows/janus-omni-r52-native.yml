@@ -1,9 +1,9 @@
-name: JANUS OMNI R5.2d Genesis Trinity comparison
+name: JANUS OMNI R5.2e Sovereign conflict resolution
 on:
   push:
     branches: [research/omni-r52-native-self-knowledge]
     paths:
-      - 'research/voice_r3/omni_genesis_trinity_r52d.py'
+      - 'research/voice_r3/omni_genesis_sovereign_r52e.py'
       - '.github/workflows/janus-omni-r52-native.yml'
 permissions:
   contents: read
@@ -81,12 +81,12 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/omni_genesis_trinity_r52d.py
-          python research/voice_r3/omni_genesis_trinity_r52d.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results --genesis genesis --trinity trinity
+          python -m py_compile research/voice_r3/omni_genesis_sovereign_r52e.py
+          python research/voice_r3/omni_genesis_sovereign_r52e.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results --genesis genesis --trinity trinity
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-omni-r52d-genesis-trinity
+          name: janus-omni-r52e-sovereign
           path: |
             results/*.json
           if-no-files-found: warn

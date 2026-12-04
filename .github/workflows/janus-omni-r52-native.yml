@@ -1,9 +1,9 @@
-name: JANUS OMNI R5.2e Sovereign conflict resolution
+name: JANUS OMNI R5.2f protected face specialization
 on:
   push:
     branches: [research/omni-r52-native-self-knowledge]
     paths:
-      - 'research/voice_r3/omni_genesis_sovereign_r52e.py'
+      - 'research/voice_r3/omni_face_specialization_r52f.py'
       - '.github/workflows/janus-omni-r52-native.yml'
 permissions:
   contents: read
@@ -14,16 +14,10 @@ concurrency:
 jobs:
   exam:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: Hawkar-usls/Janus
-          ref: 26737fe7ad427c0b92eb92ab742d5e169a6b930b
-          path: gateway
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -39,37 +33,9 @@ jobs:
           sparse-checkout: |
             models/gen0002
           persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: Hawkar-usls/Janus_Genesis
-          ref: 642ce693678f119b5e1c999cf46b79f20884f9be
-          path: genesis
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: Hawkar-usls/Janus-Demiurge
-          ref: 887426ecd8a07744f675d2356b7f48ffe163a63a
-          path: trinity
-          sparse-checkout: models/trinity
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install verified Gateway SDK in separate environment
-        run: |
-          python -m venv gateway-env
-          gateway-env/bin/python -m pip install --disable-pip-version-check 'mcp[cli]==2.3.0'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Recover Genesis declared dependencies and preflight
-        run: |
-          set -euo pipefail
-          test "$(git -C genesis hash-object requirements.txt)" = cc06292b06d8e4565a821f895ca84a38945df34c
-          python -m pip install --disable-pip-version-check -r genesis/requirements.txt
-          cd genesis
-          python -c 'import cryptography; from genesis_v18_7_playable import PlayableGenesisV187; print("GENESIS_IMPORT_PASS", cryptography.__version__)'
-          python -m unittest discover -s tests -p 'test_genesis_v18_7_7.py' -v
       - run: python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
       - name: Recover exact prior command adapter
@@ -78,9 +44,8 @@ jobs:
         run: |
           gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15584558630/zip > school.zip
           echo '2de83b898c088f354974c9bc607ce31c1f903dc502e445c1ae2cf43a87ff8fe9  school.zip' | sha256sum -c -
-      - name: Native selection and real read-only MCP exam
+      - name: Protected residual LoRA training and transfer exam
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           HF_HUB_DISABLE_TELEMETRY: '1'
           HF_HUB_DOWNLOAD_TIMEOUT: '120'
           TOKENIZERS_PARALLELISM: 'false'
@@ -89,13 +54,14 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/omni_genesis_sovereign_r52e.py
-          python research/voice_r3/omni_genesis_sovereign_r52e.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results --genesis genesis --trinity trinity
+          python -m py_compile research/voice_r3/omni_face_specialization_r52f.py
+          python research/voice_r3/omni_face_specialization_r52f.py --brain brain --model original-model --school school.zip --out results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-omni-r52e-sovereign
+          name: janus-omni-r52f-specialization
           path: |
             results/*.json
+            results/candidate_adapters/**
           if-no-files-found: warn
           retention-days: 14

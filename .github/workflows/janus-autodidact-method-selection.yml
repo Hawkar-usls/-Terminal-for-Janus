@@ -1,0 +1,34 @@
+name: JANUS AUTODIDACT method selection protocol
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_autodidact_method_selection.py'
+      - '.github/workflows/janus-autodidact-method-selection.yml'
+permissions:
+  contents: read
+concurrency:
+  group: janus-autodidact-method-selection
+  cancel-in-progress: false
+jobs:
+  protocol:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Actual small-model matched method comparison
+        run: |
+          python -m py_compile tools/janus_autodidact_method_selection.py
+          python tools/janus_autodidact_method_selection.py --out method-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-autodidact-method-selection
+          path: method-results/
+          retention-days: 90
+          if-no-files-found: warn

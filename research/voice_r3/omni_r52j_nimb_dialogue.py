@@ -12,8 +12,9 @@ from peft.utils import get_peft_model_state_dict
 from rubicon_native_first import CODE, STATE, pin, sha, canonical, adapter_hash, base, lineage
 from rubicon_engineering_comprehension import ZIP_SHA, ADAPTER_SHA, STATE_SHA, VOICE_SHA
 
-REG="fb1deb521b27b8ddb76bf0c2ad7020ecd3c45393"
+REG="4046663a85a9355f5b58308733a1edde7579a261"
 NIMB="46877a6a151736cb510e692a552ec3984bc12a49"
+HISTORY_BLOB="0bee03a5241d255bae69a0c899647582bc9b254e"
 GENESIS="642ce693678f119b5e1c999cf46b79f20884f9be"
 TRINITY="887426ecd8a07744f675d2356b7f48ffe163a63a"
 BACKBONE="4bc9a947c46c995f5f59552dab8893f5f32a67ffde7811c1936ab97f88698ef5"
@@ -22,7 +23,7 @@ def main():
     p=argparse.ArgumentParser()
     for name in ("brain","model","school","faces","genesis","trinity","registry","out"):
         p.add_argument("--"+name,required=True)
-    p.add_argument("--mode",choices=("free","evidence"),default="free")
+    p.add_argument("--mode",choices=("free","evidence","immunity"),default="free")
     a=p.parse_args()
     out=Path(a.out);out.mkdir(exist_ok=False,parents=True)
     pin(a.brain,CODE);pin(a.model,STATE)
@@ -152,9 +153,47 @@ def main():
         except Exception as exc:
             event("RESULT",face,[planned],{"phase":phase,"status":"FAILURE","error_type":type(exc).__name__})
             raise
-    if a.mode=="evidence":
+    if a.mode in ("evidence","immunity"):
         from omni_r52j_nimb_evidence import examine
-        result=examine(doc,tk,model,event,FaceMicroController,FaceMicroReviewScheduler,TrinityCouncil,data_text)
+        history=None
+        if a.mode=="immunity":
+            raw_history=pin(a.registry,REG,"data/JANUS-OMNI-R52J-NIMB-EVIDENCE-EXCHANGE-RESULT-2026-12-04.json",HISTORY_BLOB)
+            history=json.loads(raw_history)
+        result=examine(doc,tk,model,event,FaceMicroController,FaceMicroReviewScheduler,TrinityCouncil,data_text,history=history)
+        if history is not None:
+            # Use original Sovereign with actual G2 reports and a single common
+            # registered reader. Never manufacture three independent voices.
+            import tempfile
+            pin(a.genesis,GENESIS,"genesis_v18_7_7.py","9bbb090f1df99cc011b6b04af44f2187aab06d0e")
+            pin(a.genesis,GENESIS,"genesis_v18_7_7_voice_integrity.py","6b54fdd703784da69f0c74f8525e33a060f51168")
+            from genesis_v18_7_playable import PlayableGenesisV187
+            with tempfile.TemporaryDirectory() as d:
+                world=PlayableGenesisV187(Path(d))
+                scope=world.create_subject_scope(topic="NIMB source field interpretations",timeless=True)
+                world.register_witness_voice("g2",proof=BACKBONE,consent=True)
+                origin=world.import_origin_bytes(repository="Hawkar-usls/janus-meta-registry",commit=REG,
+                    path="data/NIMB.json",raw=pin(a.registry,REG,"data/NIMB.json",NIMB),source_public=True)["origin_key"]
+                pointers={"G":"/engineering/state/G","AURA":"/engineering/organs/AURA",
+                    "E02":"/engineering/experiments/1/control","E05":"/engineering/experiments/4/control",
+                    "AUTODIDACT":"/engineering/organs/AUTODIDACT","I0":"/engineering/organs/I0"}
+                claims=[]
+                for row in result["protection"]:
+                    claims.append(world.record_reader_interpretation(origin,row["key"]+"="+row["after"]["value"],
+                         reader_id="g2",evidence={"kind":"json_pointer","pointer":pointers[row["key"]]},
+                         about="NIMB source field interpretations",subject_scope_id=scope))
+                assert len(set(claims))==6
+                try:
+                    world.open_sovereign_case(claims,subject_scope_id=scope)
+                except ValueError as e:
+                    reason=str(e)
+                    assert "three independent eligible voices" in reason
+                else:
+                    raise AssertionError("COMMON_ROOT_QUORUM_ACCEPTED")
+                result["sovereign_eligibility"]={"status":"COMMON_ROOT_QUORUM_REJECTED",
+                     "claim_count":len(claims),"independent_voice_count":1,"decision":False,"reason":reason}
+                result["sovereign_eligibility"]["event_id"]=event("SOVEREIGN_ELIGIBILITY","general",
+                     [x["event_id"] for x in result["protection"]],result["sovereign_eligibility"])
+
         assert {n:face_hash(n) for n in expected}==expected and backbone_hash()==BACKBONE
         lineage.check_model(model_dir,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
         replay=[json.loads(l) for l in (out/"events.jsonl").read_text().splitlines()]
@@ -164,10 +203,10 @@ def main():
             assert e["event_id"]==sha(canonical({k:v for k,v in e.items() if k!="event_id"}))
             assert set(e["parent_ids"])<=seen and e["event_id"] not in seen
             seen.add(e["event_id"])
-        result.update(schema="janus.omni.nimb.evidence_exchange.v1",events=len(events),
+        result.update(schema="janus.omni.nimb.immunity.v1" if history is not None else "janus.omni.nimb.evidence_exchange.v1",events=len(events),
                       readback_verified=True,weights_unchanged=True,nimb_blob=NIMB)
         (out/"report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
-        print("OMNI_NIMB_EVIDENCE_REPORT "+json.dumps(result,ensure_ascii=False),flush=True)
+        print(("OMNI_NIMB_IMMUNITY_REPORT " if history is not None else "OMNI_NIMB_EVIDENCE_REPORT ")+json.dumps(result,ensure_ascii=False),flush=True)
         return
     baseline=turn("general","baseline")
     control=FaceMicroController()

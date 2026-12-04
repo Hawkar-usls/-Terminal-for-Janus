@@ -1,4 +1,4 @@
-name: JANUS OMNI NIMB evidence exchange
+name: JANUS OMNI NIMB cognitive exchange immunity
 on:
   push:
     branches: [research/omni-r52j-organ-self-orchestration]
@@ -49,16 +49,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Hawkar-usls/janus-meta-registry
-          ref: fb1deb521b27b8ddb76bf0c2ad7020ecd3c45393
+          ref: 4046663a85a9355f5b58308733a1edde7579a261
           path: registry
           persist-credentials: false
-          sparse-checkout: data/NIMB.json
+          sparse-checkout: |
+            data/NIMB.json
+            data/JANUS-OMNI-R52J-NIMB-EVIDENCE-EXCHANGE-RESULT-2026-12-04.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Restore original Genesis declared dependencies
+        run: |
+          test "$(git -C genesis hash-object requirements.txt)" = cc06292b06d8e4565a821f895ca84a38945df34c
+          python -m pip install --disable-pip-version-check -r genesis/requirements.txt
       - name: Restore exact school and face artifacts
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,11 +82,11 @@ jobs:
         run: |
           export PYTHONPATH="$PWD/brain"
           python -m py_compile research/voice_r3/omni_r52j_nimb_dialogue.py
-          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results --mode evidence
+          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results --mode immunity
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: omni-r52j-nimb-evidence-exchange
+          name: omni-r52j-nimb-immunity
           path: |
             dialogue-results/events.jsonl
             dialogue-results/report.json

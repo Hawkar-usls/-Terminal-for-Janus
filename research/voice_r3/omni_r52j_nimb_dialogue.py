@@ -12,7 +12,8 @@ from peft.utils import get_peft_model_state_dict
 from rubicon_native_first import CODE, STATE, pin, sha, canonical, adapter_hash, base, lineage
 from rubicon_engineering_comprehension import ZIP_SHA, ADAPTER_SHA, STATE_SHA, VOICE_SHA
 
-REG="4a9086107de8974efc7a1a8c9838f687559ad281"
+REG="2cef2bc1e891594b7ef66fb510eea198a8585019"
+HOMEOSTASIS_HISTORY_BLOB="a732d14dca090d93f58ec138b49988a1781234de"
 POSITION_HISTORY_BLOB="a6dbee150f030fd157932548465f88237d33eafe"
 SYNTHESIS_HISTORY_BLOB="cdf7fbd7069cabc2af7939137f9cfd63754c2516"
 NIMB="46877a6a151736cb510e692a552ec3984bc12a49"
@@ -25,7 +26,7 @@ def main():
     p=argparse.ArgumentParser()
     for name in ("brain","model","school","faces","genesis","trinity","registry","out"):
         p.add_argument("--"+name,required=True)
-    p.add_argument("--mode",choices=("free","evidence","immunity","synthesis","position","language"),default="free")
+    p.add_argument("--mode",choices=("free","evidence","immunity","synthesis","position","language","homeostasis"),default="free")
     p.add_argument("--candidate-zip")
     a=p.parse_args()
     out=Path(a.out);out.mkdir(exist_ok=False,parents=True)
@@ -58,10 +59,20 @@ def main():
     tk, b = base.tokenizer_and_base({})
     voice = PeftModel.from_pretrained(b, str(model_dir), is_trainable=False).to("cpu").eval()
     assert adapter_hash(voice) == VOICE_SHA
+    homeostasis=None
+    if a.mode=="homeostasis":
+        from omni_r52j_nimb_homeostasis import Exam
+        history=json.loads(pin(a.registry,REG,"data/JANUS-OMNI-R52J-NIMB-SEMANTIC-LANGUAGE-GROUNDING-RESULT-2026-12-04.json",HOMEOSTASIS_HISTORY_BLOB))
+        homeostasis=Exam(doc,history,tk,out)
+        homeostasis.stage("g2",voice,VOICE_SHA)
+        assert adapter_hash(voice)==VOICE_SHA
     model = PeftModel.from_pretrained(voice.merge_and_unload(safe_merge=True),
                                      str(ad), is_trainable=False).to("cpu").eval()
     assert adapter_hash(model) == STATE_SHA
     model.config.use_cache = True
+    if homeostasis is not None:
+        homeostasis.stage("school",model,STATE_SHA)
+        assert adapter_hash(model)==STATE_SHA
     # Recover exact R5.2f residual weights, not re-train them or substitute another model.
     face_zip=Path(a.faces).read_bytes()
     assert len(face_zip)<=12_000_000 and sha(face_zip)=="4b58ccaac8e8083598e365ea0d877c4def4c953a28de1109816c1d5997b0f473"
@@ -96,6 +107,14 @@ def main():
         return h.hexdigest()
     assert backbone_hash()=="4bc9a947c46c995f5f59552dab8893f5f32a67ffde7811c1936ab97f88698ef5"
     print("OMNI_R52G_FACE_RESTORE "+json.dumps(expected),flush=True)
+    if homeostasis is not None:
+        for name in ("general","father","son","spirit"):
+            model.set_adapter(name)
+            homeostasis.stage(name,model,expected[name])
+            assert {n:face_hash(n) for n in expected}==expected and backbone_hash()==BACKBONE
+        lineage.check_model(model_dir,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
+        homeostasis.finish()
+        return
     rows=[]; events=[]; call_count=0
     def event(kind,face,parents,payload):
         assert all(x in {e["event_id"] for e in events} for x in parents)

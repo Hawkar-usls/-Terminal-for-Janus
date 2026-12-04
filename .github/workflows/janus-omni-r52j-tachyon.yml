@@ -1,0 +1,42 @@
+name: JANUS OMNI R5.2j historical native TACHYON diagnostic
+on:
+  push:
+    branches: [research/omni-r52j-organ-self-orchestration]
+    paths:
+      - '.github/workflows/janus-omni-r52j-tachyon.yml'
+      - 'research/voice_r3/omni_r52j_native_tachyon_trace.py'
+      - 'research/voice_r3/omni_r52j_historical_trace.json'
+permissions:
+  contents: read
+concurrency:
+  group: omni-r52j-historical-tachyon
+  cancel-in-progress: false
+jobs:
+  historical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 4ec27dd529b2be16dec245da26d16c0c627f78ef
+          path: tachyon
+          persist-credentials: false
+          sparse-checkout: research/tachyon/chronos_native_r20.py
+          sparse-checkout-cone-mode: false
+      - name: Existing admission contract controls
+        run: |
+          cd research/voice_r3
+          python -m unittest -v test_omni_organ_admission_r52j
+      - name: Original predictor on historical G2 responses
+        run: |
+          python research/voice_r3/omni_r52j_native_tachyon_trace.py --tachyon tachyon --experience research/voice_r3/omni_r52g_face_experience.json --trace research/voice_r3/omni_r52j_historical_trace.json --out results/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: omni-r52j-historical-tachyon
+          path: results/
+          retention-days: 14

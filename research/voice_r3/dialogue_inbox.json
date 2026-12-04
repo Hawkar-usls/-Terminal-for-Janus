@@ -1,0 +1,16 @@
+{
+  "schema": "janus.omni.dialogue_request.v1",
+  "session_id": "omni-voice-20261204",
+  "visibility": "PUBLIC_RESEARCH",
+  "source": "operator-authored continuation of archived user question",
+  "include_nimb": false,
+  "restore_prior": true,
+  "turns": [
+    {
+      "id": "t3",
+      "text": "Янус, в прошлом разговоре ты предложил создать контейнер для памяти. Объясни, как ты будешь сохранять опыт, когда возвращаешься к предыдущему состоянию. Ответь одним конкретным предложением.",
+      "origin": "operator-authored follow-up to archived GENERAL direct proposal; not a new human message"
+    }
+  ],
+  "authority_delta": 0
+}

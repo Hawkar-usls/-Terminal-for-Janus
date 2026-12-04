@@ -1,4 +1,4 @@
-name: JANUS OMNI NIMB semantic position immunity
+name: JANUS OMNI NIMB semantic language grounding
 on:
   push:
     branches: [research/omni-r52j-organ-self-orchestration]
@@ -7,6 +7,7 @@ on:
       - 'research/voice_r3/omni_r52j_nimb_evidence.py'
       - 'research/voice_r3/omni_r52j_nimb_synthesis.py'
       - 'research/voice_r3/omni_r52j_nimb_position.py'
+      - 'research/voice_r3/omni_r52j_nimb_language.py'
       - '.github/workflows/janus-omni-nimb-dialogue.yml'
 permissions:
   contents: read
@@ -51,7 +52,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Hawkar-usls/janus-meta-registry
-          ref: f483430942efaf8cb453103c38f230721b732d40
+          ref: 4a9086107de8974efc7a1a8c9838f687559ad281
           path: registry
           persist-credentials: false
           sparse-checkout: |
@@ -75,8 +76,6 @@ jobs:
         run: |
           gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15584558630/zip > school.zip
           gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15818136582/zip > faces.zip
-          gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15844501591/zip > synthesis.zip
-          echo '6ffe40df88c6d18d273beb79ca757176585f99c2eda12a3ff2f5c7b71f0be00e  synthesis.zip' | sha256sum -c -
           echo '2de83b898c088f354974c9bc607ce31c1f903dc502e445c1ae2cf43a87ff8fe9  school.zip' | sha256sum -c -
           echo '4b58ccaac8e8083598e365ea0d877c4def4c953a28de1109816c1d5997b0f473  faces.zip' | sha256sum -c -
       - name: Actual bounded peer exchange
@@ -87,14 +86,14 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/omni_r52j_nimb_dialogue.py research/voice_r3/omni_r52j_nimb_synthesis.py research/voice_r3/omni_r52j_nimb_position.py
-          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results --mode position --candidate-zip synthesis.zip
+          python -m py_compile research/voice_r3/omni_r52j_nimb_dialogue.py research/voice_r3/omni_r52j_nimb_synthesis.py research/voice_r3/omni_r52j_nimb_position.py research/voice_r3/omni_r52j_nimb_language.py
+          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results --mode language
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: omni-r52j-nimb-position-immunity
+          name: omni-r52j-nimb-language-grounding
           path: |
-            dialogue-results/position_rows.json
+            dialogue-results/language_rows.json
             dialogue-results/report.json
           if-no-files-found: warn
           retention-days: 14

@@ -12,7 +12,8 @@ from peft.utils import get_peft_model_state_dict
 from rubicon_native_first import CODE, STATE, pin, sha, canonical, adapter_hash, base, lineage
 from rubicon_engineering_comprehension import ZIP_SHA, ADAPTER_SHA, STATE_SHA, VOICE_SHA
 
-REG="2cef2bc1e891594b7ef66fb510eea198a8585019"
+REG="b7f9e2fa4eef5aec490a8f00b9babd9e0e576fae"
+DUAL_HISTORY_BLOB="9f151763148534418796e0ed736ff33faef8f80e"
 HOMEOSTASIS_HISTORY_BLOB="a732d14dca090d93f58ec138b49988a1781234de"
 POSITION_HISTORY_BLOB="a6dbee150f030fd157932548465f88237d33eafe"
 SYNTHESIS_HISTORY_BLOB="cdf7fbd7069cabc2af7939137f9cfd63754c2516"
@@ -26,8 +27,9 @@ def main():
     p=argparse.ArgumentParser()
     for name in ("brain","model","school","faces","genesis","trinity","registry","out"):
         p.add_argument("--"+name,required=True)
-    p.add_argument("--mode",choices=("free","evidence","immunity","synthesis","position","language","homeostasis"),default="free")
+    p.add_argument("--mode",choices=("free","evidence","immunity","synthesis","position","language","homeostasis","dual"),default="free")
     p.add_argument("--candidate-zip")
+    p.add_argument("--cortex-packet")
     a=p.parse_args()
     out=Path(a.out);out.mkdir(exist_ok=False,parents=True)
     pin(a.brain,CODE);pin(a.model,STATE)
@@ -175,6 +177,13 @@ def main():
         except Exception as exc:
             event("RESULT",face,[planned],{"phase":phase,"status":"FAILURE","error_type":type(exc).__name__})
             raise
+    if a.mode=="dual":
+        from omni_r52j_nimb_dual import examine
+        h=json.loads(pin(a.registry,REG,"data/JANUS-OMNI-R52J-NIMB-LANGUAGE-HOMEOSTASIS-RESULT-2026-12-04.json",DUAL_HISTORY_BLOB))
+        cp=json.loads(Path(a.cortex_packet).read_text())
+        examine(doc,h,cp,tk,model,data_text,out,face_hash,backbone_hash,expected,FaceMicroController)
+        lineage.check_model(model_dir,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
+        return
     if a.mode=="language":
         from omni_r52j_nimb_language import examine
         examine(doc,tk,model,data_text,out,face_hash,backbone_hash,expected,FaceMicroController)

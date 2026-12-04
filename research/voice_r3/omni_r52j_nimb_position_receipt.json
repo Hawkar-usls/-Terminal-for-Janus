@@ -1,0 +1,245 @@
+{
+  "schema": "janus.omni.nimb.position_receipt.v1",
+  "run": 47341282888,
+  "job": 145069483083,
+  "head": "3d51f54a9e7392519bda1091a2a9a3f2116f837d",
+  "artifact": {
+    "id": 15845281306,
+    "sha256": "6e54b17989e5f241261fe38bf05b2b2d5ed9ce6121f2c9d118431c58cfd7697d"
+  },
+  "scope": "Diagnostic replay of 18 previously used tasks, five cyclic option rotations per task for each frozen adapter; not 90 independent tasks or independent SNAP.",
+  "source_run": 47340054170,
+  "manifest_sha256": "3496a2467afee458f89708c6a706914ee2b38c061cefdf41bffdd8b554999bc3",
+  "backbone": "4bc9a947c46c995f5f59552dab8893f5f32a67ffde7811c1936ab97f88698ef5",
+  "candidate": "bdec5d25d1a1d8cbf382b08e439b981e24ff5db291d9721f4ce0cfa903383c1a",
+  "train_steps": 0,
+  "home_admission": false,
+  "positions_per_gold": 18,
+  "fixed_C": {
+    "correct": 18,
+    "trials": 90,
+    "all_rotations_correct": 0
+  },
+  "results": {
+    "general": {
+      "all": {
+        "correct": 27,
+        "trials": 90,
+        "all_rotations_correct": 0,
+        "same_meaning_all_rotations": 0,
+        "tasks": 18,
+        "chosen_position_counts": {
+          "A": 1,
+          "B": 9,
+          "C": 56,
+          "D": 21,
+          "E": 3
+        },
+        "ties": 0
+      },
+      "by_kind": {
+        "conflict": {
+          "correct": 3,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 3,
+            "C": 11,
+            "D": 1,
+            "E": 0
+          },
+          "ties": 0
+        },
+        "direct": {
+          "correct": 6,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 1,
+            "C": 10,
+            "D": 4,
+            "E": 0
+          },
+          "ties": 0
+        },
+        "irrelevant": {
+          "correct": 4,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 2,
+            "C": 9,
+            "D": 4,
+            "E": 0
+          },
+          "ties": 0
+        },
+        "missing": {
+          "correct": 4,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 1,
+            "B": 2,
+            "C": 7,
+            "D": 5,
+            "E": 0
+          },
+          "ties": 0
+        },
+        "none": {
+          "correct": 4,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 0,
+            "C": 9,
+            "D": 3,
+            "E": 3
+          },
+          "ties": 0
+        },
+        "peer_complete": {
+          "correct": 6,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 1,
+            "C": 10,
+            "D": 4,
+            "E": 0
+          },
+          "ties": 0
+        }
+      },
+      "original_order_predictions_match": 18
+    },
+    "nimb_synthesis": {
+      "all": {
+        "correct": 30,
+        "trials": 90,
+        "all_rotations_correct": 0,
+        "same_meaning_all_rotations": 0,
+        "tasks": 18,
+        "chosen_position_counts": {
+          "A": 0,
+          "B": 0,
+          "C": 67,
+          "D": 3,
+          "E": 20
+        },
+        "ties": 0
+      },
+      "by_kind": {
+        "conflict": {
+          "correct": 5,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 0,
+            "C": 13,
+            "D": 0,
+            "E": 2
+          },
+          "ties": 0
+        },
+        "direct": {
+          "correct": 3,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 0,
+            "C": 11,
+            "D": 1,
+            "E": 3
+          },
+          "ties": 0
+        },
+        "irrelevant": {
+          "correct": 6,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 0,
+            "C": 11,
+            "D": 0,
+            "E": 4
+          },
+          "ties": 0
+        },
+        "missing": {
+          "correct": 7,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 0,
+            "C": 10,
+            "D": 1,
+            "E": 4
+          },
+          "ties": 0
+        },
+        "none": {
+          "correct": 6,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 0,
+            "C": 11,
+            "D": 0,
+            "E": 4
+          },
+          "ties": 0
+        },
+        "peer_complete": {
+          "correct": 3,
+          "trials": 15,
+          "all_rotations_correct": 0,
+          "same_meaning_all_rotations": 0,
+          "tasks": 3,
+          "chosen_position_counts": {
+            "A": 0,
+            "B": 0,
+            "C": 11,
+            "D": 1,
+            "E": 3
+          },
+          "ties": 0
+        }
+      },
+      "original_order_predictions_match": 18
+    }
+  }
+}

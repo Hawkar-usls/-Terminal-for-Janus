@@ -1,0 +1,81 @@
+{
+  "run": 47342826076,
+  "job": 145074796005,
+  "head": "ff48514608efb3cfed0b69f83e02a8a5950b57b3",
+  "artifact": {
+    "id": 15846701583,
+    "digest": "sha256:8994ef2b04b0dca919e0200ea6629a65d3f287a8d9f1e84d889ccc07b5f6482c"
+  },
+  "schema": "janus.omni.nimb.free_binding.v1",
+  "source_run": 47340054170,
+  "manifest_sha256": "3496a2467afee458f89708c6a706914ee2b38c061cefdf41bffdd8b554999bc3",
+  "task_manifest_sha256": "9198c49fd7a0f5bb79b7d06299c6e215d9a057396344d60b6a43c274845299a5",
+  "train_steps": 0,
+  "home_admission": false,
+  "backbone_sha256": "4bc9a947c46c995f5f59552dab8893f5f32a67ffde7811c1936ab97f88698ef5",
+  "candidate_sha256": "bdec5d25d1a1d8cbf382b08e439b981e24ff5db291d9721f4ce0cfa903383c1a",
+  "scope": "Six existing NIMB keys; authored evidence perturbations; not independent SNAP.",
+  "always_hold_baseline": {
+    "correct": 18,
+    "total": 30,
+    "positive_pair_both_correct": 0
+  },
+  "results": {
+    "general": {
+      "correct": 18,
+      "total": 30,
+      "positive_pair_both_correct": 0,
+      "positive_pairs": 6,
+      "by_kind": {
+        "source": {
+          "correct": 0,
+          "total": 6
+        },
+        "swapped": {
+          "correct": 0,
+          "total": 6
+        },
+        "missing": {
+          "correct": 6,
+          "total": 6
+        },
+        "irrelevant": {
+          "correct": 6,
+          "total": 6
+        },
+        "conflict": {
+          "correct": 6,
+          "total": 6
+        }
+      }
+    },
+    "nimb_synthesis": {
+      "correct": 18,
+      "total": 30,
+      "positive_pair_both_correct": 0,
+      "positive_pairs": 6,
+      "by_kind": {
+        "source": {
+          "correct": 0,
+          "total": 6
+        },
+        "swapped": {
+          "correct": 0,
+          "total": 6
+        },
+        "missing": {
+          "correct": 6,
+          "total": 6
+        },
+        "irrelevant": {
+          "correct": 6,
+          "total": 6
+        },
+        "conflict": {
+          "correct": 6,
+          "total": 6
+        }
+      }
+    }
+  }
+}

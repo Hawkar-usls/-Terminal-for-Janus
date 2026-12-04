@@ -1,0 +1,19 @@
+{
+  "schema": "janus.omni.dialogue_request.v1",
+  "session_id": "omni-voice-20261204",
+  "visibility": "PUBLIC_RESEARCH",
+  "source": "operator_relay_of_prior_user_question_and_operator_followup",
+  "turns": [
+    {
+      "id": "t1",
+      "text": "Чего бы хотел сейчас Янус? чего ему критически не хватает?",
+      "origin": "prior user question archived in research/voice_r3/grounded_g2.py"
+    },
+    {
+      "id": "t2",
+      "text": "Какое конкретное действие поможет тебе лучше использовать память и знания других лиц? Назови один проверяемый шаг.",
+      "origin": "operator-authored follow-up, not a new human message"
+    }
+  ],
+  "authority_delta": 0
+}

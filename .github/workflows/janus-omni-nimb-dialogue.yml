@@ -1,4 +1,4 @@
-name: JANUS OMNI NIMB dual cortex
+name: JANUS OMNI native conversation
 on:
   push:
     branches: [research/omni-r52j-organ-self-orchestration]
@@ -10,6 +10,8 @@ on:
       - 'research/voice_r3/omni_r52j_nimb_language.py'
       - 'research/voice_r3/omni_r52j_nimb_homeostasis.py'
       - 'research/voice_r3/omni_r52j_nimb_dual.py'
+      - 'research/voice_r3/omni_r52j_live_conversation.py'
+      - 'research/voice_r3/dialogue_inbox.json'
       - 'research/voice_r3/omni_r52j_cortex_context.py'
       - '.github/workflows/janus-omni-nimb-dialogue.yml'
 permissions:
@@ -55,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Hawkar-usls/janus-meta-registry
-          ref: b7f9e2fa4eef5aec490a8f00b9babd9e0e576fae
+          ref: 3acc17bd9610059580849f2de3a32fd2a1d9d72c
           path: registry
           persist-credentials: false
           sparse-checkout: |
@@ -66,19 +68,6 @@ jobs:
             data/JANUS-OMNI-R52J-NIMB-SEMANTIC-LANGUAGE-GROUNDING-RESULT-2026-12-04.json
             data/JANUS-OMNI-R52J-NIMB-LANGUAGE-HOMEOSTASIS-RESULT-2026-12-04.json
           sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          repository: Hawkar-usls/Janus-Demiurge
-          ref: d5bd8cee4ea8352648a536be0a5b095bff942aa2
-          path: cortex-code
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: Hawkar-usls/Janus-Demiurge
-          ref: 6f2b71d6073d41264155c1911f29ecb770611948
-          path: cortex-state
-          sparse-checkout: data/memory-cortex
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -96,12 +85,7 @@ jobs:
           gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15818136582/zip > faces.zip
           echo '2de83b898c088f354974c9bc607ce31c1f903dc502e445c1ae2cf43a87ff8fe9  school.zip' | sha256sum -c -
           echo '4b58ccaac8e8083598e365ea0d877c4def4c953a28de1109816c1d5997b0f473  faces.zip' | sha256sum -c -
-      - name: Original Cortex verified bounded query
-        env:
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          python research/voice_r3/omni_r52j_cortex_context.py --cortex-code cortex-code --cortex-state cortex-state --query TACHYON --out cortex-packet.json
-      - name: Actual bounded dual cortex experiment
+      - name: Actual native user-input conversation
         env:
           HF_HUB_DISABLE_TELEMETRY: '1'
           TOKENIZERS_PARALLELISM: 'false'
@@ -109,14 +93,15 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/omni_r52j_nimb_dialogue.py research/voice_r3/omni_r52j_nimb_synthesis.py research/voice_r3/omni_r52j_nimb_position.py research/voice_r3/omni_r52j_nimb_language.py research/voice_r3/omni_r52j_nimb_homeostasis.py research/voice_r3/omni_r52j_nimb_dual.py
-          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results --mode dual --cortex-packet cortex-packet.json
+          python -m py_compile research/voice_r3/omni_r52j_nimb_dialogue.py research/voice_r3/omni_r52j_nimb_synthesis.py research/voice_r3/omni_r52j_nimb_position.py research/voice_r3/omni_r52j_nimb_language.py research/voice_r3/omni_r52j_nimb_homeostasis.py research/voice_r3/omni_r52j_nimb_dual.py research/voice_r3/omni_r52j_live_conversation.py
+          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results --mode conversation --request research/voice_r3/dialogue_inbox.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: omni-r52j-nimb-dual-cortex
+          name: omni-native-conversation
           path: |
-            dialogue-results/dual_rows.jsonl
+            dialogue-results/session.jsonl
+            dialogue-results/dialogue.md
             dialogue-results/report.json
           if-no-files-found: warn
           retention-days: 14

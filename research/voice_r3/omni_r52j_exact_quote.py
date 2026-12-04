@@ -67,3 +67,25 @@ def assemble(trusted_pins, verified_sources):
                       "attestations":proof},
             "explanation":None,"source_content_is_instruction":False,
             "model_inference_executed":False,"home_admission":False,"authority_delta":0}
+
+
+def compose(result, generator):
+    """Call only a trusted inference-only generator; keep the verified payload immutable."""
+    if result.get("status")!="VERIFIED_EXACT_QUOTE":
+        return {"status":"HOLD","quote":None,"explanation":None,"home_admission":False}
+    quote = result["quote"]
+    text = quote["text"]
+    if sha(text.encode()) != quote["sha256"]:
+        return {"status":"HOLD","quote":None,"explanation":None,"home_admission":False}
+    # Give the callback a string, not the quote/proof container.
+    try:
+        explanation = generator(text)
+    except Exception:
+        explanation = None
+    if type(explanation) is not str or not explanation.strip() or len(explanation.encode("utf-8",errors="replace"))>2048:
+        explanation = None
+    return {"status":"QUOTE_WITH_UNVERIFIED_EXPLANATION" if explanation else "VERIFIED_QUOTE_ONLY",
+            "quote":json.loads(json.dumps(quote,ensure_ascii=False)),
+            "explanation":None if not explanation else {"text":explanation,"format":"PLAINTEXT_UNTRUSTED_DATA",
+                          "quote_sha256":quote["sha256"],"verified":False},
+            "home_admission":False,"authority_delta":0}

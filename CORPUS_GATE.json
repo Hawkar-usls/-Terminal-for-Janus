@@ -18,8 +18,37 @@
     "HOLD_NO_REVIEWED_COUNCIL_CASES",
     "HOLD_INDEPENDENT_PROSPECTIVE_CUSTODIAN_NOT_PROVIDED"
   ],
-  "added_records": 1,
-  "errors": [],
+  "added_records": 0,
+  "errors": [
+    {
+      "run_id": 43744404390,
+      "status": "HOLD_EXPECTED_ARTIFACT_NOT_FOUND"
+    },
+    {
+      "run_id": 43744400657,
+      "status": "HOLD_EXPECTED_ARTIFACT_NOT_FOUND"
+    },
+    {
+      "run_id": 43744398415,
+      "status": "HOLD_EXPECTED_ARTIFACT_NOT_FOUND"
+    },
+    {
+      "run_id": 43740602033,
+      "status": "HOLD_EXPECTED_ARTIFACT_NOT_FOUND"
+    },
+    {
+      "run_id": 43735245846,
+      "status": "HOLD_EXPECTED_ARTIFACT_NOT_FOUND"
+    },
+    {
+      "run_id": 43734478365,
+      "status": "HOLD_EXPECTED_ARTIFACT_NOT_FOUND"
+    },
+    {
+      "run_id": 43734382594,
+      "status": "HOLD_EXPECTED_ARTIFACT_NOT_FOUND"
+    }
+  ],
   "candidate_only": true,
   "training_started": false
 }

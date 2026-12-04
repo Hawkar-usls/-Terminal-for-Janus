@@ -26,10 +26,9 @@ def run(args):
     before=seal(verified)
     assert verified["status"]=="VERIFIED_EXACT_QUOTE"
     calls=0
-    def deny(_):
-        raise AssertionError("HOLD must not call a model")
-    denied=compose({"status":"HOLD"},deny)
-    assert denied["explanation"] is None and denied["quote"] is None
+    denied_calls=[]
+    denied=compose({"status":"HOLD"},lambda text:denied_calls.append(text))
+    assert not denied_calls and denied["explanation"] is None and denied["quote"] is None
     fallback=compose(verified,lambda _:None)
     assert fallback["status"]=="VERIFIED_QUOTE_ONLY" and fallback["quote"]==verified["quote"]
 

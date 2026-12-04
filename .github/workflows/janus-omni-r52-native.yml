@@ -1,9 +1,9 @@
-name: JANUS OMNI R5.2h live sovereign self-knowledge
+name: JANUS OMNI R5.2i native functional recovery
 on:
   push:
     branches: [research/omni-r52-native-self-knowledge]
     paths:
-      - 'research/voice_r3/omni_self_knowledge_r52h.py'
+      - 'research/voice_r3/omni_native_functional_r52i.py'
       - '.github/workflows/janus-omni-r52-native.yml'
 permissions:
   contents: read
@@ -61,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Hawkar-usls/Janus-Demiurge
-          ref: d37cb48ba012416c38b5ffbcbbae7625ec0915d5
+          ref: d5bd8cee4ea8352648a536be0a5b095bff942aa2
           path: cortex-code
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -135,12 +135,12 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/omni_self_knowledge_r52h.py
-          python research/voice_r3/omni_self_knowledge_r52h.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results --genesis genesis --trinity trinity --faces faces.zip --home home --home-lock results/home-lock.json --experience experience.zip --cortex-code cortex-code --cortex-state cortex-state
+          python -m py_compile research/voice_r3/omni_native_functional_r52i.py
+          python research/voice_r3/omni_native_functional_r52i.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results --genesis genesis --trinity trinity --faces faces.zip --home home --home-lock results/home-lock.json --experience experience.zip --cortex-code cortex-code --cortex-state cortex-state
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-omni-r52h-self-knowledge
+          name: janus-omni-r52i-native-functional
           path: |
             results/*.json
           if-no-files-found: warn

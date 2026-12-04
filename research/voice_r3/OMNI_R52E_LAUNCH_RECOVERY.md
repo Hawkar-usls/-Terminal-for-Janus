@@ -1,0 +1,3 @@
+# R5.2e launch recovery
+
+Run 47229410818 job 144692223844 failed before neural inference with ModuleNotFoundError: cryptography, during import of Genesis PlayableGenesisV187 via genesis_v18_7_9.py. No sovereign controls or neural results emitted. Preserve negative evidence. Recover the exact pinned Genesis requirements.txt (blob cc06292b06d8e4565a821f895ca84a38945df34c; cryptography>=43.0.0) and record installed version; Genesis upstream uses lower bound, not exact version. Preflight full import and existing v18.7.7 sovereign tests before expensive neural dependency install. Do not change source, scoring, model, rights or claims. Standard public CPU, no paid services or new schedules.

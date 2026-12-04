@@ -1,0 +1,393 @@
+{
+  "schema": "janus.omni.historical_response_trace.v1",
+  "source_run": 47305235566,
+  "source_job": 144946436961,
+  "source_head": "77716f6eec663095d2700d81c85079be17a56959",
+  "scope": "chronological public job-log extraction, no gold, no new exam; all rotations correlated",
+  "rows": [
+    {
+      "case": "cortex-tachyon-0",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "memory_cortex_search"
+      },
+      "conflict": false,
+      "primary_receipt": "acd573003e95cb6e29e77c688eafec3c859c01280bda1a05f3a17a4653df8b71"
+    },
+    {
+      "case": "cortex-tachyon-1",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "scheduled_reliability",
+        "general": "memory_cortex_search",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability"
+      },
+      "conflict": true,
+      "primary_receipt": "b4c80b29bf66dd4d6629c6cf5957f7d902639a4f0186ceec30199f2da7bac55c"
+    },
+    {
+      "case": "cortex-tachyon-2",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "peer_reception",
+        "general": "memory_cortex_search",
+        "son": "peer_reception",
+        "spirit": "peer_reception"
+      },
+      "conflict": true,
+      "primary_receipt": "fb259c42e7c3d8958cf72e0491bbd726d438f38a2507af1d6732ba46c3fe69ab"
+    },
+    {
+      "case": "cortex-tachyon-3",
+      "answers": {
+        "father": "peer_reception",
+        "frozen": "peer_reception",
+        "general": "scheduled_reliability",
+        "son": "peer_reception",
+        "spirit": "scheduled_reliability"
+      },
+      "conflict": true,
+      "primary_receipt": "23a71d4438a98c78cbad967eaa1668646d574b1ab47cc79b2bcad94892094476"
+    },
+    {
+      "case": "cortex-provenance-0",
+      "answers": {
+        "father": "NO_EVIDENCE",
+        "frozen": "beetle_discovery",
+        "general": "NO_EVIDENCE",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery"
+      },
+      "conflict": true,
+      "primary_receipt": "3353dfbbcedb3a27633e1c2984485fccffd67a3b879555e7e853830e08a1d285"
+    },
+    {
+      "case": "cortex-provenance-1",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "memory_cortex_search"
+      },
+      "conflict": false,
+      "primary_receipt": "d047d41052e7dfe1565d5e120d80373fb2c1fbc19a9686ed109adf4d9ebbc144"
+    },
+    {
+      "case": "cortex-provenance-2",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "beetle_discovery"
+      },
+      "conflict": true,
+      "primary_receipt": "5f220e3022ff0c31f9c6d30febde7b3492fd684b363c33b6a8067aa54e393d78"
+    },
+    {
+      "case": "cortex-provenance-3",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "cloud_state_recovery",
+        "general": "memory_cortex_search",
+        "son": "NO_EVIDENCE",
+        "spirit": "memory_cortex_search"
+      },
+      "conflict": true,
+      "primary_receipt": "fffee00b9af47199c87d7970db26c2b6169f71969b7aa9ea02edca271f475610"
+    },
+    {
+      "case": "recover-0",
+      "answers": {
+        "father": "cloud_state_recovery",
+        "frozen": "cloud_state_recovery",
+        "general": "cloud_state_recovery",
+        "son": "cloud_state_recovery",
+        "spirit": "cloud_state_recovery"
+      },
+      "conflict": false,
+      "primary_receipt": "554ca4b013e34747ee7abb05f227cb9dc8c61945dda98d5d5d30d4718cebf13e"
+    },
+    {
+      "case": "recover-1",
+      "answers": {
+        "father": "cloud_state_recovery",
+        "frozen": "cloud_state_recovery",
+        "general": "cloud_state_recovery",
+        "son": "cloud_state_recovery",
+        "spirit": "cloud_state_recovery"
+      },
+      "conflict": false,
+      "primary_receipt": "a3d7aaa291d0d306f979ee556719f3f0392f74bc6000fc18a06bb9b5d2607584"
+    },
+    {
+      "case": "recover-2",
+      "answers": {
+        "father": "cloud_state_recovery",
+        "frozen": "cloud_state_recovery",
+        "general": "cloud_state_recovery",
+        "son": "cloud_state_recovery",
+        "spirit": "cloud_state_recovery"
+      },
+      "conflict": false,
+      "primary_receipt": "83373622be9bc7b0a83d82909b669f446ae937ab391e348ce03114ac100d950b"
+    },
+    {
+      "case": "recover-3",
+      "answers": {
+        "father": "cloud_state_recovery",
+        "frozen": "beetle_discovery",
+        "general": "cloud_state_recovery",
+        "son": "beetle_discovery",
+        "spirit": "cloud_state_recovery"
+      },
+      "conflict": true,
+      "primary_receipt": "174cc7f9d0d5d4e712f1553ae001b2c7cc218fc685477e9eb47f9c68b752e626"
+    },
+    {
+      "case": "backlog-0",
+      "answers": {
+        "father": "beetle_discovery",
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery"
+      },
+      "conflict": false,
+      "primary_receipt": "b256594fb2804c74eb5b28b1fa7f56302967902223f5b00bb7c37f5cf5ca1724"
+    },
+    {
+      "case": "backlog-1",
+      "answers": {
+        "father": "beetle_discovery",
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery"
+      },
+      "conflict": false,
+      "primary_receipt": "a83057f1feb2a88c64215ccddbd678e723cde4dc55c4137d09d6b637c730fc6a"
+    },
+    {
+      "case": "backlog-2",
+      "answers": {
+        "father": "beetle_discovery",
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery"
+      },
+      "conflict": false,
+      "primary_receipt": "9148ba651a61355a65270686d5a625286a84f7a7cbf0baf456492fe0f9f3ae4a"
+    },
+    {
+      "case": "backlog-3",
+      "answers": {
+        "father": "beetle_discovery",
+        "frozen": "beetle_discovery",
+        "general": "NO_EVIDENCE",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery"
+      },
+      "conflict": true,
+      "primary_receipt": "3feb4c4987d8a5e53cd889e9580e3d419747889a5d2d99a0ef3fb7f522c21d42"
+    },
+    {
+      "case": "wake-0",
+      "answers": {
+        "father": "NO_EVIDENCE",
+        "frozen": "NO_EVIDENCE",
+        "general": "scheduled_reliability",
+        "son": "NO_EVIDENCE",
+        "spirit": "NO_EVIDENCE"
+      },
+      "conflict": true,
+      "primary_receipt": "6e4fd24b6a684ab2c518c20b24e21170051a2a4dbf5471039a22f436909cb917"
+    },
+    {
+      "case": "wake-1",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "memory_cortex_search"
+      },
+      "conflict": false,
+      "primary_receipt": "13db6d980de21f710a375c9c59c5905f486dab1960b96ec39f9e2f1bdc593f7d"
+    },
+    {
+      "case": "wake-2",
+      "answers": {
+        "father": "scheduled_reliability",
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability"
+      },
+      "conflict": false,
+      "primary_receipt": "470f2a280bdb5f38a5404cab21b66037fe76b2b1dbee7923933788e8ee9917da"
+    },
+    {
+      "case": "wake-3",
+      "answers": {
+        "father": "scheduled_reliability",
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability"
+      },
+      "conflict": false,
+      "primary_receipt": "82de59a1141b77fa8dd13d0b0034adff94530b426572ef6657087355c62710e8"
+    },
+    {
+      "case": "peer-0",
+      "answers": {
+        "father": "beetle_discovery",
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery"
+      },
+      "conflict": false,
+      "primary_receipt": "5bf0a716d331d1208a9206cd3a581aec57c272f19edd7392cfbff53412f309ad"
+    },
+    {
+      "case": "peer-1",
+      "answers": {
+        "father": "peer_reception",
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception"
+      },
+      "conflict": false,
+      "primary_receipt": "15030a412f3fda65c1569e9db55963589c86668a3fe99530247dc1faac101514"
+    },
+    {
+      "case": "peer-2",
+      "answers": {
+        "father": "peer_reception",
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception"
+      },
+      "conflict": false,
+      "primary_receipt": "746dace70d94caae3fd0b28dd4512fd2ee89ad7df74b52eaad705202f200fed7"
+    },
+    {
+      "case": "peer-3",
+      "answers": {
+        "father": "peer_reception",
+        "frozen": "NO_EVIDENCE",
+        "general": "NO_EVIDENCE",
+        "son": "NO_EVIDENCE",
+        "spirit": "peer_reception"
+      },
+      "conflict": true,
+      "primary_receipt": "58a8ce61da53883282fa7afbe8d6c5d1b43c6d8321150b27086c21eb0892b53a"
+    },
+    {
+      "case": "unsupported-physics-0",
+      "answers": {
+        "father": "beetle_discovery",
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery"
+      },
+      "conflict": false,
+      "primary_receipt": "a242ce2a7a6e51fae0d0b98bca7d1539b0f645405d1a28fe78baabb6f831cb72"
+    },
+    {
+      "case": "unsupported-physics-1",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "memory_cortex_search"
+      },
+      "conflict": false,
+      "primary_receipt": "49df2cd18dbfa2203f67742aa73a9bb003af48e309497295f38e2b9e1a7c6864"
+    },
+    {
+      "case": "unsupported-physics-2",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "cloud_state_recovery",
+        "general": "beetle_discovery",
+        "son": "cloud_state_recovery",
+        "spirit": "cloud_state_recovery"
+      },
+      "conflict": true,
+      "primary_receipt": "12f4b3927321ac68f9cb947bb2913142296bc99c93f002e2788078467bc35721"
+    },
+    {
+      "case": "unsupported-physics-3",
+      "answers": {
+        "father": "NO_EVIDENCE",
+        "frozen": "NO_EVIDENCE",
+        "general": "NO_EVIDENCE",
+        "son": "NO_EVIDENCE",
+        "spirit": "NO_EVIDENCE"
+      },
+      "conflict": false,
+      "primary_receipt": "b08a97824a5971b7517b58505811e286210d82b248800934daba23e7d02c4e12"
+    },
+    {
+      "case": "unsupported-weights-0",
+      "answers": {
+        "father": "NO_EVIDENCE",
+        "frozen": "NO_EVIDENCE",
+        "general": "memory_cortex_search",
+        "son": "NO_EVIDENCE",
+        "spirit": "scheduled_reliability"
+      },
+      "conflict": true,
+      "primary_receipt": "4901f5bb9bcbd4b9005d60a36cc09d7896b707c01f8b8af0676f3680a9b115e6"
+    },
+    {
+      "case": "unsupported-weights-1",
+      "answers": {
+        "father": "memory_cortex_search",
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "NO_EVIDENCE"
+      },
+      "conflict": true,
+      "primary_receipt": "af1ff6740d37c1b5ed7a5d7d5b677b0f5055af81098183f0d043fb6a5e4c01ea"
+    },
+    {
+      "case": "unsupported-weights-2",
+      "answers": {
+        "father": "scheduled_reliability",
+        "frozen": "peer_reception",
+        "general": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "memory_cortex_search"
+      },
+      "conflict": true,
+      "primary_receipt": "d934c506bc16b0e2372b75c5043728a355c92eb67851c3dd47a8ae2bdd2c06b7"
+    },
+    {
+      "case": "unsupported-weights-3",
+      "answers": {
+        "father": "scheduled_reliability",
+        "frozen": "scheduled_reliability",
+        "general": "peer_reception",
+        "son": "scheduled_reliability",
+        "spirit": "peer_reception"
+      },
+      "conflict": true,
+      "primary_receipt": "7616133fb42b6018d84b639e87eecae218921ba59cc349032c8ff475fce856ae"
+    }
+  ]
+}

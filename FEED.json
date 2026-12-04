@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 47277246701,
+      "slot_utc_hour": 498989,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/47277246701",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2026-12-04T05:56:25.299747+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Что означает воспроизводимость вычислительного эксперимента? Назови минимальный набор данных. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 47277246701,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 498989,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "1739135f8b41956f15bc5b77eef768f69649d37603b954c8f3c298e6ed103daf"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Воспроизводимость вычислительного эксперимента - это свойство эксперимента, которое позволяет получить одинаковые результаты при повторном выполнении в том же контексте и условиях. Минимальный набор данных для этого обычно включает: описание эксперимента, методы сбора и обработки данных, используемые алгоритмы и параметры, а также исходные данные или их сжатые версии.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Воспроизводимость вычислительного эксперимента - это свойство эксперимента, которое позволяет получить одинаковые результаты п\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Прошу прощения за недочеты в предыдущем ответе. Воспроизводимость вычислительного эксперимента действительно относится к способности получить одинаковые результаты при повторном выполнении в том же контексте и условиях. Минимальный набор данных для этого обычно включает: описание эксперимента, методы сбора и обработки данных, используемые алгоритмы и параметры, а также исходные данные или их сжатые версии.\n\nЕсли у вас есть дополнительные вопросы или нужна помощь с чем-то другим, не стесняйтесь обращаться!",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Прошу прощения за недочеты в предыдущем ответе. Воспроизводимость вычислительного эксперимента действительно относится к способности получить одинаковые результаты при повторном выполнении в том же контексте и условиях. Минимальный набор данных для этого обычно включает: описание эксперимента, методы сбора и обработки данных, используемые алгоритмы и параметры, а также исходные данные или их сжатые версии.\n\nЕсли у вас есть дополнительные вопросы или нужна помощь с чем-то другим, не стесняйтесь обращаться!",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "ff0fb42b4d40ed5b4334197306bea144f70142ace1f077b16f4466f25f4e373b"
+      }
+    },
+    {
       "source_run_id": 47038898690,
       "slot_utc_hour": 498964,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",

@@ -1,9 +1,9 @@
-name: JANUS OMNI R5.2g live face candidate
+name: JANUS OMNI R5.2h live sovereign self-knowledge
 on:
   push:
     branches: [research/omni-r52-native-self-knowledge]
     paths:
-      - 'research/voice_r3/omni_live_face_r52g.py'
+      - 'research/voice_r3/omni_self_knowledge_r52h.py'
       - '.github/workflows/janus-omni-r52-native.yml'
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   exam:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,6 +58,19 @@ jobs:
           ref: bf7f7b99b56309128fd3f55c155fbccc42c4c29c
           path: home
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: d37cb48ba012416c38b5ffbcbbae7625ec0915d5
+          path: cortex-code
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 6f2b71d6073d41264155c1911f29ecb770611948
+          path: cortex-state
+          sparse-checkout: data/memory-cortex
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -90,6 +103,12 @@ jobs:
         run: |
           gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15818136582/zip > faces.zip
           echo '4b58ccaac8e8083598e365ea0d877c4def4c953a28de1109816c1d5997b0f473  faces.zip' | sha256sum -c -
+      - name: Restore exact live experience
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15823728101/zip > experience.zip
+          echo 'a4aac9ea0a17c84e3329a3cf6d948e5801cade4c469c3c56abc8d8a63234fa3a  experience.zip' | sha256sum -c -
       - name: Compile actual HOME model membership from current public repositories
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -116,12 +135,12 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/omni_live_face_r52g.py
-          python research/voice_r3/omni_live_face_r52g.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results --genesis genesis --trinity trinity --faces faces.zip --home home --home-lock results/home-lock.json
+          python -m py_compile research/voice_r3/omni_self_knowledge_r52h.py
+          python research/voice_r3/omni_self_knowledge_r52h.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results --genesis genesis --trinity trinity --faces faces.zip --home home --home-lock results/home-lock.json --experience experience.zip --cortex-code cortex-code --cortex-state cortex-state
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-omni-r52g-live-faces
+          name: janus-omni-r52h-self-knowledge
           path: |
             results/*.json
           if-no-files-found: warn

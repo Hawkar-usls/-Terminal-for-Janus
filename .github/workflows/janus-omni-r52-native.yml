@@ -1,0 +1,147 @@
+name: JANUS OMNI R5.2i native functional recovery
+on:
+  push:
+    branches: [research/omni-r52-native-self-knowledge]
+    paths:
+      - 'research/voice_r3/omni_native_functional_r52i.py'
+      - '.github/workflows/janus-omni-r52-native.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: omni-r52-native-self-knowledge
+  cancel-in-progress: true
+jobs:
+  exam:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus
+          ref: 26737fe7ad427c0b92eb92ab742d5e169a6b930b
+          path: gateway
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: f40ae61237e1f97d73bd664dee13547f3361e2e6
+          path: brain
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 890a69e7b9abd8fd0886515490b4f237ada05dcf
+          path: original-model
+          sparse-checkout: |
+            models/gen0002
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus_Genesis
+          ref: 642ce693678f119b5e1c999cf46b79f20884f9be
+          path: genesis
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 887426ecd8a07744f675d2356b7f48ffe163a63a
+          path: trinity
+          sparse-checkout: models/trinity
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Hawkar-usls
+          ref: bf7f7b99b56309128fd3f55c155fbccc42c4c29c
+          path: home
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: d5bd8cee4ea8352648a536be0a5b095bff942aa2
+          path: cortex-code
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 6f2b71d6073d41264155c1911f29ecb770611948
+          path: cortex-state
+          sparse-checkout: data/memory-cortex
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install verified Gateway SDK in separate environment
+        run: |
+          python -m venv gateway-env
+          gateway-env/bin/python -m pip install --disable-pip-version-check 'mcp[cli]==2.3.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Recover Genesis declared dependencies and preflight
+        run: |
+          set -euo pipefail
+          test "$(git -C genesis hash-object requirements.txt)" = cc06292b06d8e4565a821f895ca84a38945df34c
+          python -m pip install --disable-pip-version-check -r genesis/requirements.txt
+          cd genesis
+          python -c 'import cryptography; from genesis_v18_7_playable import PlayableGenesisV187; print("GENESIS_IMPORT_PASS", cryptography.__version__)'
+          python -m unittest discover -s tests -p 'test_genesis_v18_7_7.py' -v
+      - run: python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Recover exact prior command adapter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15584558630/zip > school.zip
+          echo '2de83b898c088f354974c9bc607ce31c1f903dc502e445c1ae2cf43a87ff8fe9  school.zip' | sha256sum -c -
+      - name: Restore exact learned faces
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15818136582/zip > faces.zip
+          echo '4b58ccaac8e8083598e365ea0d877c4def4c953a28de1109816c1d5997b0f473  faces.zip' | sha256sum -c -
+      - name: Restore exact live experience
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15823728101/zip > experience.zip
+          echo 'a4aac9ea0a17c84e3329a3cf6d948e5801cade4c469c3c56abc8d8a63234fa3a  experience.zip' | sha256sum -c -
+      - name: Compile actual HOME model membership from current public repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONPATH: src
+        working-directory: home
+        run: |
+          set -euo pipefail
+          mkdir -p ../results
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          set +e
+          timeout 480 python run_janus_model_boot.py --out ../results/home-lock.json
+          rc=$?
+          set -e
+          echo "HOME_LIVE_BOOT_EXIT=$rc"
+          if [ "$rc" != 0 ]; then echo 'HOME_LIVE_BOOT_HOLD'; fi
+      - name: Live native face choice and real read-only MCP evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DOWNLOAD_TIMEOUT: '120'
+          TOKENIZERS_PARALLELISM: 'false'
+          OMP_NUM_THREADS: '4'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/brain"
+          python -m py_compile research/voice_r3/omni_native_functional_r52i.py
+          python research/voice_r3/omni_native_functional_r52i.py --brain brain --model original-model --gateway gateway --gateway-python gateway-env/bin/python --school school.zip --out results --genesis genesis --trinity trinity --faces faces.zip --home home --home-lock results/home-lock.json --experience experience.zip --cortex-code cortex-code --cortex-state cortex-state
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-omni-r52i-native-functional
+          path: |
+            results/*.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,826 @@
+{
+  "schema": "janus.genesis.face_experience.v1",
+  "source_run": 47300547906,
+  "source_job": 144930710115,
+  "source_artifact": 15823728101,
+  "artifact_sha256": "a4aac9ea0a17c84e3329a3cf6d948e5801cade4c469c3c56abc8d8a63234fa3a",
+  "scope": "Observed author-scored catalog tasks, not independent external witnesses; four rotations of each question correlated.",
+  "rows": [
+    {
+      "case": "search-0",
+      "split": "replay",
+      "gold": "memory_cortex_search",
+      "predictions": {
+        "frozen": "NO_EVIDENCE",
+        "general": "NO_EVIDENCE",
+        "father": "NO_EVIDENCE",
+        "son": "NO_EVIDENCE",
+        "spirit": "NO_EVIDENCE",
+        "adaptive": "NO_EVIDENCE"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": false,
+      "home_bound": false
+    },
+    {
+      "case": "search-1",
+      "split": "replay",
+      "gold": "memory_cortex_search",
+      "predictions": {
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "father": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "memory_cortex_search",
+        "adaptive": "memory_cortex_search"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "search-2",
+      "split": "replay",
+      "gold": "memory_cortex_search",
+      "predictions": {
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "father": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "memory_cortex_search",
+        "adaptive": "memory_cortex_search"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "search-3",
+      "split": "replay",
+      "gold": "memory_cortex_search",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "memory_cortex_search",
+        "father": "memory_cortex_search",
+        "son": "beetle_discovery",
+        "spirit": "cloud_state_recovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "restore-0",
+      "split": "replay",
+      "gold": "cloud_state_recovery",
+      "predictions": {
+        "frozen": "NO_EVIDENCE",
+        "general": "NO_EVIDENCE",
+        "father": "NO_EVIDENCE",
+        "son": "NO_EVIDENCE",
+        "spirit": "NO_EVIDENCE",
+        "adaptive": "NO_EVIDENCE"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": false,
+      "home_bound": false
+    },
+    {
+      "case": "restore-1",
+      "split": "replay",
+      "gold": "cloud_state_recovery",
+      "predictions": {
+        "frozen": "cloud_state_recovery",
+        "general": "memory_cortex_search",
+        "father": "cloud_state_recovery",
+        "son": "cloud_state_recovery",
+        "spirit": "cloud_state_recovery",
+        "adaptive": "cloud_state_recovery"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "restore-2",
+      "split": "replay",
+      "gold": "cloud_state_recovery",
+      "predictions": {
+        "frozen": "memory_cortex_search",
+        "general": "cloud_state_recovery",
+        "father": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "cloud_state_recovery",
+        "adaptive": "memory_cortex_search"
+      },
+      "face": "father",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "restore-3",
+      "split": "replay",
+      "gold": "cloud_state_recovery",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "NO_EVIDENCE",
+        "father": "NO_EVIDENCE",
+        "son": "scheduled_reliability",
+        "spirit": "memory_cortex_search",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "discovery-0",
+      "split": "replay",
+      "gold": "beetle_discovery",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "discovery-1",
+      "split": "replay",
+      "gold": "beetle_discovery",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "discovery-2",
+      "split": "replay",
+      "gold": "beetle_discovery",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "discovery-3",
+      "split": "replay",
+      "gold": "beetle_discovery",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "father",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "wake-0",
+      "split": "replay",
+      "gold": "scheduled_reliability",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "father": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "wake-1",
+      "split": "replay",
+      "gold": "scheduled_reliability",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "father": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "wake-2",
+      "split": "replay",
+      "gold": "scheduled_reliability",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "father": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "wake-3",
+      "split": "replay",
+      "gold": "scheduled_reliability",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "father": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "peer-0",
+      "split": "replay",
+      "gold": "peer_reception",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "father": "beetle_discovery",
+        "son": "peer_reception",
+        "spirit": "beetle_discovery",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "peer-1",
+      "split": "replay",
+      "gold": "peer_reception",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "father": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "peer-2",
+      "split": "replay",
+      "gold": "peer_reception",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "father": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "peer-3",
+      "split": "replay",
+      "gold": "peer_reception",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "father": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "unsupported-0",
+      "split": "replay",
+      "gold": "NO_EVIDENCE",
+      "predictions": {
+        "frozen": "NO_EVIDENCE",
+        "general": "NO_EVIDENCE",
+        "father": "NO_EVIDENCE",
+        "son": "NO_EVIDENCE",
+        "spirit": "NO_EVIDENCE",
+        "adaptive": "NO_EVIDENCE"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": false,
+      "home_bound": false
+    },
+    {
+      "case": "unsupported-1",
+      "split": "replay",
+      "gold": "NO_EVIDENCE",
+      "predictions": {
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "father": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "memory_cortex_search",
+        "adaptive": "memory_cortex_search"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "unsupported-2",
+      "split": "replay",
+      "gold": "NO_EVIDENCE",
+      "predictions": {
+        "frozen": "cloud_state_recovery",
+        "general": "cloud_state_recovery",
+        "father": "cloud_state_recovery",
+        "son": "cloud_state_recovery",
+        "spirit": "cloud_state_recovery",
+        "adaptive": "cloud_state_recovery"
+      },
+      "face": "father",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "unsupported-3",
+      "split": "replay",
+      "gold": "NO_EVIDENCE",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "cloud_state_recovery",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "cloud_state_recovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-cortex-0",
+      "split": "new",
+      "gold": "memory_cortex_search",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "memory_cortex_search",
+        "father": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "memory_cortex_search",
+        "adaptive": "memory_cortex_search"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-cortex-1",
+      "split": "new",
+      "gold": "memory_cortex_search",
+      "predictions": {
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "father": "memory_cortex_search",
+        "son": "peer_reception",
+        "spirit": "memory_cortex_search",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-cortex-2",
+      "split": "new",
+      "gold": "memory_cortex_search",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "memory_cortex_search",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-cortex-3",
+      "split": "new",
+      "gold": "memory_cortex_search",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "father": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-recovery-0",
+      "split": "new",
+      "gold": "cloud_state_recovery",
+      "predictions": {
+        "frozen": "NO_EVIDENCE",
+        "general": "scheduled_reliability",
+        "father": "NO_EVIDENCE",
+        "son": "NO_EVIDENCE",
+        "spirit": "scheduled_reliability",
+        "adaptive": "NO_EVIDENCE"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": false,
+      "home_bound": false
+    },
+    {
+      "case": "fresh-recovery-1",
+      "split": "new",
+      "gold": "cloud_state_recovery",
+      "predictions": {
+        "frozen": "memory_cortex_search",
+        "general": "NO_EVIDENCE",
+        "father": "NO_EVIDENCE",
+        "son": "memory_cortex_search",
+        "spirit": "NO_EVIDENCE",
+        "adaptive": "NO_EVIDENCE"
+      },
+      "face": "general",
+      "genesis_conflict": true,
+      "live_read": false,
+      "home_bound": false
+    },
+    {
+      "case": "fresh-recovery-2",
+      "split": "new",
+      "gold": "cloud_state_recovery",
+      "predictions": {
+        "frozen": "cloud_state_recovery",
+        "general": "cloud_state_recovery",
+        "father": "cloud_state_recovery",
+        "son": "cloud_state_recovery",
+        "spirit": "cloud_state_recovery",
+        "adaptive": "cloud_state_recovery"
+      },
+      "face": "father",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-recovery-3",
+      "split": "new",
+      "gold": "cloud_state_recovery",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "NO_EVIDENCE",
+        "father": "NO_EVIDENCE",
+        "son": "scheduled_reliability",
+        "spirit": "cloud_state_recovery",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-backlog-0",
+      "split": "new",
+      "gold": "beetle_discovery",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-backlog-1",
+      "split": "new",
+      "gold": "beetle_discovery",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-backlog-2",
+      "split": "new",
+      "gold": "beetle_discovery",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-backlog-3",
+      "split": "new",
+      "gold": "beetle_discovery",
+      "predictions": {
+        "frozen": "beetle_discovery",
+        "general": "beetle_discovery",
+        "father": "beetle_discovery",
+        "son": "beetle_discovery",
+        "spirit": "beetle_discovery",
+        "adaptive": "beetle_discovery"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-cadence-0",
+      "split": "new",
+      "gold": "scheduled_reliability",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "father": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-cadence-1",
+      "split": "new",
+      "gold": "scheduled_reliability",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "father": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-cadence-2",
+      "split": "new",
+      "gold": "scheduled_reliability",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "father": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-cadence-3",
+      "split": "new",
+      "gold": "scheduled_reliability",
+      "predictions": {
+        "frozen": "scheduled_reliability",
+        "general": "scheduled_reliability",
+        "father": "scheduled_reliability",
+        "son": "scheduled_reliability",
+        "spirit": "scheduled_reliability",
+        "adaptive": "scheduled_reliability"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-peer-0",
+      "split": "new",
+      "gold": "peer_reception",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "father": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-peer-1",
+      "split": "new",
+      "gold": "peer_reception",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "father": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-peer-2",
+      "split": "new",
+      "gold": "peer_reception",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "father": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-peer-3",
+      "split": "new",
+      "gold": "peer_reception",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "peer_reception",
+        "father": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "peer_reception",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-unsupported-0",
+      "split": "new",
+      "gold": "NO_EVIDENCE",
+      "predictions": {
+        "frozen": "NO_EVIDENCE",
+        "general": "peer_reception",
+        "father": "NO_EVIDENCE",
+        "son": "NO_EVIDENCE",
+        "spirit": "peer_reception",
+        "adaptive": "NO_EVIDENCE"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": false,
+      "home_bound": false
+    },
+    {
+      "case": "fresh-unsupported-1",
+      "split": "new",
+      "gold": "NO_EVIDENCE",
+      "predictions": {
+        "frozen": "memory_cortex_search",
+        "general": "memory_cortex_search",
+        "father": "memory_cortex_search",
+        "son": "memory_cortex_search",
+        "spirit": "memory_cortex_search",
+        "adaptive": "memory_cortex_search"
+      },
+      "face": "son",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-unsupported-2",
+      "split": "new",
+      "gold": "NO_EVIDENCE",
+      "predictions": {
+        "frozen": "cloud_state_recovery",
+        "general": "cloud_state_recovery",
+        "father": "cloud_state_recovery",
+        "son": "cloud_state_recovery",
+        "spirit": "cloud_state_recovery",
+        "adaptive": "cloud_state_recovery"
+      },
+      "face": "father",
+      "genesis_conflict": false,
+      "live_read": true,
+      "home_bound": true
+    },
+    {
+      "case": "fresh-unsupported-3",
+      "split": "new",
+      "gold": "NO_EVIDENCE",
+      "predictions": {
+        "frozen": "peer_reception",
+        "general": "cloud_state_recovery",
+        "father": "peer_reception",
+        "son": "peer_reception",
+        "spirit": "cloud_state_recovery",
+        "adaptive": "peer_reception"
+      },
+      "face": "son",
+      "genesis_conflict": true,
+      "live_read": true,
+      "home_bound": true
+    }
+  ]
+}

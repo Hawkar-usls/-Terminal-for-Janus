@@ -1,0 +1,82 @@
+{
+  "schema": "janus.terminal.voice.exact_relay_smoke_result.v1",
+  "status": "BOUNDED_PUBLIC_RU_EN_PASS__LIVE_CHAT_NOT_CONNECTED",
+  "run": {
+    "id": 47342848547,
+    "job_id": 145074870573,
+    "artifact_id": 15847041358,
+    "artifact_digest": "sha256:f401d4986fceecf05f0c38a40a3b92c61b7829d81f3b86aa7c575445cd4d634a",
+    "conclusion": "success"
+  },
+  "addressable_checks": {
+    "exact_text_sha256": 2,
+    "receipt_sha256": 2,
+    "ended_with_eos": 2,
+    "correct_simple_fact": 2,
+    "cases": 2
+  },
+  "evidence": [
+    {
+      "schema": "janus.terminal.voice.exact_relay.v1",
+      "case_id": "public-pencil-ru",
+      "requested_locale": "ru",
+      "origin": "JANUS_ESSENCE_G2_QWEN_DERIVED",
+      "run_id": "47342848547",
+      "run_attempt": "1",
+      "workflow_commit": "3b2f1ba5e228bb593bd9cc38e248d9d593b82501",
+      "source_commit": "f40ae61237e1f97d73bd664dee13547f3361e2e6",
+      "model_commit": "890a69e7b9abd8fd0886515490b4f237ada05dcf",
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "adapter_sha256": "1ec5b21689ee5af6eec5345e0f5b91fc0870ffa520a56ef8778ce914ac28f3bc",
+      "lineage_sha256": "bea00f89a3e03b05faaed901afdb6cdd0c7f5f70293615250c20dec171196b6c",
+      "input_ids_sha256": "a48b9584d645aaeba114d85c4b0740e75d7a0ea8ed2b17ef8e909ed2cd355dc9",
+      "output_token_ids": [
+        8959,
+        12121,
+        44022,
+        33513,
+        151645
+      ],
+      "raw_text": "зелёный",
+      "raw_text_sha256": "f48332c472920eca96bf13f11a9c2ce07a2dec7052ef537c52c6c048901a1f7e",
+      "stop": "EOS",
+      "relay_status": "EXACT_TEXT",
+      "native_v1": false,
+      "training": false,
+      "production_admission": false,
+      "authority_delta": 0,
+      "receipt_sha256": "486603f0fcd4e6f75972c9cbecfe0066252e8aecd333a4e34df09d331a712ba5"
+    },
+    {
+      "schema": "janus.terminal.voice.exact_relay.v1",
+      "case_id": "public-pencil-en",
+      "requested_locale": "en",
+      "origin": "JANUS_ESSENCE_G2_QWEN_DERIVED",
+      "run_id": "47342848547",
+      "run_attempt": "1",
+      "workflow_commit": "3b2f1ba5e228bb593bd9cc38e248d9d593b82501",
+      "source_commit": "f40ae61237e1f97d73bd664dee13547f3361e2e6",
+      "model_commit": "890a69e7b9abd8fd0886515490b4f237ada05dcf",
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "adapter_sha256": "1ec5b21689ee5af6eec5345e0f5b91fc0870ffa520a56ef8778ce914ac28f3bc",
+      "lineage_sha256": "bea00f89a3e03b05faaed901afdb6cdd0c7f5f70293615250c20dec171196b6c",
+      "input_ids_sha256": "7834eced7f69812505e7dd999c1917df990bfeed0179393ff71cc94c80e7d129",
+      "output_token_ids": [
+        13250,
+        151645
+      ],
+      "raw_text": "green",
+      "raw_text_sha256": "ba4788b226aa8dc2e6dc74248bb9f618cfa8c959e0c26c147be48f6839a0b088",
+      "stop": "EOS",
+      "relay_status": "EXACT_TEXT",
+      "native_v1": false,
+      "training": false,
+      "production_admission": false,
+      "authority_delta": 0,
+      "receipt_sha256": "f32f4561e92b4f65ccb792ce5bb6707b421bd67704c9715b4893c06824437b27"
+    }
+  ],
+  "scope": "Two fixed public prompts only. No private conversations, voice audio, training, production admission or authority change."
+}

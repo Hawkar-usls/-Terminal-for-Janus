@@ -17,7 +17,7 @@ def build_cases(doc):
     e = doc["engineering"]
     true = {"Memory Cortex":e["organs"]["Memory Cortex"],
             **{row["id"]:row["control"] for row in e["experiments"]}}
-    keys = ("Memory Cortex","E01","E02","E03","E07","E08")
+    keys = ("Memory Cortex","E01","E02","E03","E04","E08")
     short = ("green","blue","amber","white","black","gray")
     rows = []
     for mode in FORMATS:
@@ -57,7 +57,9 @@ def examine(doc, history, tk, model, safe_text, out, face_hash, backbone_hash, e
         ref_len=len(tk.encode(row["gold"],add_special_tokens=False))
         assert len(tokens)+max_new<=1024 and ref_len<max_new
         encoded.append({**row,"input_ids":tokens,"target_tokens":ref_len})
-    assert min(x["target_tokens"] for x in encoded if x["length"]=="long")>max(x["target_tokens"] for x in encoded if x["length"]=="short")
+    long_min=min(x["target_tokens"] for x in encoded if x["length"]=="long")
+    short_max=max(x["target_tokens"] for x in encoded if x["length"]=="short" and x["mode"] in FORMATS)
+    assert long_min >= short_max + 4, (long_min, short_max)
     results=[]
     # All paired lengths for each key are processed together with explicit attention masks.
     groups=[encoded[i:i+3] for i in range(0,36,3)]+[encoded[36:]]

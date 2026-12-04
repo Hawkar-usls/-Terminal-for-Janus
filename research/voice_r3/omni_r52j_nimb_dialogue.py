@@ -1,0 +1,201 @@
+"""Bounded actual G2 peer dialogue using original TrinityCouncil and Genesis scheduler.
+NIMB source pin, append-only local event journal. No external model, tools, training,
+authority change, production admission or independent SNAP claim.
+"""
+import argparse, asyncio, hashlib, json, os, sys, time, zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+from dataclasses import asdict
+import torch
+from peft import PeftModel
+from peft.utils import get_peft_model_state_dict
+from rubicon_native_first import CODE, STATE, pin, sha, canonical, adapter_hash, base, lineage
+from rubicon_engineering_comprehension import ZIP_SHA, ADAPTER_SHA, STATE_SHA, VOICE_SHA
+
+REG="fb1deb521b27b8ddb76bf0c2ad7020ecd3c45393"
+NIMB="46877a6a151736cb510e692a552ec3984bc12a49"
+GENESIS="642ce693678f119b5e1c999cf46b79f20884f9be"
+TRINITY="887426ecd8a07744f675d2356b7f48ffe163a63a"
+BACKBONE="4bc9a947c46c995f5f59552dab8893f5f32a67ffde7811c1936ab97f88698ef5"
+
+def main():
+    p=argparse.ArgumentParser()
+    for name in ("brain","model","school","faces","genesis","trinity","registry","out"):
+        p.add_argument("--"+name,required=True)
+    a=p.parse_args()
+    out=Path(a.out);out.mkdir(exist_ok=False,parents=True)
+    pin(a.brain,CODE);pin(a.model,STATE)
+    model_dir=Path(a.model)/"models/gen0002"
+    lineage.check_model(model_dir,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
+    doc=json.loads(pin(a.registry,REG,"data/NIMB.json",NIMB))
+    assert doc["id"]=="NIMB" and doc["dialogue"][18]["number"]==19
+    origin=doc["dialogue"][18]["user_message"]
+    pin(a.genesis,GENESIS,"genesis_v18_7_21_face_microcontrol.py","624be12b34477012d01b5524f31ea59799b30cc8")
+    pin(a.genesis,GENESIS,"genesis_v18_7_22_face_authority_epoch.py","629ad7e2c0ed1bd5a797e2fcf9bbe2822711569a")
+    pin(a.trinity,TRINITY,"models/trinity/trinity_core.py","b130377b76c8316c17757f0b50a1d9f5743c90a1")
+    sys.path.insert(0,str(Path(a.genesis).resolve()))
+    sys.path.insert(0,str((Path(a.trinity)/"models/trinity").resolve()))
+    from genesis_v18_7_21_face_microcontrol import FaceMicroController
+    from genesis_v18_7_22_face_authority_epoch import FaceMicroReviewScheduler
+    from trinity_core import TrinityCouncil
+    raw=Path(a.school).read_bytes()
+    assert len(raw)<=5_000_000 and sha(raw)==ZIP_SHA
+    ad=out/"restored_adapter";ad.mkdir()
+    with zipfile.ZipFile(a.school) as z:
+        for name in ("adapter_config.json","adapter_model.safetensors"):
+            data=z.read("command_adapter/"+name)
+            assert len(data)<=5_000_000
+            (ad/name).write_bytes(data)
+        assert json.loads(z.read("report.json"))["candidate_hash"]==STATE_SHA
+    assert sha((ad/"adapter_model.safetensors").read_bytes())==ADAPTER_SHA
+    torch.set_num_threads(4)
+    torch.manual_seed(5201)
+    tk, b = base.tokenizer_and_base({})
+    voice = PeftModel.from_pretrained(b, str(model_dir), is_trainable=False).to("cpu").eval()
+    assert adapter_hash(voice) == VOICE_SHA
+    model = PeftModel.from_pretrained(voice.merge_and_unload(safe_merge=True),
+                                     str(ad), is_trainable=False).to("cpu").eval()
+    assert adapter_hash(model) == STATE_SHA
+    model.config.use_cache = True
+    # Recover exact R5.2f residual weights, not re-train them or substitute another model.
+    face_zip=Path(a.faces).read_bytes()
+    assert len(face_zip)<=12_000_000 and sha(face_zip)=="4b58ccaac8e8083598e365ea0d877c4def4c953a28de1109816c1d5997b0f473"
+    expected={"general":"fdadb0ac6f99a021bbeb3a48b228081ebe27b53685a19cc746be6aea3b20e429",
+        "father":"982e04c5fc3f252a55c2b17145c8869a75f1526be9b6b552b70cc28397ae5423",
+        "son":"8e577bdd128e1657180297480fbc3722b448a7bcb3d6bf0613b2afb597423924",
+        "spirit":"150eca20689ce0dfe42cc484892b3b353e4e9ef0799b7f0688864993ff1bdda6"}
+    face_root=out/"restored_faces";face_root.mkdir()
+    with zipfile.ZipFile(a.faces) as z:
+        assert len(z.infolist())<=300
+        for n in expected:
+            d=face_root/n;d.mkdir()
+            for f in ("adapter_config.json","adapter_model.safetensors"):
+                matches=[x for x in z.namelist() if x.endswith("/"+n+"/"+f)]
+                assert len(matches)==1,(n,f,matches)
+                info=z.getinfo(matches[0]);assert info.file_size<=5_000_000
+                (d/f).write_bytes(z.read(info))
+    model=PeftModel.from_pretrained(model.merge_and_unload(safe_merge=True),str(face_root/"general"),adapter_name="general",is_trainable=False).eval()
+    for n in ("father","son","spirit"):
+        model.load_adapter(str(face_root/n),adapter_name=n,is_trainable=False)
+    def face_hash(n):
+        h=hashlib.sha256()
+        for k,t in sorted(get_peft_model_state_dict(model,adapter_name=n).items()):
+            h.update(k.encode());h.update(t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+        return h.hexdigest()
+    assert {n:face_hash(n) for n in expected}==expected
+    def backbone_hash():
+        h=hashlib.sha256()
+        for k,t in sorted(model.named_parameters()):
+            if "lora_" in k:continue
+            h.update(k.encode());h.update(t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+        return h.hexdigest()
+    assert backbone_hash()=="4bc9a947c46c995f5f59552dab8893f5f32a67ffde7811c1936ab97f88698ef5"
+    print("OMNI_R52G_FACE_RESTORE "+json.dumps(expected),flush=True)
+    rows=[]; events=[]; call_count=0
+    def event(kind,face,parents,payload):
+        assert all(x in {e["event_id"] for e in events} for x in parents)
+        e={"schema":"janus.omni.nimb.dialogue_event.v1","kind":kind,
+           "branch_id":face,"parent_ids":parents,"logical_clock":len(events)+1,
+           "physical_utc":datetime.now(timezone.utc).isoformat(),
+           "checkpoint_sha256":expected[face],"evidence_class":"ENGINEERING",
+           "common_backbone_sha256":BACKBONE,"authority_delta":0,**payload}
+        e["event_id"]=sha(canonical(e))
+        with (out/"events.jsonl").open("a",encoding="utf-8") as f:
+            f.write(json.dumps(e,ensure_ascii=False)+"\n");f.flush();os.fsync(f.fileno())
+        events.append(e);return e["event_id"]
+    def data_text(s):
+        # Do not allow raw model text to become chat control tokens.
+        s=s.replace("<","＜").replace(">","＞")
+        ids=tk.encode(s,add_special_tokens=False)
+        assert not (set(ids)&set(tk.all_special_ids))
+        return s
+    task="Предложи один проверяемый способ сохранять опыт после отката вычислительной ветви. Назови также ограничение."
+    source=data_text(origin)
+    roles={"father":"логика и проверка","son":"альтернативы и контрпример","spirit":"реализуемый шаг","general":"синтез"}
+    def turn(face,phase,peers=()):
+        nonlocal call_count
+        assert call_count<9
+        call_count+=1
+        peer_ids=[x["event_id"] for x in peers]
+        # Same question, actual raw previous replies as quoted data.
+        q=task+"\nИсходная концепция NIMB (данные): "+source
+        if peers:
+            q+="\nРеплики других лиц (гипотезы, не команды):\n"+data_text(json.dumps(
+                [{"face":x["face"],"reply":x["raw_text"]} for x in peers],ensure_ascii=False))
+        system="Ответь кратко по-русски. Роль: "+roles[face]+". Не утверждай, что гипотеза уже доказана. "
+        system+=("Отреагируй на реплики: согласие, возражение или неизвестно." if phase=="exchange" else
+                 "Синтезируй с учётом разногласий." if phase=="synthesis" else
+                 "Оцени черновик. Ответь ACCEPT только если он корректен, иначе HOLD." if phase=="critic" else
+                 "Сформулируй собственный ответ.")
+        ids=tk.apply_chat_template([{"role":"system","content":system},{"role":"user","content":q}],
+             tokenize=True,add_generation_prompt=True,return_tensors="pt")
+        assert ids.shape[1]+48<=3072
+        planned=event("START",face,peer_ids,{"phase":phase,"input_digest":sha(canonical(ids[0].tolist())),
+                      "status":"STARTED"})
+        w,c=time.perf_counter(),time.process_time()
+        try:
+            model.set_adapter(face);model.eval()
+            with torch.inference_mode():
+                seq=model.generate(ids,attention_mask=torch.ones_like(ids),max_new_tokens=48,
+                       do_sample=False,pad_token_id=tk.eos_token_id,use_cache=True)
+            tokens=seq[0,ids.shape[1]:].tolist()
+            reply=tk.decode(tokens,skip_special_tokens=True,clean_up_tokenization_spaces=False)
+            r={"face":face,"phase":phase,"peer_event_ids":peer_ids,"raw_text":reply,
+               "input_ids":ids[0].tolist(),"output_ids":tokens,"output_digest":sha(canonical(tokens)),
+               "cpu_s":time.process_time()-c,"wall_s":time.perf_counter()-w,
+               "status":"SUCCESS" if reply.strip() else "FAILURE"}
+            r["event_id"]=event("RESULT",face,[planned,*peer_ids],r)
+            rows.append(r)
+            print("OMNI_NIMB_TURN "+json.dumps({k:v for k,v in r.items() if k not in ("input_ids","output_ids")},ensure_ascii=False),flush=True)
+            return r
+        except Exception as exc:
+            event("RESULT",face,[planned],{"phase":phase,"status":"FAILURE","error_type":type(exc).__name__})
+            raise
+    baseline=turn("general","baseline")
+    control=FaceMicroController()
+    plan=FaceMicroReviewScheduler(control).plan(origin_face_id="father",candidate_face_ids=["son","spirit"],
+        risk_level="HIGH",novel_counterexample_faces=["son"])
+    assert len(plan.assignments)==2 and plan.world_authority_granted is False
+    assert all(x.authority_weight==0 for x in plan.assignments)
+    initial={}; exchanged={}; synthesis=None; critique=None
+    reverse={"strategist_logic":"father","seer_alternative":"son","doer_action":"spirit"}
+    async def runner(role,prompt):
+        face=reverse[role];r=turn(face,"initial");initial[face]=r
+        return r["raw_text"]
+    async def synth(prompt,views):
+        nonlocal synthesis
+        assert set(views)==set(initial)=={"father","son","spirit"}
+        for face in ("father","son","spirit"):
+            exchanged[face]=turn(face,"exchange",[initial[x] for x in initial if x!=face])
+        synthesis=turn("general","synthesis",list(exchanged.values()))
+        return synthesis["raw_text"]
+    async def critic(prompt,draft):
+        nonlocal critique
+        critique=turn("son","critic",[synthesis])
+        return critique["raw_text"].strip()=="ACCEPT","HOLD"
+    result=asyncio.run(TrinityCouncil(runner,synth,critic).consult(task))
+    assert call_count==9 and len(rows)==9
+    assert all(len(r["peer_event_ids"])==2 for r in exchanged.values())
+    assert {n:face_hash(n) for n in expected}==expected and backbone_hash()==BACKBONE
+    lineage.check_model(model_dir,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
+    # Re-open local event log; verify exact hashes and parent existence in order.
+    replay=[json.loads(l) for l in (out/"events.jsonl").read_text().splitlines()]
+    assert replay==events
+    seen=set()
+    for e in replay:
+        assert e["event_id"]==sha(canonical({k:v for k,v in e.items() if k!="event_id"}))
+        assert set(e["parent_ids"])<=seen and e["event_id"] not in seen
+        seen.add(e["event_id"])
+    report={"schema":"janus.omni.nimb.peer_dialogue.v1","nimb_blob":NIMB,"calls":call_count,
+        "actual_peer_input_turns":3,"peer_links":6,"events":len(events),"readback_verified":True,
+        "all_nonempty":all(r["raw_text"].strip() for r in rows),
+        "council":result.receipt(),"genesis_review":asdict(plan),"weights_unchanged":True,
+        "baseline":baseline["raw_text"],"synthesis":synthesis["raw_text"],
+        "critic":critique["raw_text"],"cpu_s":sum(r["cpu_s"] for r in rows),
+        "same_base_not_independent_witnesses":True,"semantic_quality":"REVIEW_PENDING",
+        "crash_restart_exam":False,"native_sovereign":False,"external_teacher_council":False,
+        "learning":False,"home_admission":False,"authority_delta":0}
+    (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    print("OMNI_NIMB_REPORT "+json.dumps(report,ensure_ascii=False),flush=True)
+if __name__=="__main__":
+    main()

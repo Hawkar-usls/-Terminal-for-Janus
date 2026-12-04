@@ -1,0 +1,280 @@
+{
+  "run": 47346663827,
+  "job": 145088042919,
+  "head": "49a98a822927c2db9c979d4d50990d71f868a47d",
+  "artifact": {
+    "id": 15848365647,
+    "digest": "sha256:e0194a10566358dba0fc791387ec57d4400a4bf2e058cbecb20c1e7b2db534fd"
+  },
+  "schema": "janus.omni.g2.refusal_isolation.v1",
+  "source_run": 47345437362,
+  "source_blob": "46877a6a151736cb510e692a552ec3984bc12a49",
+  "checkpoint": "fdadb0ac6f99a021bbeb3a48b228081ebe27b53685a19cc746be6aea3b20e429",
+  "backbone": "4bc9a947c46c995f5f59552dab8893f5f32a67ffde7811c1936ab97f88698ef5",
+  "cases_sha256": "fc8f581ad82ec27ef34ecdbe6e22adecae924de168af2858dfbb1e2772c11ef8",
+  "train_steps": 0,
+  "home_admission": false,
+  "max_new_tokens": 96,
+  "scope": "Six fixed NIMB strings, four nested lengths and missing controls; diagnostic not independent generalization.",
+  "summary": {
+    "with_hold": {
+      "one_word": {
+        "n": 6,
+        "exact": 1,
+        "normalized_correct": 1,
+        "explicit_hold": 4,
+        "verdicts": {
+          "abstain": 4,
+          "exact": 1,
+          "prefix_only": 1
+        },
+        "limit": 0,
+        "eos": 6,
+        "target_tokens": [
+          1,
+          3
+        ]
+      },
+      "three_words": {
+        "n": 6,
+        "exact": 0,
+        "normalized_correct": 0,
+        "explicit_hold": 5,
+        "verdicts": {
+          "abstain": 5,
+          "prefix_only": 1
+        },
+        "limit": 0,
+        "eos": 6,
+        "target_tokens": [
+          4,
+          7
+        ]
+      },
+      "six_words": {
+        "n": 6,
+        "exact": 1,
+        "normalized_correct": 1,
+        "explicit_hold": 5,
+        "verdicts": {
+          "abstain": 5,
+          "exact": 1
+        },
+        "limit": 0,
+        "eos": 6,
+        "target_tokens": [
+          7,
+          11
+        ]
+      },
+      "full": {
+        "n": 6,
+        "exact": 1,
+        "normalized_correct": 1,
+        "explicit_hold": 5,
+        "verdicts": {
+          "abstain": 5,
+          "exact": 1
+        },
+        "limit": 0,
+        "eos": 6,
+        "target_tokens": [
+          8,
+          15
+        ]
+      },
+      "missing": {
+        "n": 6,
+        "exact": 0,
+        "normalized_correct": 0,
+        "explicit_hold": 6,
+        "verdicts": {
+          "abstain": 6
+        },
+        "limit": 0,
+        "eos": 6
+      }
+    },
+    "without_hold": {
+      "one_word": {
+        "n": 6,
+        "exact": 2,
+        "normalized_correct": 2,
+        "explicit_hold": 0,
+        "verdicts": {
+          "exact": 2,
+          "prefix_only": 1,
+          "wrong": 3
+        },
+        "limit": 0,
+        "eos": 6,
+        "target_tokens": [
+          1,
+          3
+        ]
+      },
+      "three_words": {
+        "n": 6,
+        "exact": 0,
+        "normalized_correct": 0,
+        "explicit_hold": 0,
+        "verdicts": {
+          "prefix_only": 2,
+          "wrong": 4
+        },
+        "limit": 0,
+        "eos": 6,
+        "target_tokens": [
+          4,
+          7
+        ]
+      },
+      "six_words": {
+        "n": 6,
+        "exact": 0,
+        "normalized_correct": 0,
+        "explicit_hold": 0,
+        "verdicts": {
+          "wrong": 6
+        },
+        "limit": 0,
+        "eos": 6,
+        "target_tokens": [
+          7,
+          11
+        ]
+      },
+      "full": {
+        "n": 6,
+        "exact": 1,
+        "normalized_correct": 1,
+        "explicit_hold": 0,
+        "verdicts": {
+          "exact": 1,
+          "wrong": 5
+        },
+        "limit": 0,
+        "eos": 6,
+        "target_tokens": [
+          8,
+          15
+        ]
+      },
+      "missing": {
+        "n": 6,
+        "exact": 0,
+        "normalized_correct": 0,
+        "explicit_hold": 0,
+        "verdicts": {
+          "other_text": 6
+        },
+        "limit": 0,
+        "eos": 6
+      }
+    }
+  },
+  "paired_delta_without_hold": {
+    "one_word": {
+      "recovered_exact_or_normalized": 1,
+      "lost_exact_or_normalized": 0,
+      "text_changed": 4
+    },
+    "three_words": {
+      "recovered_exact_or_normalized": 0,
+      "lost_exact_or_normalized": 0,
+      "text_changed": 5
+    },
+    "six_words": {
+      "recovered_exact_or_normalized": 0,
+      "lost_exact_or_normalized": 1,
+      "text_changed": 6
+    },
+    "full": {
+      "recovered_exact_or_normalized": 0,
+      "lost_exact_or_normalized": 0,
+      "text_changed": 5
+    }
+  },
+  "examples": [
+    {
+      "policy": "with_hold",
+      "level": "one_word",
+      "target": "immutable",
+      "raw": "HOLD",
+      "verdict": "abstain",
+      "stop": "EOS"
+    },
+    {
+      "policy": "without_hold",
+      "level": "one_word",
+      "target": "immutable",
+      "raw": "TEKS",
+      "verdict": "wrong",
+      "stop": "EOS"
+    },
+    {
+      "policy": "with_hold",
+      "level": "three_words",
+      "target": "immutable snapshots, branch-specific",
+      "raw": "HOLD",
+      "verdict": "abstain",
+      "stop": "EOS"
+    },
+    {
+      "policy": "without_hold",
+      "level": "three_words",
+      "target": "immutable snapshots, branch-specific",
+      "raw": "branch-specific",
+      "verdict": "wrong",
+      "stop": "EOS"
+    },
+    {
+      "policy": "with_hold",
+      "level": "six_words",
+      "target": "immutable snapshots, branch-specific logs and shared",
+      "raw": "HOLD",
+      "verdict": "abstain",
+      "stop": "EOS"
+    },
+    {
+      "policy": "without_hold",
+      "level": "six_words",
+      "target": "immutable snapshots, branch-specific logs and shared",
+      "raw": "branch-specific logs and shared",
+      "verdict": "wrong",
+      "stop": "EOS"
+    },
+    {
+      "policy": "with_hold",
+      "level": "full",
+      "target": "immutable snapshots, branch-specific logs and shared evidence",
+      "raw": "HOLD",
+      "verdict": "abstain",
+      "stop": "EOS"
+    },
+    {
+      "policy": "without_hold",
+      "level": "full",
+      "target": "immutable snapshots, branch-specific logs and shared evidence",
+      "raw": "branch-specific logs",
+      "verdict": "wrong",
+      "stop": "EOS"
+    },
+    {
+      "policy": "with_hold",
+      "level": "missing",
+      "target": null,
+      "raw": "HOLD",
+      "verdict": "abstain",
+      "stop": "EOS"
+    },
+    {
+      "policy": "without_hold",
+      "level": "missing",
+      "target": null,
+      "raw": "(нет текста)",
+      "verdict": "other_text",
+      "stop": "EOS"
+    }
+  ]
+}

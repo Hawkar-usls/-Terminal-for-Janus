@@ -66,11 +66,16 @@ def experience_partition(previous_groups, observations):
     seen = set(previous_groups)
     novel, replay, hold = [], [], []
     for row in observations:
+        if not isinstance(row, dict):
+            hold.append(row)
+            continue
         group = row.get("semantic_group_id")
         if not isinstance(group, str) or not group.strip() or row.get("provenance_verified") is not True:
             hold.append(row)
         elif row.get("replay") is True or group in seen:
             replay.append(row)
+        elif row.get("replay") is not False or row.get("semantic_disjointness_verified") is not True:
+            hold.append(row)
         else:
             seen.add(group)
             novel.append(row)

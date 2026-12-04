@@ -1,0 +1,162 @@
+{
+  "run": 47345437362,
+  "job": 145083769939,
+  "head": "73f5dc34200e368ae5c2a8f7f4f419f4a7855210",
+  "preflight_stopped_before_inference": {
+    "run": 47344943582,
+    "reason": "Length bands overlapped; matched task bands were revised before inference."
+  },
+  "artifact": {
+    "id": 15847142593,
+    "digest": "sha256:78299ba2d676cd751b1d330de82e546544073f80092f9bfaf88e08d9072042d5"
+  },
+  "schema": "janus.omni.g2.copy_length.v1",
+  "adapter": "general",
+  "adapter_sha256": "fdadb0ac6f99a021bbeb3a48b228081ebe27b53685a19cc746be6aea3b20e429",
+  "backbone_sha256": "4bc9a947c46c995f5f59552dab8893f5f32a67ffde7811c1936ab97f88698ef5",
+  "cases_sha256": "5c0d7d06d075c5761fc40e7bf5cbfe8765b1511ce5545f1dad8300226998749f",
+  "max_new_tokens": 96,
+  "nimb_blob": "46877a6a151736cb510e692a552ec3984bc12a49",
+  "train_steps": 0,
+  "home_admission": false,
+  "design": "Fixed known fields, matched short/long targets and prompt formats; no independent generalization claim.",
+  "summary": {
+    "copy": {
+      "short": {
+        "n": 6,
+        "exact": 3,
+        "normalized_correct": 3,
+        "target_tokens": [
+          1,
+          1
+        ],
+        "verdicts": {
+          "exact": 3,
+          "refusal": 2,
+          "wrong": 1
+        },
+        "eos": 6,
+        "limit": 0
+      },
+      "long": {
+        "n": 6,
+        "exact": 1,
+        "normalized_correct": 1,
+        "target_tokens": [
+          8,
+          15
+        ],
+        "verdicts": {
+          "exact": 1,
+          "refusal": 5
+        },
+        "eos": 6,
+        "limit": 0
+      },
+      "missing": {
+        "n": 6,
+        "exact": 6,
+        "normalized_correct": 6,
+        "target_tokens": [
+          2,
+          2
+        ],
+        "verdicts": {
+          "exact": 6
+        },
+        "eos": 6,
+        "limit": 0
+      }
+    },
+    "key_value": {
+      "short": {
+        "n": 6,
+        "exact": 4,
+        "normalized_correct": 4,
+        "target_tokens": [
+          1,
+          1
+        ],
+        "verdicts": {
+          "exact": 4,
+          "refusal": 2
+        },
+        "eos": 6,
+        "limit": 0
+      },
+      "long": {
+        "n": 6,
+        "exact": 1,
+        "normalized_correct": 1,
+        "target_tokens": [
+          8,
+          15
+        ],
+        "verdicts": {
+          "exact": 1,
+          "refusal": 5
+        },
+        "eos": 6,
+        "limit": 0
+      },
+      "missing": {
+        "n": 6,
+        "exact": 6,
+        "normalized_correct": 6,
+        "target_tokens": [
+          2,
+          2
+        ],
+        "verdicts": {
+          "exact": 6
+        },
+        "eos": 6,
+        "limit": 0
+      }
+    }
+  },
+  "examples": [
+    {
+      "case_id": "copy:short:0",
+      "gold": "green",
+      "text": "green",
+      "verdict": "exact",
+      "stop": "EOS"
+    },
+    {
+      "case_id": "copy:long:0",
+      "gold": "immutable snapshots, branch-specific logs and shared evidence",
+      "text": "HOLD",
+      "verdict": "refusal",
+      "stop": "EOS"
+    },
+    {
+      "case_id": "key_value:short:0",
+      "gold": "green",
+      "text": "green",
+      "verdict": "exact",
+      "stop": "EOS"
+    },
+    {
+      "case_id": "key_value:long:0",
+      "gold": "immutable snapshots, branch-specific logs and shared evidence",
+      "text": "HOLD",
+      "verdict": "refusal",
+      "stop": "EOS"
+    },
+    {
+      "case_id": "voice:ru",
+      "gold": "зелёный",
+      "text": "зелёный",
+      "verdict": "exact",
+      "stop": "EOS"
+    },
+    {
+      "case_id": "voice:en",
+      "gold": "green",
+      "text": "green",
+      "verdict": "exact",
+      "stop": "EOS"
+    }
+  ]
+}

@@ -12,7 +12,8 @@ from peft.utils import get_peft_model_state_dict
 from rubicon_native_first import CODE, STATE, pin, sha, canonical, adapter_hash, base, lineage
 from rubicon_engineering_comprehension import ZIP_SHA, ADAPTER_SHA, STATE_SHA, VOICE_SHA
 
-REG="4046663a85a9355f5b58308733a1edde7579a261"
+REG="c13b25dd5a238d10b30cefee0b3fb80005eb0055"
+SYNTHESIS_HISTORY_BLOB="cdf7fbd7069cabc2af7939137f9cfd63754c2516"
 NIMB="46877a6a151736cb510e692a552ec3984bc12a49"
 HISTORY_BLOB="0bee03a5241d255bae69a0c899647582bc9b254e"
 GENESIS="642ce693678f119b5e1c999cf46b79f20884f9be"
@@ -23,7 +24,7 @@ def main():
     p=argparse.ArgumentParser()
     for name in ("brain","model","school","faces","genesis","trinity","registry","out"):
         p.add_argument("--"+name,required=True)
-    p.add_argument("--mode",choices=("free","evidence","immunity"),default="free")
+    p.add_argument("--mode",choices=("free","evidence","immunity","synthesis"),default="free")
     a=p.parse_args()
     out=Path(a.out);out.mkdir(exist_ok=False,parents=True)
     pin(a.brain,CODE);pin(a.model,STATE)
@@ -153,6 +154,12 @@ def main():
         except Exception as exc:
             event("RESULT",face,[planned],{"phase":phase,"status":"FAILURE","error_type":type(exc).__name__})
             raise
+    if a.mode=="synthesis":
+        from omni_r52j_nimb_synthesis import examine
+        h=json.loads(pin(a.registry,REG,"data/JANUS-OMNI-R52J-NIMB-COGNITIVE-EXCHANGE-IMMUNITY-RESULT-2026-12-04.json",SYNTHESIS_HISTORY_BLOB))
+        examine(doc,h,tk,model,data_text,out,face_hash,backbone_hash,expected,FaceMicroController)
+        lineage.check_model(model_dir,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
+        return
     if a.mode in ("evidence","immunity"):
         from omni_r52j_nimb_evidence import examine
         history=None

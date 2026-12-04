@@ -1,10 +1,11 @@
-name: JANUS OMNI NIMB cognitive exchange immunity
+name: JANUS OMNI NIMB cognitive synthesis
 on:
   push:
     branches: [research/omni-r52j-organ-self-orchestration]
     paths:
       - 'research/voice_r3/omni_r52j_nimb_dialogue.py'
       - 'research/voice_r3/omni_r52j_nimb_evidence.py'
+      - 'research/voice_r3/omni_r52j_nimb_synthesis.py'
       - '.github/workflows/janus-omni-nimb-dialogue.yml'
 permissions:
   contents: read
@@ -49,12 +50,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Hawkar-usls/janus-meta-registry
-          ref: 4046663a85a9355f5b58308733a1edde7579a261
+          ref: c13b25dd5a238d10b30cefee0b3fb80005eb0055
           path: registry
           persist-credentials: false
           sparse-checkout: |
             data/NIMB.json
             data/JANUS-OMNI-R52J-NIMB-EVIDENCE-EXCHANGE-RESULT-2026-12-04.json
+            data/JANUS-OMNI-R52J-NIMB-COGNITIVE-EXCHANGE-IMMUNITY-RESULT-2026-12-04.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
@@ -81,14 +83,15 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           export PYTHONPATH="$PWD/brain"
-          python -m py_compile research/voice_r3/omni_r52j_nimb_dialogue.py
-          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results --mode immunity
+          python -m py_compile research/voice_r3/omni_r52j_nimb_dialogue.py research/voice_r3/omni_r52j_nimb_synthesis.py
+          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results --mode synthesis
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: omni-r52j-nimb-immunity
+          name: omni-r52j-nimb-synthesis
           path: |
-            dialogue-results/events.jsonl
+            dialogue-results/split_manifest.json
+            dialogue-results/candidate_adapters/
             dialogue-results/report.json
           if-no-files-found: warn
           retention-days: 14

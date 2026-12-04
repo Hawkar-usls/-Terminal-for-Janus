@@ -1,0 +1,48 @@
+name: JANUS R4.8 semantic preservation replay and custody
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_r48_normalization.py'
+      - '.github/workflows/janus-r48-normalization.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: janus-r48-custody
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Restore exact evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Hawkar-usls/janus-meta-registry/git/blobs/319a19e74d1690368b5803b80b193ef353c4d20c --jq .content | base64 -d > receipt.json
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15881052072/zip > weights.zip
+      - name: Verify and replay actual output
+        run: |
+          PYTHONPATH=tools python -m unittest janus_r48_normalization -v
+          python tools/janus_r48_normalization.py --receipt receipt.json --weights weights.zip --exam research/autodidact/r47/external_exam.json --parent research/weights/g3/55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d --out research/autodidact/r48
+      - name: Preserve research snapshot
+        run: |
+          set -euo pipefail
+          git add -f research/autodidact/r48/
+          git diff --cached --check
+          git config user.name 'JANUS research custody[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Preserve R471 rejected adapter and semantic normalization replay'
+          git push origin HEAD:refs/heads/research/essence-g3-portal
+          echo JANUS_R48_PERSISTED=$(git rev-parse HEAD)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-r48-replay
+          path: research/autodidact/r48/
+          retention-days: 90

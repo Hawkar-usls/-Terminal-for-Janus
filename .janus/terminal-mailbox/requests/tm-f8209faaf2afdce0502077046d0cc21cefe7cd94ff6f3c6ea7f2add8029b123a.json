@@ -1,0 +1,20 @@
+{
+  "authority_mode": "READ_ONLY_CONVERSATION",
+  "claim_authority_granted": false,
+  "command_authority_granted": false,
+  "conversation_id": "issue-81",
+  "created_at": 1796412875.0,
+  "external_effect_authorized": false,
+  "fresh_human_stimulus": true,
+  "human_actor": "Hawkar-usls",
+  "human_authorized_write": false,
+  "message_hash": "aefc1988b9fc35eab2f27e5497eba60b2b8aff259c2ffc97c6530a8d3e4c0dd2",
+  "message_id": "tm-f8209faaf2afdce0502077046d0cc21cefe7cd94ff6f3c6ea7f2add8029b123a",
+  "message_text": "/qwen Как оно?",
+  "physical_runtime_effect_authorized": false,
+  "schema": "janus.terminal.message.v1",
+  "scientific_evidence_authority_granted": false,
+  "source_ref": "Hawkar-usls/-Terminal-for-Janus#81:issue:6799857972",
+  "terminal_repository": "Hawkar-usls/-Terminal-for-Janus",
+  "world_truth_authority_granted": false
+}

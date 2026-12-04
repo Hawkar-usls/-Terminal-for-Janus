@@ -1,9 +1,10 @@
-name: JANUS OMNI NIMB bounded peer dialogue
+name: JANUS OMNI NIMB evidence exchange
 on:
   push:
     branches: [research/omni-r52j-organ-self-orchestration]
     paths:
       - 'research/voice_r3/omni_r52j_nimb_dialogue.py'
+      - 'research/voice_r3/omni_r52j_nimb_evidence.py'
       - '.github/workflows/janus-omni-nimb-dialogue.yml'
 permissions:
   contents: read
@@ -75,11 +76,11 @@ jobs:
         run: |
           export PYTHONPATH="$PWD/brain"
           python -m py_compile research/voice_r3/omni_r52j_nimb_dialogue.py
-          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results
+          python research/voice_r3/omni_r52j_nimb_dialogue.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out dialogue-results --mode evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: omni-r52j-nimb-dialogue
+          name: omni-r52j-nimb-evidence-exchange
           path: |
             dialogue-results/events.jsonl
             dialogue-results/report.json

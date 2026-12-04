@@ -22,6 +22,7 @@ def main():
     p=argparse.ArgumentParser()
     for name in ("brain","model","school","faces","genesis","trinity","registry","out"):
         p.add_argument("--"+name,required=True)
+    p.add_argument("--mode",choices=("free","evidence"),default="free")
     a=p.parse_args()
     out=Path(a.out);out.mkdir(exist_ok=False,parents=True)
     pin(a.brain,CODE);pin(a.model,STATE)
@@ -151,6 +152,23 @@ def main():
         except Exception as exc:
             event("RESULT",face,[planned],{"phase":phase,"status":"FAILURE","error_type":type(exc).__name__})
             raise
+    if a.mode=="evidence":
+        from omni_r52j_nimb_evidence import examine
+        result=examine(doc,tk,model,event,FaceMicroController,FaceMicroReviewScheduler,TrinityCouncil,data_text)
+        assert {n:face_hash(n) for n in expected}==expected and backbone_hash()==BACKBONE
+        lineage.check_model(model_dir,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
+        replay=[json.loads(l) for l in (out/"events.jsonl").read_text().splitlines()]
+        assert replay==events
+        seen=set()
+        for e in replay:
+            assert e["event_id"]==sha(canonical({k:v for k,v in e.items() if k!="event_id"}))
+            assert set(e["parent_ids"])<=seen and e["event_id"] not in seen
+            seen.add(e["event_id"])
+        result.update(schema="janus.omni.nimb.evidence_exchange.v1",events=len(events),
+                      readback_verified=True,weights_unchanged=True,nimb_blob=NIMB)
+        (out/"report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
+        print("OMNI_NIMB_EVIDENCE_REPORT "+json.dumps(result,ensure_ascii=False),flush=True)
+        return
     baseline=turn("general","baseline")
     control=FaceMicroController()
     plan=FaceMicroReviewScheduler(control).plan(origin_face_id="father",candidate_face_ids=["son","spirit"],

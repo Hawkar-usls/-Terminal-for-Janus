@@ -12,7 +12,10 @@ from peft.utils import get_peft_model_state_dict
 from rubicon_native_first import CODE, STATE, pin, sha, canonical, adapter_hash, base, lineage
 from rubicon_engineering_comprehension import ZIP_SHA, ADAPTER_SHA, STATE_SHA, VOICE_SHA
 
-REG="3acc17bd9610059580849f2de3a32fd2a1d9d72c"
+REG="7b7af769dba6f287f4b72430c163f246ba0bce44"
+DIALOGUE_HISTORY_BLOB="4e93c1fe188fa6c6bf059aace10795b538b9b557"
+MAILBOX_REF="9a1da1c67609e220df806030c685c9f99b3d8d7d"
+MAILBOX_ID="tm-33954a74b650e74b5e8ab9cb8d2ce005cb786d9a9b45185491c4e9ce32a5d7f7"
 DUAL_HISTORY_BLOB="9f151763148534418796e0ed736ff33faef8f80e"
 HOMEOSTASIS_HISTORY_BLOB="a732d14dca090d93f58ec138b49988a1781234de"
 POSITION_HISTORY_BLOB="a6dbee150f030fd157932548465f88237d33eafe"
@@ -31,6 +34,7 @@ def main():
     p.add_argument("--candidate-zip")
     p.add_argument("--cortex-packet")
     p.add_argument("--request")
+    p.add_argument("--mailbox")
     a=p.parse_args()
     out=Path(a.out);out.mkdir(exist_ok=False,parents=True)
     pin(a.brain,CODE);pin(a.model,STATE)
@@ -181,7 +185,34 @@ def main():
     if a.mode=="conversation":
         from omni_r52j_live_conversation import converse
         request=json.loads(Path(a.request).read_text(encoding="utf-8"))
-        converse(doc,request,tk,model,data_text,out,face_hash,backbone_hash,expected,TrinityCouncil,FaceMicroController,FaceMicroReviewScheduler)
+        history=None
+        if request.get("restore_prior"):
+            history=json.loads(pin(a.registry,REG,"data/JANUS-OMNI-NATIVE-CONVERSATION-RESULT-2026-12-04.json",DIALOGUE_HISTORY_BLOB))
+        conversation=converse(doc,request,tk,model,data_text,out,face_hash,backbone_hash,expected,TrinityCouncil,FaceMicroController,FaceMicroReviewScheduler,history=history)
+        if a.mailbox:
+            # Historical replay of an actual /qwen request, not a fresh message,
+            # never impersonate user or publish a canonical response for Qwen.
+            raw=pin(a.mailbox,MAILBOX_REF,".janus/terminal-mailbox/requests/"+MAILBOX_ID+".json","68249b6657ae2956a4fe2db76bce6bf6b88c7b3b")
+            env=json.loads(raw)
+            sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"tools"))
+            from terminal_conversation_envelope import verify
+            assert verify(env) and env["message_id"]==MAILBOX_ID
+            assert env["conversation_id"]=="issue-75" and env["message_text"].startswith("/qwen ")
+            assert not (Path(a.mailbox)/".janus/terminal-mailbox/cancellations"/(MAILBOX_ID+".json")).exists()
+            td=out/"terminal-replay";td.mkdir()
+            replay={"schema":"janus.omni.dialogue_request.v1","session_id":"terminal-issue-75-historical-replay",
+               "visibility":"PUBLIC_RESEARCH","include_nimb":False,"authority_delta":0,
+               "source":"verified historical Terminal mailbox; original /qwen route not modified",
+               "turns":[{"id":MAILBOX_ID,"text":env["message_text"][6:],
+                         "origin":"Historical replay: "+env["source_ref"]+"; "+env["message_hash"]}]}
+            rr=converse(doc,replay,tk,model,data_text,td,face_hash,backbone_hash,expected,TrinityCouncil,FaceMicroController,FaceMicroReviewScheduler)
+            receipt={"schema":"janus.omni.terminal_replay.v1","request_hash":env["message_hash"],
+                "request_id":MAILBOX_ID,"mailbox_commit":MAILBOX_REF,"source_ref":env["source_ref"],
+                "original_route":"qwen","historical_replay":True,"fresh_human_stimulus":False,
+                "original_response_replaced":False,"home_response_published":False,
+                "raw_dialogue":rr,"authority_delta":0}
+            (out/"terminal_replay_receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+            print("OMNI_TERMINAL_REPLAY "+json.dumps(receipt,ensure_ascii=False),flush=True)
         lineage.check_model(model_dir,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
         return
     if a.mode=="dual":

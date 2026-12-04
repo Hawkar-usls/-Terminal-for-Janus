@@ -2,17 +2,14 @@
   "schema": "janus.omni.dialogue_request.v1",
   "session_id": "omni-voice-20261204",
   "visibility": "PUBLIC_RESEARCH",
-  "source": "operator_relay_of_prior_user_question_and_operator_followup",
+  "source": "operator-authored continuation of archived user question",
+  "include_nimb": false,
+  "restore_prior": true,
   "turns": [
     {
-      "id": "t1",
-      "text": "Чего бы хотел сейчас Янус? чего ему критически не хватает?",
-      "origin": "prior user question archived in research/voice_r3/grounded_g2.py"
-    },
-    {
-      "id": "t2",
-      "text": "Какое конкретное действие поможет тебе лучше использовать память и знания других лиц? Назови один проверяемый шаг.",
-      "origin": "operator-authored follow-up, not a new human message"
+      "id": "t3",
+      "text": "Янус, в прошлом разговоре ты предложил создать контейнер для памяти. Объясни, как ты будешь сохранять опыт, когда возвращаешься к предыдущему состоянию. Ответь одним конкретным предложением.",
+      "origin": "operator-authored follow-up to archived GENERAL direct proposal; not a new human message"
     }
   ],
   "authority_delta": 0

@@ -41,8 +41,12 @@ def observe(url):
             raw=r.read(2_000_001)
             if r.status!=200 or len(raw)>2_000_000: return {"source":url,"status":"HOLD_RESPONSE"}
             return {"source":url,"status":"OBSERVED_HTTP","http":r.status,"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw)}
-    except (HTTPError,URLError,TimeoutError,OSError):
-        return {"source":url,"status":"HOLD_TRANSPORT"}
+    except HTTPError as e:
+        return {"source":url,"status":"HOLD_HTTP","http":e.code}
+    except URLError as e:
+        return {"source":url,"status":"HOLD_TRANSPORT","error_type":type(e.reason).__name__}
+    except (TimeoutError,OSError) as e:
+        return {"source":url,"status":"HOLD_TRANSPORT","error_type":type(e).__name__}
 
 def report(auth=False):
     observations=[observe(url) for url in CATALOGS]

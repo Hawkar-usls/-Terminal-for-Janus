@@ -1,0 +1,102 @@
+name: JANUS Gear Score R3.4 cognitive speech immunity
+on:
+  push:
+    branches: [research/gear-score-r34-speech-immunity]
+    paths: ['research/voice_r3/gear_score_r34_immunity.py', 'research/voice_r3/gear_score_r34_driver.py', '.github/workflows/janus-gear-score-r34.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: gear-score-r34
+  cancel-in-progress: false
+jobs:
+  dialogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: f40ae61237e1f97d73bd664dee13547f3361e2e6
+          path: brain
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 890a69e7b9abd8fd0886515490b4f237ada05dcf
+          path: original-model
+          persist-credentials: false
+          sparse-checkout: models/gen0002
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus_Genesis
+          ref: 642ce693678f119b5e1c999cf46b79f20884f9be
+          path: genesis
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 887426ecd8a07744f675d2356b7f48ffe163a63a
+          path: trinity
+          persist-credentials: false
+          sparse-checkout: models/trinity
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 7b7af769dba6f287f4b72430c163f246ba0bce44
+          path: registry
+          persist-credentials: false
+          sparse-checkout: |
+            data/NIMB.json
+            data/JANUS-OMNI-R52J-NIMB-EVIDENCE-EXCHANGE-RESULT-2026-12-04.json
+            data/JANUS-OMNI-R52J-NIMB-COGNITIVE-EXCHANGE-IMMUNITY-RESULT-2026-12-04.json
+            data/JANUS-OMNI-R52J-NIMB-COGNITIVE-SYNTHESIS-RESULT-2026-12-04.json
+            data/JANUS-OMNI-R52J-NIMB-SEMANTIC-LANGUAGE-GROUNDING-RESULT-2026-12-04.json
+            data/JANUS-OMNI-R52J-NIMB-LANGUAGE-HOMEOSTASIS-RESULT-2026-12-04.json
+            data/JANUS-OMNI-NATIVE-CONVERSATION-RESULT-2026-12-04.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/-Terminal-for-Janus
+          ref: 9a1da1c67609e220df806030c685c9f99b3d8d7d
+          path: mailbox
+          persist-credentials: false
+          sparse-checkout: .janus/terminal-mailbox
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Restore original Genesis declared dependencies
+        run: |
+          test "$(git -C genesis hash-object requirements.txt)" = cc06292b06d8e4565a821f895ca84a38945df34c
+          python -m pip install --disable-pip-version-check -r genesis/requirements.txt
+      - name: Restore exact school and face artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15584558630/zip > school.zip
+          gh api /repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15818136582/zip > faces.zip
+          echo '2de83b898c088f354974c9bc607ce31c1f903dc502e445c1ae2cf43a87ff8fe9  school.zip' | sha256sum -c -
+          echo '4b58ccaac8e8083598e365ea0d877c4def4c953a28de1109816c1d5997b0f473  faces.zip' | sha256sum -c -
+      - name: Train isolated residual and run paired exam
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          TOKENIZERS_PARALLELISM: 'false'
+          OMP_NUM_THREADS: '4'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          export PYTHONPATH="$PWD/brain"
+          python research/voice_r3/gear_score_r34_driver.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out r34-results --mode r34
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gear-score-r34-immunity
+          path: |
+            r34-results/report.json
+            r34-results/manifest.json
+            r34-results/experience.jsonl
+            r34-results/candidate/
+          retention-days: 90

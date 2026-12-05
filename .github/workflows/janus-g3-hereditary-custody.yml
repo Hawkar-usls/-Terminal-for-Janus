@@ -1,0 +1,55 @@
+name: JANUS AUTODIDACT R4.4 hereditary custody
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_g3_hereditary_custody.py'
+      - '.github/workflows/janus-g3-hereditary-custody.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: janus-g3-hereditary-custody
+  cancel-in-progress: false
+jobs:
+  custody:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact historical artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15874240199/zip > journal.zip
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15863999010/zip > r1.zip
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15870575410/zip > r3.zip
+      - name: Verify lineage, candidate structure, receipt cursor and negative controls
+        run: |
+          PYTHONPATH=tools python -m unittest janus_g3_hereditary_custody -v
+          python tools/janus_g3_hereditary_custody.py --parent research/weights/g3/55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d --journal journal.zip --r1 r1.zip --r3 r3.zip --out research/autodidact/r44
+      - name: Commit immutable research snapshot without replacing parent
+        run: |
+          set -euo pipefail
+          git add -f research/autodidact/r44/
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'JANUS research custody[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Persist verified method history and rejected G3 research checkpoints'
+          git push origin HEAD:refs/heads/research/essence-g3-portal
+          echo 'JANUS_HEREDITARY_PERSISTED_COMMIT='$(git rev-parse HEAD)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-hereditary-custody
+          path: research/autodidact/r44/
+          retention-days: 90
+          if-no-files-found: warn

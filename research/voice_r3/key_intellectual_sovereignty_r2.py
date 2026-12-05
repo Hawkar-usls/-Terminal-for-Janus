@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 from peft.utils import get_peft_model_state_dict,set_peft_model_state_dict
 from gear_score_r34_immunity import dataset,digest,SYS
-NAME="sovereignty_r2"
+NAME="protected_r21"
 def cases(prefix,n,seed,names,colors):
     rnd=random.Random(seed);rows=[]
     for i in range(n):
@@ -24,9 +24,17 @@ def examine(tk,model,out,expected,face_hash,backbone_hash,backbone):
     # Only synthetic authored examples, no provider data used in loss.
     train=cases("train",8,201,["Mira","Nora","Eli","Tom","Ira","Max","Ada","Leo"],["red","green","blue","white","black","orange"])
     test=cases("test",8,202,["June","Paul","Rose","Omar","Finn","Luna","Ruth","Ivan"],["gold","silver","pink","brown","violet","gray"])
-    _,_,old,replay=dataset()
+    prior_test=test
+    test=cases("fresh",8,2106,["Zara","Hugo","Liam","Esme","Cleo","Drew","Inez","Jude"],["teal","navy","cream","amber","plum","coral"])
+    old_train,_,old,replay=dataset()
+    replay=old_train+replay
+    assert not {x["prompt"] for x in replay+train}&{x["prompt"] for x in prior_test+test+old}
+    prior=json.loads(Path("prior-registry/data/JANUS-KEY-R2-INTELLECTUAL-SOVEREIGNTY-RESULT-RAW.json").read_text())
+    assert prior["lost"]==["old-sem-2-0","old-sem-8-0","old-sem-15-0"] and not prior["research_gate"]
+    arxiv=json.loads(Path("prior-registry/data/JANUS-KEY-ARXIV-SCIENTIFIC-METABOLISM-R1-RAW-RECEIPT.json").read_text())
+    assert len(arxiv["new_metadata"])==5 and all(not x["training_admitted"] for x in arxiv["new_metadata"])
     assert not {x["prompt"] for x in train+replay}&{x["prompt"] for x in test+old}
-    manifest={"train":train,"test":test,"retention":old,"replay":replay,"steps":36,"seed":2201,"external_receipt":receipt["receipt_sha256"],"external_training_admitted":False}
+    manifest={"train":train,"test":test,"retention":old,"replay":replay,"prior_test":prior_test,"steps":36,"seed":2201,"ewc_lambda":10.0,"fisher_examples":len(replay),"resource_receipts":[prior["receipt_sha256"],arxiv["receipt_sha256"],receipt["receipt_sha256"]],"external_receipt":receipt["receipt_sha256"],"external_training_admitted":False}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2))
     # Deny Python socket connections after all trusted artifacts have been restored.
     socket.socket.connect=block;socket.socket.connect_ex=block;socket.create_connection=block
@@ -55,7 +63,7 @@ def examine(tk,model,out,expected,face_hash,backbone_hash,backbone):
     def score(rows):
         groups={g:[r for r in rows if r["group"]==g] for g in {r["group"] for r in rows if r["group"]}}
         return {"correct":sum(r["correct"] for r in rows),"total":len(rows),"robust":sum(len(v)==3 and all(r["correct"] for r in v) for v in groups.values()),"groups":len(groups),"cpu_seconds":sum(r["cpu_seconds"] for r in rows)}
-    before=evaluate("general",test);ret0=evaluate("general",old);assisted=evaluate("general",test,True)
+    before=evaluate("general",test);reg0=evaluate("general",prior_test);ret0=evaluate("general",old);assisted=evaluate("general",test,True)
     event("BASELINE",{"offline":score(before),"local_oracle_assisted":score(assisted),"retention":score(ret0)})
     torch.manual_seed(2201);model.add_adapter(NAME,copy.deepcopy(model.peft_config["general"]))
     set_peft_model_state_dict(model,{k:v.detach().clone() for k,v in get_peft_model_state_dict(model,adapter_name="general").items()},adapter_name=NAME)
@@ -67,19 +75,34 @@ def examine(tk,model,out,expected,face_hash,backbone_hash,backbone):
         p=ids(r["prompt"]);a=tk.encode(r["gold"],add_special_tokens=False)+[tk.eos_token_id]
         z=torch.cat([p,torch.tensor([a],dtype=torch.long)],dim=1);y=z.clone();y[:,:p.shape[1]]=-100
         return model(input_ids=z,attention_mask=torch.ones_like(z),labels=y,use_cache=False).loss
-    order=list(range(len(train)));random.Random(2201).shuffle(order);model.train();t=time.process_time()
+    theta=[p.detach().clone() for p in params]
+    fisher=[torch.zeros_like(p) for p in params]
+    model.eval();t=time.process_time()
+    for anchor in replay:
+        opt.zero_grad(set_to_none=True)
+        loss(anchor).backward()
+        for p,f in zip(params,fisher):
+            if p.grad is not None:f.add_(p.grad.detach().square()/len(replay))
+    opt.zero_grad(set_to_none=True)
+    fisher_mass=sum(float(f.sum()) for f in fisher)
+    assert fisher_mass>0 and all(torch.isfinite(f).all() for f in fisher)
+    event("FISHER",{"examples":len(replay),"mass":fisher_mass,"lambda":10.0})
+    order=list(range(len(train)));random.Random(2201).shuffle(order)
+    replay_order=list(range(len(replay)));random.Random(2202).shuffle(replay_order)
+    model.train()
     for i in range(36):
-        r=train[order[i%len(order)]];anchor=replay[i%len(replay)]
-        opt.zero_grad(set_to_none=True);ce=loss(r);(ce*.6).backward();re=loss(anchor);(re*.4).backward()
+        r=train[order[i%len(order)]];anchor=replay[replay_order[i%len(replay)]]
+        opt.zero_grad(set_to_none=True);ce=loss(r);(ce*.4).backward();re=loss(anchor);(re*.6).backward()
+        penalty=sum((f*(p-a).square()).sum() for p,a,f in zip(params,theta,fisher));(5.0*penalty).backward()
         assert torch.isfinite(ce) and torch.isfinite(re)
         torch.nn.utils.clip_grad_norm_(params,1.,error_if_nonfinite=True);opt.step()
-        event("UPDATE",{"step":i+1,"train":r["id"],"replay":anchor["id"],"ce":float(ce.detach()),"replay_ce":float(re.detach())})
+        event("UPDATE",{"step":i+1,"train":r["id"],"replay":anchor["id"],"ce":float(ce.detach()),"replay_ce":float(re.detach()),"ewc_penalty":float(penalty.detach())})
     cpu=time.process_time()-t
     # Save and reload separately, no assistance or retrieval during candidate exam.
     model.save_pretrained(str(out/"candidate"),selected_adapters=[NAME],safe_serialization=True)
     trained=face_hash(NAME);model.load_adapter(str(out/"candidate"/NAME),adapter_name="offline_reload",is_trainable=False)
     assert face_hash("offline_reload")==trained
-    after=evaluate("offline_reload",test);ret1=evaluate("offline_reload",old)
+    after=evaluate("offline_reload",test);reg1=evaluate("offline_reload",prior_test);ret1=evaluate("offline_reload",old)
     assert [r["id"] for r in ret0]==[r["id"] for r in ret1]
     lost=[a["id"] for a,b in zip(ret0,ret1) if a["correct"] and not b["correct"]]
     assert {n:face_hash(n) for n in expected}==expected and backbone_hash()==backbone
@@ -87,6 +110,6 @@ def examine(tk,model,out,expected,face_hash,backbone_hash,backbone):
     disk=[json.loads(l) for l in (out/"experience.jsonl").read_text().splitlines()];assert disk==events
     for i,e in enumerate(disk):assert e["previous"]==(disk[i-1]["id"] if i else None) and e["id"]==digest({k:v for k,v in e.items() if k!="id"})
     b,a=score(before),score(after)
-    report={"schema":"janus.key.intellectual.sovereignty.r2.v1","baseline_offline":b,"baseline_local_oracle_assisted":score(assisted),"candidate_offline_reloaded":a,"retention_before":score(ret0),"retention_after":score(ret1),"lost":lost,"research_gate":a["correct"]>b["correct"] and a["robust"]>b["robust"] and not lost,"training_steps":36,"training_cpu_seconds":cpu,"candidate_hash":trained,"journal_events":len(events),"journal_head":events[-1]["id"],"network_guard":"Python socket guard during exam, not OS isolation","external_receipt":receipt["receipt_sha256"],"external_training_admitted":False,"actual_external_teacher":False,"provider_calls":0,"paid_operations":0,"original_weights_unchanged":True,"rollback_exact":True,"native_autodidact":False,"native_nimb":False,"independent_snap":False,"production_changed":False,"gs_delta":None,"scope":"Actual native G2 LoRA training on synthetic relation lookup; local symbolic evidence assistance control, not an external intelligence; historical NVIDIA result motivates topic only. Authored holdout, one seed; no native organ admission."}
+    report={"schema":"janus.key.protected.resource.assimilation.r21.v1","prior_regression_before":score(reg0),"prior_regression_after":score(reg1),"prior_lost_recovered":[x["id"] for x in ret1 if x["id"] in prior["lost"] and x["correct"]],"fisher_mass":fisher_mass,"fisher_examples":len(replay),"ewc_lambda":10.0,"arxiv_receipt":arxiv["receipt_sha256"],"baseline_offline":b,"baseline_local_oracle_assisted":score(assisted),"candidate_offline_reloaded":a,"retention_before":score(ret0),"retention_after":score(ret1),"lost":lost,"research_gate":a["correct"]>b["correct"] and a["robust"]>b["robust"] and not lost and score(reg1)["correct"]>=score(reg0)["correct"],"training_steps":36,"training_cpu_seconds":cpu,"candidate_hash":trained,"journal_events":len(events),"journal_head":events[-1]["id"],"network_guard":"Python socket guard during exam, not OS isolation","external_receipt":receipt["receipt_sha256"],"external_training_admitted":False,"actual_external_teacher":False,"provider_calls":0,"paid_operations":0,"original_weights_unchanged":True,"rollback_exact":True,"native_autodidact":False,"native_nimb":False,"independent_snap":False,"production_changed":False,"gs_delta":None,"scope":"Actual G2 LoRA EWC + expanded authored replay; historical external receipts motivate method only, not training material. Fresh authored holdout and prior regression set; no independent SNAP, no native organ admission."}
     report["receipt_sha256"]=digest(report)
-    (out/"report.json").write_text(json.dumps(report,indent=2));print("KEY_SOVEREIGNTY_R2 "+json.dumps(report),flush=True)
+    (out/"report.json").write_text(json.dumps(report,indent=2));print("KEY_PROTECTED_R21 "+json.dumps(report),flush=True)

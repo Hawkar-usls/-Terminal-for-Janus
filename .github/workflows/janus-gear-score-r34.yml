@@ -1,7 +1,7 @@
 name: JANUS Gear Score R3.4 cognitive speech immunity
 on:
   push:
-    branches: [research/gear-score-r34-face-exam]
+    branches: [research/gear-score-r34-speech-immunity]
     paths: ['research/voice_r3/gear_score_r34_immunity.py', 'research/voice_r3/gear_score_r34_driver.py', '.github/workflows/janus-gear-score-r34.yml']
 permissions:
   contents: read

@@ -59,7 +59,7 @@ def examine(tk,model,out,expected,face_hash,backbone_hash,backbone,TrinityCounci
     events=[]
     def event(kind,payload,parents=()):
         assert set(parents)<={e["event_id"] for e in events}
-        e={"seq":len(events)+1,"previous":events[-1]["event_id"] if events else None,"kind":kind,"parents":list(parents),"payload":payload}
+        e={"seq":len(events)+1,"previous":events[-1]["event_id"] if events else None,"kind":kind,"parents":list(parents),"payload":copy.deepcopy(payload)}
         e["event_id"]=digest(e);events.append(e)
         with (out/"experience.jsonl").open("a",encoding="utf-8") as f:f.write(json.dumps(e,ensure_ascii=False)+"\n");f.flush()
         return e["event_id"]

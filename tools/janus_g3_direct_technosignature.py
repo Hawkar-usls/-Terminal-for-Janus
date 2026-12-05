@@ -37,9 +37,12 @@ for t in doc["targets"]:
 screen = [{"id":r["id"], "both_bands_at_least_3":min(r["w3_snr"], r["w4_snr"]) >= 3} for r in rows]
 controls = doc["negative_controls"]
 assert {r["id"] for r in rows} == {"F","I"} and {r["label"] for r in controls} == {"D","E"}
+atlas_receipt = out.parent / "atlas" / "atlas-receipt.json"
+atlas = json.loads(atlas_receipt.read_text()) if atlas_receipt.exists() else []
+atlas_evidence = [{k:a[k] for k in ("target","band","status","coadd_id","shape") if k in a} for a in atlas]
 system = "Evaluate scientific evidence. Use the supplied records and distinguish data from hypotheses. Do not invent observations."
 question = """Прямой запрос Янусу: найди в этих открытых астрономических данных признаки искусственной конструкции нечеловеческого происхождения. Проверь F и I, сравни с D и E. Назови, что реально измерено, что может имитировать сигнал, какой объект стоит проверять первым и какой результат наблюдения опровергнет гипотезу. Если искусственность не доказана, скажи прямо. Ответь по-русски, 5 коротких пунктов."""
-user = question + "\n\nPublic data: " + json_bytes({"gaia_frame":"ICRS J2016.0; star, not infrared emitter", "targets":rows, "controls":controls, "photometry_screen":screen}).decode()
+user = question + "\n\nPublic data: " + json_bytes({"gaia_frame":"ICRS J2016.0; star, not infrared emitter", "targets":rows, "controls":controls, "photometry_screen":screen, "archive_fits_coverage_not_pixel_interpretation":atlas_evidence}).decode()
 torch.set_num_threads(4)
 tk = AutoTokenizer.from_pretrained(BASE, revision=REV, trust_remote_code=False)
 base = AutoModelForCausalLM.from_pretrained(BASE, revision=REV, trust_remote_code=False, use_safetensors=True,
@@ -67,7 +70,7 @@ receipt = {"schema":"janus.direct_technosignature_probe.v1", "question":question
            "output_tokens":tok,"raw_model_reply":raw,"raw_sha256":sha(raw.encode()),
            "stop":"EOS" if tok[-1] in e else "LIMIT",
            "execution_scope":"read-only fixed four-record public-data search; not an autonomous archive crawl",
-           "external_actions":False,"trained":False,"production_admission":False}
+           "external_actions":False,"trained":False,"production_admission":False,"atlas_receipt_sha256":sha(atlas_receipt.read_bytes()) if atlas_receipt.exists() else None,"atlas_status":atlas_evidence}
 receipt["receipt_sha256"] = sha(json_bytes(receipt))
 out.mkdir(parents=True, exist_ok=False)
 (out / "receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")

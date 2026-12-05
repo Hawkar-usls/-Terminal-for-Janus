@@ -1,0 +1,53 @@
+name: JANUS Terminal G3 two-turn staging (artifact only)
+on:
+  push:
+    branches: [research/terminal-g3-two-turn-staging]
+    paths: ['.github/workflows/janus-g3-two-turn-staging.yml']
+permissions:
+  contents: read
+concurrency:
+  group: janus-g3-two-turn-staging
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 924e6b7a183d91bdf419218e882b2e8bb556bf34
+          path: candidate
+          sparse-checkout: research/weights/g3/55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run existing Terminal ingress tests
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pip install --disable-pip-version-check pytest
+          python -m pytest -q tests/test_terminal_conversation_envelope.py tests/test_terminal_response_relay.py
+      - name: Install inference-only pinned environment
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Two fresh staged exchanges using the archived G3 adapter
+        run: |
+          python -m py_compile tools/janus_g3_two_turn_staging.py
+          python tools/janus_g3_two_turn_staging.py --candidate candidate --out staging-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-g3-two-turn-staging
+          path: staging-output/
+          retention-days: 14
+          if-no-files-found: warn

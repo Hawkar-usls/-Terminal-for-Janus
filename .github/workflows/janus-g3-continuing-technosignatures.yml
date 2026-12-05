@@ -1,0 +1,50 @@
+name: JANUS G3 continuing open-catalog technosignature search
+on:
+  push:
+    branches: [research/g3-continuing-technosignatures]
+    paths: ['research/technosignature/current-batch.json']
+permissions:
+  contents: read
+concurrency:
+  group: janus-g3-continuing-technosignatures
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 924e6b7a183d91bdf419218e882b2e8bb556bf34
+          path: candidate
+          sparse-checkout: research/weights/g3/55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install inference-only pinned environment
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          printf '%s\n' 'torch==2.5.1+cpu' > /tmp/janus-torch-cpu-constraint.txt
+          python -m pip install --disable-pip-version-check -c /tmp/janus-torch-cpu-constraint.txt transformers==4.48.3 peft==0.13.2 safetensors==0.5.3 accelerate==1.3.0
+          python -c "import torch; assert torch.__version__ == '2.5.1+cpu' and torch.version.cuda is None"
+      - name: Ask G3 to choose the search, query IRSA, and assess newly selected sources
+        run: |
+          python -m pip install --disable-pip-version-check numpy==1.26.4 astropy==6.1.7
+          python -m py_compile tools/janus_g3_blind_technosignatures.py
+          python tools/janus_g3_blind_technosignatures.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-g3-continuing-technosignatures
+          path: blind-technosignature-output/
+          retention-days: 30
+          if-no-files-found: warn

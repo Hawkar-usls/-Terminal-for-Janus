@@ -48,7 +48,7 @@ def pin(root, commit):
     require(not git(root, "status", "--porcelain"), "DIRTY_CHECKOUT")
 
 
-def build(code_root, state_checkout, question):
+def build(code_root, state_checkout, question, *, quote_pins=None):
     code_root, state_checkout = code_root.resolve(), state_checkout.resolve()
     pin(code_root, CODE)
     pin(state_checkout, STATE)
@@ -88,6 +88,7 @@ def build(code_root, state_checkout, question):
         require(bool(receipt["citations"]) ==
                 (receipt["status"] == "VERIFIED_SOURCE_POINTERS_ONLY"), "STATUS_MISMATCH")
         sources = []
+        verified = {}
         seen = set()
         for citation in receipt["citations"]:
             digest = citation["sha256"]
@@ -99,6 +100,9 @@ def build(code_root, state_checkout, question):
             require(record["size"] == citation["verified_bytes"] and
                     record["origin"] == citation["origin"], "CITATION_IDENTITY_HOLD")
             raw = cortex.read_object(root, digest, record["size"])
+            if quote_pins is not None:
+                verified[digest] = raw
+                continue
             excerpt = raw[:MAX_SOURCE_BYTES].decode("utf-8", errors="ignore")
             excerpt_bytes = excerpt.encode("utf-8")
             sources.append({"id": "C" + str(len(sources) + 1),
@@ -107,6 +111,18 @@ def build(code_root, state_checkout, question):
                             "excerpt_bytes": len(excerpt_bytes),
                             "truncated": len(excerpt_bytes) < len(raw),
                             "content_is_untrusted_data": True, "excerpt": excerpt})
+        if quote_pins is not None:
+            from omni_r52j_exact_quote import assemble
+            result = assemble(quote_pins, verified)
+            packet = {"schema":"janus.omni.r52j.cortex_exact_quote.v1",
+                      "code_commit":CODE, "state_commit":STATE, "manifest_sha256":MANIFEST,
+                      "query_sha256":sha(question.encode("utf-8")), "cortex_status":receipt["status"],
+                      "query_receipt_sha256":receipt["receipt_sha256"], **result}
+            packet["packet_sha256"] = sha(canonical(packet))
+            require(len(canonical(packet)) <= MAX_PACKET_BYTES, "PACKET_BUDGET")
+            pin(code_root, CODE)
+            pin(state_checkout, STATE)
+            return packet
         packet = {"schema": "janus.omni.r52j.cortex_context_candidate.v1",
                   "status": "VERIFIED_BOUNDED_SOURCE_DATA" if sources else "NO_MATCH",
                   "query_sha256": sha(question.encode("utf-8")),
@@ -123,6 +139,18 @@ def build(code_root, state_checkout, question):
         return packet
     finally:
         sys.path.remove(str(code_root))
+
+
+def build_exact_quote(code_root, state_checkout, question, trusted_pins):
+    """Read-only quote path; reviewed byte/source pins are authority, not the query."""
+    from omni_r52j_exact_quote import hold
+    try:
+        if trusted_pins is None:
+            return hold("INVALID_PIN_SET")
+        return build(code_root, state_checkout, question, quote_pins=trusted_pins)
+    except Exception:
+        # Missing/corrupt native state is a refusal, never an unverified quotation.
+        return hold("CORTEX_VERIFICATION_FAILED")
 
 
 def main():

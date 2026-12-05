@@ -1,0 +1,57 @@
+name: JANUS exact quote with separate G2 explanation
+on:
+  push:
+    branches: [research/omni-cortex-exact-quote]
+    paths: ['.github/workflows/janus-omni-cortex-quote-explanation.yml']
+permissions:
+  contents: read
+jobs:
+  public-explanation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: f40ae61237e1f97d73bd664dee13547f3361e2e6
+          path: brain
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 890a69e7b9abd8fd0886515490b4f237ada05dcf
+          path: original-model
+          sparse-checkout: models/gen0002
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: c13b25dd5a238d10b30cefee0b3fb80005eb0055
+          path: nimb-registry
+          sparse-checkout: data/NIMB.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Verify frozen G2 cannot edit verbatim evidence
+        run: |
+          export PYTHONPATH="$PWD/brain"
+          python research/voice_r3/omni_r52j_quote_explanation_smoke.py --brain brain --model original-model --nimb nimb-registry/data/NIMB.json --out quote-explanation-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-quote-separate-g2-explanation
+          path: quote-explanation-report.json
+          retention-days: 14
+          if-no-files-found: warn

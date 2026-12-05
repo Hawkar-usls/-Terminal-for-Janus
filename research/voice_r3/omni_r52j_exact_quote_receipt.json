@@ -1,0 +1,103 @@
+{
+  "schema": "janus.omni.r52j.exact_quote.receipt.v1",
+  "native_transport": {
+    "run": 47348204437,
+    "job": 145093375455,
+    "workflow_head": "a16ebfed7df943c888216c314c7a3c101aadc592",
+    "artifact_id": 15849560756,
+    "artifact_digest": "sha256:fac59180f6fa9b7b4558a105adc46e70bb9ef6ce97bcc5f0f59f1037fbf41fa6",
+    "result": {
+      "schema": "janus.cortex.exact_quote.smoke.v1",
+      "unit_checks": 12,
+      "registry_fixture": {
+        "git_blob": "46877a6a151736cb510e692a552ec3984bc12a49",
+        "span": {
+          "source_sha256": "c845c832df19b80bc821ff39c3aa5445bcab449e70053b0074046ba7ecff9757",
+          "start_byte": 47688,
+          "end_byte": 47749,
+          "span_sha256": "a291600467af632696a9f14aebd063d32e97cdf8b1e2e9467eafe102563232b7",
+          "byte_count": 61
+        }
+      },
+      "native": {
+        "code_commit": "d5bd8cee4ea8352648a536be0a5b095bff942aa2",
+        "state_commit": "6f2b71d6073d41264155c1911f29ecb770611948",
+        "query_receipt_sha256": "651b19e369f792a73a556207a2631dc90e49ad23421b34cfee55c2cdf9277958",
+        "legacy_excerpt_bytes": 2048,
+        "quote_pin": {
+          "source_sha256": "a0acaffb922febab6d1c781e5f37ea50e4c87804b34ace4583ec7a7e3f24ff74",
+          "start_byte": 2112,
+          "end_byte": 2192,
+          "span_sha256": "8b52e0196bcea0fd87e0861be37d1a1c20ac5f3184fb2c0fbe4bd75a90d45f91"
+        },
+        "status": "VERIFIED_EXACT_QUOTE",
+        "packet_sha256": "3709359ba81fc9a15f74580925dbbca37228ab4dd7dd6bfe7405003168b994f7"
+      },
+      "scope": "Mechanical transport smoke, not answer relevance or G2 reasoning. Native test pin chosen from a verified retrieval result for the smoke; live use needs reviewed pins.",
+      "model_inference_executed": false,
+      "home_admission": false
+    }
+  },
+  "public_g2_explanation": {
+    "run": 47348484553,
+    "job": 145094356051,
+    "workflow_head": "2251e8676916b7ccac7c49f7ff1da0dd0676ab45",
+    "artifact_id": 15848708895,
+    "artifact_digest": "sha256:6dc3057e383688e7581ab2cc72f0ea3bb9643ca004c589c96142de05447ae836",
+    "result": {
+      "schema": "janus.omni.quote_explanation.public_smoke.v1",
+      "source_git_blob": "46877a6a151736cb510e692a552ec3984bc12a49",
+      "source_model_commit": "890a69e7b9abd8fd0886515490b4f237ada05dcf",
+      "model_adapter_sha256": "1ec5b21689ee5af6eec5345e0f5b91fc0870ffa520a56ef8778ce914ac28f3bc",
+      "source_transport": "PUBLIC_REGISTRY_FIXTURE_NOT_NATIVE_RETRIEVAL",
+      "raw_g2": {
+        "input_sha256": "25646fd11ff568753bcf740c97167ef4d3c6627e7ec514462a739a9e6832eda9",
+        "output_token_ids": [
+          10642,
+          89902,
+          51844,
+          1181,
+          1584,
+          3941,
+          2155,
+          23091,
+          151645
+        ],
+        "finish": "EOS",
+        "raw": "Memory Cortex retains its state across different branches",
+        "sha256": "bade54bab68246127f218122350858a0f45b44d165f79a3550d86b58a16d46bd"
+      },
+      "quote_unchanged": true,
+      "hold_skips_explanation": true,
+      "fallback_keeps_quote": true,
+      "response": {
+        "status": "QUOTE_WITH_UNVERIFIED_EXPLANATION",
+        "quote": {
+          "text": "immutable snapshots, branch-specific logs and shared evidence",
+          "sha256": "a291600467af632696a9f14aebd063d32e97cdf8b1e2e9467eafe102563232b7",
+          "byte_count": 61,
+          "format": "PLAINTEXT_UNTRUSTED_DATA",
+          "attestations": [
+            {
+              "source_sha256": "c845c832df19b80bc821ff39c3aa5445bcab449e70053b0074046ba7ecff9757",
+              "start_byte": 47688,
+              "end_byte": 47749,
+              "span_sha256": "a291600467af632696a9f14aebd063d32e97cdf8b1e2e9467eafe102563232b7",
+              "byte_count": 61
+            }
+          ]
+        },
+        "explanation": {
+          "text": "Memory Cortex retains its state across different branches",
+          "format": "PLAINTEXT_UNTRUSTED_DATA",
+          "quote_sha256": "a291600467af632696a9f14aebd063d32e97cdf8b1e2e9467eafe102563232b7",
+          "verified": false
+        },
+        "home_admission": false,
+        "authority_delta": 0
+      },
+      "scope": "Separation/integrity and one actual G2 generation; no independent semantic grade or production integration."
+    }
+  },
+  "scope": "Two separate checks; neither validates the end-to-end quality of live retrieved explanation. No training or HOME admission."
+}

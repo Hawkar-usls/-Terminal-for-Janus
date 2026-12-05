@@ -1,0 +1,55 @@
+name: JANUS Cortex exact quote (native read only)
+on:
+  push:
+    branches: [research/omni-cortex-exact-quote]
+    paths: ['.github/workflows/janus-omni-cortex-exact-quote.yml']
+permissions:
+  contents: read
+concurrency:
+  group: omni-cortex-exact-quote
+  cancel-in-progress: false
+jobs:
+  exact-quote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: d5bd8cee4ea8352648a536be0a5b095bff942aa2
+          path: cortex-code
+          sparse-checkout: janus_model
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus-Demiurge
+          ref: 6f2b71d6073d41264155c1911f29ecb770611948
+          path: cortex-state
+          sparse-checkout: data/memory-cortex
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: c13b25dd5a238d10b30cefee0b3fb80005eb0055
+          path: nimb-registry
+          sparse-checkout: data/NIMB.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check contract and real Cortex source round-trip
+        run: |
+          python research/voice_r3/test_omni_r52j_exact_quote.py --code cortex-code --state cortex-state --nimb nimb-registry/data/NIMB.json --out cortex-quote-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-cortex-quote-report
+          path: cortex-quote-report.json
+          retention-days: 14
+          if-no-files-found: warn

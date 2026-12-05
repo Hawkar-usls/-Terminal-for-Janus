@@ -36,7 +36,7 @@ def tasks():
     return xs
 def examine(tk,model,out,expected,face_hash,backbone_hash,backbone,candidate_zip,key_root,registry):
     hist=verified(json.loads((registry/"data/JANUS-GEAR-SCORE-R35-COGNITIVE-HOMEOSTASIS-RESULT.json").read_text())["actual"],R35_RECEIPT)
-    key=verified(json.loads((registry/"data/JANUS-KEY-R30-COGNITIVE-RESOURCE-BRIDGE-RESULT.json").read_text())["actual"],KEY_RECEIPT,True)
+    key=verified(json.loads((registry/"data/JANUS-KEY-R30-COGNITIVE-RESOURCE-BRIDGE-RAW-RECEIPT.json").read_text()),KEY_RECEIPT,True)
     assert key["execution_authority"] is False and key["quota_immunity"]["paid_budget"]==0
     assert candidate_zip.stat().st_size<32_000_000 and hashlib.sha256(candidate_zip.read_bytes()).hexdigest()==R35_ZIP
     with zipfile.ZipFile(candidate_zip) as z:

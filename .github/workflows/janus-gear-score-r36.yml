@@ -74,12 +74,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Hawkar-usls/janus-meta-registry
-          ref: 09572a3175ad8d6c2d67046f5e9773c6ce3b1420
+          ref: 0a9418705c00262dd24c3c21791370121d1408b0
           path: resource-registry
           persist-credentials: false
           sparse-checkout: |
             data/JANUS-GEAR-SCORE-R35-COGNITIVE-HOMEOSTASIS-RESULT.json
-            data/JANUS-KEY-R30-COGNITIVE-RESOURCE-BRIDGE-RESULT.json
+            data/JANUS-KEY-R30-COGNITIVE-RESOURCE-BRIDGE-RAW-RECEIPT.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:

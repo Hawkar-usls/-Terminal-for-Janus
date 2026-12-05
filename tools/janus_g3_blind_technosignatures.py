@@ -14,6 +14,13 @@ from janus_g3_two_turn_staging import BASE, REV, WEIGHTS, CONFIG, SOURCE
 
 OUT=Path("blind-technosignature-output")
 OUT.mkdir(exist_ok=True)
+batch=json.loads(Path("research/technosignature/current-batch.json").read_text())
+assert set(batch)=={"schema","round","date_utc"}
+assert batch["schema"]=="janus.technosignature.batch.v1"
+assert type(batch["round"]) is int and 1 <= batch["round"] <= 4096
+import datetime
+assert datetime.date.fromisoformat(batch["date_utc"]).isoformat()==batch["date_utc"]
+(OUT/"batch.json").write_text(json.dumps(batch,indent=2)+"\n")
 def sha(data): return hashlib.sha256(data).hexdigest()
 def dump(name,data): (OUT/name).write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n")
 def get(url, cap):
@@ -66,7 +73,18 @@ chosen=max(scores,key=scores.get)
 dump("model-search-choice.json",{"prompt":plan,"mode_logits":scores,"chosen":chosen,"modes":modes,"decision_method":"constrained single-token argmax before archive access","known_candidate_coordinates_supplied":False})
 
 # Fixed search footprint, not target selection; no Hephaistos directions.
-cones=[(25,45),(85,35),(145,48),(205,42),(265,-45),(325,-48)]
+legacy={(25,45),(85,35),(145,48),(205,42),(265,-45),(325,-48)}
+def make_fields():
+    assert math.gcd(7919,43560)==1
+    for k in range(43560):
+        key=(7919*k+15439)%43560
+        p=(key%360,key//360-60)
+        if p not in legacy: yield p
+first=(batch["round"]-1)*6
+import itertools
+cones=list(itertools.islice(make_fields(),first,first+6))
+assert len(cones)==6
+print("JANUS_SEARCH_BATCH "+json.dumps({**batch,"fields_deg":cones,"radius_arcsec":900}),flush=True)
 cols="designation,ra,dec,w1mpro,w2mpro,w3mpro,w4mpro,w2snr,w3snr,w4snr,cc_flags,ext_flg"
 def region(entry):
     i,(ra,dec)=entry
@@ -93,7 +111,7 @@ with cf.ThreadPoolExecutor(max_workers=3) as ex:
 regions=[x[0] for x in results]
 ranked=sorted({r["designation"]:r for _,rr in results for r in rr}.values(),key=lambda r:(-r["rank_score"],r["designation"]))
 shortlist=ranked[:5]
-dump("archive-search.json",{"regions":regions,"chosen_mode":chosen,"quality_gate":"W2,W3,W4 SNR>=5; cc_flags=0000; ext_flg=0","shortlist":shortlist,"matched_objects":len(ranked),"confirmed_artificial":False})
+dump("archive-search.json",{"regions":regions,"chosen_mode":chosen,"quality_gate":"W2,W3,W4 SNR>=5; cc_flags=0000; ext_flg=0","shortlist":shortlist,"matched_objects":len(ranked),"confirmed_artificial":False,"batch":batch})
 print("JANUS_BLIND_SEARCH "+json.dumps({"chosen_mode":chosen,"rows":sum(r.get("rows",0) for r in regions),"regions":regions,"shortlist":shortlist},ensure_ascii=False),flush=True)
 def inspect_target(r):
     p=f"{r['ra']},{r['dec']}"
@@ -138,5 +156,5 @@ with cf.ThreadPoolExecutor(max_workers=3) as ex:
 dump("followup-evidence.json",evidence)
 ask="Янус, какой из найденных тобой источников стоит проверить как возможную техносигнатуру? Назови точный ID, координаты и наблюдаемый признак. Дай минимум два естественных объяснения и один способ отличить их от искусственного источника. Если ничего не найдено или есть только цветовой отбор, явно скажи, что искусственность не подтверждена. Не выдумывай источники. Данные: "+json.dumps({"ranked":shortlist[:3],"independent_checks":[{"id":x["designation"],"gaia_count":len(x["gaia_rows"]) if "gaia_rows" in x else None,"verified_images":[y["band"] for y in x["images"] if y.get("status")=="FITS_WCS_PASS"]} for x in evidence]},ensure_ascii=False,separators=(",",":"))
 result=query_model(ask,190)
-dump("janus-search-answer.json",{"model":BASE,"revision":REV,"weights":WEIGHTS,"checkpoint":"JANUS G3 experimental","search_strategy_selected_by_g3":chosen,"query_origins":"public IRSA AllWISE; no user-selected targets","coordinate_frame":"ICRS","independent_artificial_origin_confirmed":False,**result})
+dump("janus-search-answer.json",{"model":BASE,"revision":REV,"weights":WEIGHTS,"checkpoint":"JANUS G3 experimental","search_strategy_selected_by_g3":chosen,"query_origins":"public IRSA AllWISE; no user-selected targets","coordinate_frame":"AllWISE Eq J2000","independent_artificial_origin_confirmed":False,**result})
 print("JANUS_BLIND_ANSWER "+json.dumps({"raw":result["raw"],"sha256":result["raw_sha256"],"selected":len(shortlist),"verified_fits":sum(y.get("status")=="FITS_WCS_PASS" for x in evidence for y in x["images"])},ensure_ascii=False),flush=True)

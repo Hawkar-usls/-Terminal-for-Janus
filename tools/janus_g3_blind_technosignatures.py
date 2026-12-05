@@ -85,7 +85,23 @@ import itertools
 cones=list(itertools.islice(make_fields(),first,first+6))
 assert len(cones)==6
 print("JANUS_SEARCH_BATCH "+json.dumps({**batch,"fields_deg":cones,"radius_arcsec":900}),flush=True)
-cols="designation,ra,dec,w1mpro,w2mpro,w3mpro,w4mpro,w2snr,w3snr,w4snr,cc_flags,ext_flg"
+cols="designation,ra,dec,w1mpro,w2mpro,w3mpro,w4mpro,w2snr,w3snr,w4snr,cc_flags,ext_flg,nb,na,w4nm,w4m"
+CONTROL={"designation":"J210433.59+475337.4","gaia_dr3":"2165426750054773888","nb":3,"na":1,"w4nm":1,"w4m":33,"published_yso_score":0.9726,
+         "report":"https://github.com/Hawkar-usls/Janus-Cosmos/blob/fc8baf905840b4d6fb65a50988a35f6cf62cd68c/research/J210433.59%2B475337.4/REPORT.md"}
+def screen_frame_fit(r):
+    return (r["nb"]==1 and r["na"]==0 and r["w4nm"]>=3 and r["w4m"]>0 and r["w4nm"]/r["w4m"]>=0.10)
+assert not screen_frame_fit(CONTROL)
+assert screen_frame_fit({"nb":1,"na":0,"w4nm":5,"w4m":20})
+assert not screen_frame_fit({"nb":1,"na":0,"w4nm":2,"w4m":20})
+def gal_lat(ra,dec):
+    a,d,a0,d0=map(math.radians,(ra,dec,192.85948,27.12825))
+    q=math.sin(d)*math.sin(d0)+math.cos(d)*math.cos(d0)*math.cos(a-a0)
+    return math.degrees(math.asin(max(-1.0,min(1.0,q))))
+assert abs(gal_lat(316.1399779,47.8937395)-0.621)<0.01
+POLICY={"version":"post-YSO-control-v2","min_abs_glat_deg":15,"min_w4_frame_detections":3,"min_w4_frame_fraction":0.10,
+        "instrument_gate":"nb=1, na=0 plus W4 minimum repeatability; prioritization only, not a physical rejection of faint coadds",
+        "published_natural_class_gate":"exact AllWISE ID in Marton II/360; strongest natural class probability >=0.9; model estimate, not spectrum",
+        "reference_control":CONTROL}
 def region(entry):
     i,(ra,dec)=entry
     params={"catalog":"allwise_p3as_psd","spatial":"Cone","objstr":f"{ra} {dec:+d}","radius":"900","radunits":"arcsec","outfmt":"1","outrows":"15000","selcols":cols}
@@ -94,24 +110,61 @@ def region(entry):
         b=get(url,4200000)
         (OUT/f"allwise-region-{i}.tbl").write_bytes(b)
         t=tbl(b)
-        assert {"designation","ra","dec","w2mpro","w3mpro","w4mpro","cc_flags","ext_flg"}<=set(t.colnames),t.colnames
+        assert {"designation","ra","dec","w2mpro","w3mpro","w4mpro","cc_flags","ext_flg","nb","na","w4nm","w4m"}<=set(t.colnames),t.colnames
         results=[]
+        rejected={"baseline":0,"known_control":0,"crowding_prior":0,"blend_or_w4":0}
         for r in t:
-            v={k:rowval(r,k) for k in ("ra","dec","w2mpro","w3mpro","w4mpro","w2snr","w3snr","w4snr","ext_flg")}
-            if any(x is None for x in v.values()) or min(v["w2snr"],v["w3snr"],v["w4snr"])<5: continue
-            if str(r["cc_flags"]).strip()!="0000" or v["ext_flg"]!=0: continue
+            v={k:rowval(r,k) for k in ("ra","dec","w2mpro","w3mpro","w4mpro","w2snr","w3snr","w4snr","ext_flg","nb","na","w4nm","w4m")}
+            if any(x is None for x in v.values()) or min(v["w2snr"],v["w3snr"],v["w4snr"])<5:
+                rejected["baseline"]+=1; continue
+            if str(r["cc_flags"]).strip()!="0000" or v["ext_flg"]!=0:
+                rejected["baseline"]+=1; continue
+            if str(r["designation"]).strip()==CONTROL["designation"]:
+                rejected["known_control"]+=1; continue
+            v["gal_b_deg"]=gal_lat(v["ra"],v["dec"])
+            if abs(v["gal_b_deg"])<15:
+                rejected["crowding_prior"]+=1; continue
+            if not screen_frame_fit(v):
+                rejected["blend_or_w4"]+=1; continue
             c3=v["w2mpro"]-v["w3mpro"]; c4=v["w2mpro"]-v["w4mpro"]
             results.append({**v,"designation":str(r["designation"]).strip(),"w2_minus_w3":c3,"w2_minus_w4":c4,
                             "rank_score":modes[chosen]["w"][0]*c3+modes[chosen]["w"][1]*c4,"region":i})
-        return {"region":i,"url":url,"rows":len(t),"quality_pass":len(results),"sha256":sha(b),"status":"PASS"},results
+        return {"region":i,"url":url,"rows":len(t),"quality_pass":len(results),"rejected":rejected,"sha256":sha(b),"status":"PASS"},results
     except Exception as e:
         return {"region":i,"url":url,"status":"HOLD","error":str(e)},[]
 with cf.ThreadPoolExecutor(max_workers=3) as ex:
     results=list(ex.map(region,enumerate(cones)))
 regions=[x[0] for x in results]
 ranked=sorted({r["designation"]:r for _,rr in results for r in rr}.values(),key=lambda r:(-r["rank_score"],r["designation"]))
-shortlist=ranked[:5]
-dump("archive-search.json",{"regions":regions,"chosen_mode":chosen,"quality_gate":"W2,W3,W4 SNR>=5; cc_flags=0000; ext_flg=0","shortlist":shortlist,"matched_objects":len(ranked),"confirmed_artificial":False,"batch":batch})
+def natural_catalog(r):
+    p={"-source":"II/360/catalog","-c":f"{r['ra']} {r['dec']:+}","-c.rs":"10","-out":"AllWISE,Source,LY,SY,LE,LEG"}
+    url="https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?"+urlencode(p)
+    try:
+        raw=get(url,100000)
+        assert b"I/360" in raw and b"Marton" in raw, "unexpected VizieR response"
+        lines=[x.split("\t") for x in raw.decode().splitlines() if x.lstrip().startswith("J")]
+        matches=[x for x in lines if len(x)>=6 and x[0].strip()==r["designation"]]
+        if len(matches)>1: return {"status":"AMBIGUOUS_MATCH","url":url,"sha256":sha(raw)}
+        if not matches: return {"status":"NO_EXACT_MATCH_NOT_NOVELTY","url":url,"sha256":sha(raw)}
+        m=matches[0]
+        probabilities={}
+        for label,val in zip(("LY","SY","LE","LEG"),m[2:]):
+            try:
+                p=float(val)
+                if 0<=p<=1: probabilities[label]=p
+            except ValueError: pass
+        status="CATALOG_NATURAL_CLASS_DEPRIORITIZED" if max(probabilities.values(),default=-1)>=0.9 else "MATCH_UNRESOLVED"
+        return {"status":status,"url":url,"sha256":sha(raw),"probabilities":probabilities,"gaia_dr2":m[1].strip()}
+    except Exception as e:
+        return {"status":"CATALOG_CHECK_UNAVAILABLE","url":url,"reason":str(e)}
+with cf.ThreadPoolExecutor(max_workers=3) as ex:
+    checks=list(ex.map(natural_catalog,ranked[:8]))
+crosschecked=[{**r,"natural_catalog":check} for r,check in zip(ranked,checks)]
+shortlist=[r for r in crosschecked if r["natural_catalog"]["status"] in {"NO_EXACT_MATCH_NOT_NOVELTY","MATCH_UNRESOLVED"}][:5]
+dump("catalog-veto.json",{"policy":POLICY,"checked":crosschecked,"shortlist":shortlist})
+print("JANUS_FILTER_V2 "+json.dumps({"round":batch["round"],"instrument_quality_pass":len(ranked),"catalog_checked":len(checks),
+ "catalog_deprioritized":sum(x["status"]=="CATALOG_NATURAL_CLASS_DEPRIORITIZED" for x in checks),"catalog_unavailable":sum(x["status"]=="CATALOG_CHECK_UNAVAILABLE" for x in checks)},ensure_ascii=False),flush=True)
+dump("archive-search.json",{"regions":regions,"chosen_mode":chosen,"quality_gate":"W2,W3,W4 SNR>=5; cc_flags=0000; ext_flg=0","followup_policy":POLICY,"shortlist":shortlist,"matched_objects":len(ranked),"confirmed_artificial":False,"batch":batch})
 print("JANUS_BLIND_SEARCH "+json.dumps({"chosen_mode":chosen,"rows":sum(r.get("rows",0) for r in regions),"regions":regions,"shortlist":shortlist},ensure_ascii=False),flush=True)
 def inspect_target(r):
     p=f"{r['ra']},{r['dec']}"
@@ -156,5 +209,5 @@ with cf.ThreadPoolExecutor(max_workers=3) as ex:
 dump("followup-evidence.json",evidence)
 ask="Янус, какой из найденных тобой источников стоит проверить как возможную техносигнатуру? Назови точный ID, координаты и наблюдаемый признак. Дай минимум два естественных объяснения и один способ отличить их от искусственного источника. Если ничего не найдено или есть только цветовой отбор, явно скажи, что искусственность не подтверждена. Не выдумывай источники. Данные: "+json.dumps({"ranked":shortlist[:3],"independent_checks":[{"id":x["designation"],"gaia_count":len(x["gaia_rows"]) if "gaia_rows" in x else None,"verified_images":[y["band"] for y in x["images"] if y.get("status")=="FITS_WCS_PASS"]} for x in evidence]},ensure_ascii=False,separators=(",",":"))
 result=query_model(ask,190)
-dump("janus-search-answer.json",{"model":BASE,"revision":REV,"weights":WEIGHTS,"checkpoint":"JANUS G3 experimental","search_strategy_selected_by_g3":chosen,"query_origins":"public IRSA AllWISE; no user-selected targets","coordinate_frame":"AllWISE Eq J2000","independent_artificial_origin_confirmed":False,**result})
+dump("janus-search-answer.json",{"model":BASE,"revision":REV,"weights":WEIGHTS,"checkpoint":"JANUS G3 experimental","search_strategy_selected_by_g3":chosen,"query_origins":"public IRSA AllWISE; no user-selected targets","coordinate_frame":"AllWISE Eq J2000","independent_artificial_origin_confirmed":False,"screening_policy_version":POLICY["version"],**result})
 print("JANUS_BLIND_ANSWER "+json.dumps({"raw":result["raw"],"sha256":result["raw_sha256"],"selected":len(shortlist),"verified_fits":sum(y.get("status")=="FITS_WCS_PASS" for x in evidence for y in x["images"])},ensure_ascii=False),flush=True)

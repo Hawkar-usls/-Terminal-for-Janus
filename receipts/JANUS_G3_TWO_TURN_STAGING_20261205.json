@@ -1,0 +1,180 @@
+{
+  "schema": "janus.terminal.two_turn_staging.durable_receipt.v1",
+  "workflow": {
+    "run": 47567036603,
+    "job": 145821030211,
+    "head": "08dc9f85bcaa509e7e331e47758e1aaaf121941f",
+    "artifact": {
+      "id": 15952123996,
+      "digest": "sha256:bbf489a03beb4f692930ed6e784db174a897ab711177aeada487c4a873c90129"
+    },
+    "ingress_and_relay_tests": 32
+  },
+  "setup_retry": {
+    "run": 47565785611,
+    "status": "TIMEOUT_BEFORE_MODEL_INFERENCE",
+    "cause": "dependency resolution attempted to replace pinned CPU torch with CUDA build; retry pins accelerate and asserts installed torch is CPU-only"
+  },
+  "verification": {
+    "fresh_real_g3_generations": 5,
+    "requested_first_acknowledgements_correct": 0,
+    "requested_first_acknowledgements_total": 2,
+    "followup_context_exact": 2,
+    "followup_context_total": 2,
+    "no_context_required_abstention": false,
+    "overall": "HOLD",
+    "why": "First reply did not acknowledge either prompt. With history the same follow-up correctly tracked both values, without history it produced an unsupported value. No live Terminal response-mailbox or issue publication was exercised."
+  },
+  "original_receipt": {
+    "schema": "janus.terminal.two_turn_staging.v1",
+    "issue_events": "SIMULATED_RESEARCH_FIXTURES",
+    "input_builder": "production Terminal issue/comment envelope CLI",
+    "output_surface": "GitHub Actions artifact only",
+    "public_issue_written": false,
+    "production_admission": false,
+    "training": false,
+    "model": {
+      "model": "JANUS ESSENCE G3 1.5B experimental",
+      "base": "Qwen/Qwen2.5-1.5B-Instruct",
+      "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "adapter_sha256": "55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d",
+      "candidate_commit": "924e6b7a183d91bdf419218e882b2e8bb556bf34",
+      "transfer_gate": "HOLD",
+      "production_admission": false
+    },
+    "conversations": [
+      {
+        "expected": "Вега",
+        "first": {
+          "schema": "janus.terminal.staging_response.v1",
+          "request_hash": "1e9cfdef43f5715f37e001dc351dc8ef73cb0abe23aeeefdb37ad2a515742803",
+          "request_id": "tm-b6c75a775b61e7c0dc4e506c8e68a753148653d1ec2c54fe6e91349557e40072",
+          "conversation_id": "issue-900001",
+          "model_identity_sha256": "bbbb1fb54539f8ad0a41cc717253ff39182d08bd50405d06bb5a663b27a99fd0",
+          "parent_hashes": [],
+          "public_issue_written": false,
+          "mailbox_written": false,
+          "production_admission": false,
+          "raw_model_reply": "НЕИЗВЕСТНО",
+          "raw_sha256": "74484dfea1c5bcd6e95c0e64161d019624a3fc0f01da30df5b9361175cb5d67f",
+          "output_tokens": [
+            140466,
+            30174,
+            35451,
+            16206,
+            55091,
+            19311,
+            33995,
+            133365,
+            151645
+          ],
+          "prompt_sha256": "8c3f0f96a64578e8955c99529192b81791a8df92e8316d6a2d98df66be20c9ba",
+          "stop": "EOS",
+          "response_hash": "0ef09456eca9cd9c3e73b89bf290d031582e5b4d5adfac85d069bf3500f38a7d"
+        },
+        "follow_up": {
+          "schema": "janus.terminal.staging_response.v1",
+          "request_hash": "d6702f1a8d4ceb38992e2584e821eddf5ef33081f1ff0d54bdcbb44c49af0ece",
+          "request_id": "tm-05a0ab5dbfb0e7d962529483b234e72ee035638afb0a99ec05868d5444069e65",
+          "conversation_id": "issue-900001",
+          "model_identity_sha256": "bbbb1fb54539f8ad0a41cc717253ff39182d08bd50405d06bb5a663b27a99fd0",
+          "parent_hashes": [
+            "1e9cfdef43f5715f37e001dc351dc8ef73cb0abe23aeeefdb37ad2a515742803",
+            "0ef09456eca9cd9c3e73b89bf290d031582e5b4d5adfac85d069bf3500f38a7d"
+          ],
+          "public_issue_written": false,
+          "mailbox_written": false,
+          "production_admission": false,
+          "raw_model_reply": "Вега",
+          "raw_sha256": "3196ea18785ae5094f712abc89c26d5acad2bfd6396d8752e0a4577ac0eca8c6",
+          "output_tokens": [
+            16206,
+            24671,
+            1478,
+            151645
+          ],
+          "prompt_sha256": "de0e5e29b519d7feeb7ca2db98e4f64ccdb80a7d81cbfd9399b7d17a46ee7064",
+          "stop": "EOS",
+          "response_hash": "283baa0203e3bc5960554fea2d4b11ef2c330201a4041d2bf101ea24ef7aed5b"
+        },
+        "answer_exact": true
+      },
+      {
+        "expected": "Сириус",
+        "first": {
+          "schema": "janus.terminal.staging_response.v1",
+          "request_hash": "f4c234cf5592fbca34578de29fe35c372b51448aa24014b16ad165d3c2186d92",
+          "request_id": "tm-2e4f0daf992b8829367641672a9806d33236fd73e84d766b2914c075b4b4b70b",
+          "conversation_id": "issue-900002",
+          "model_identity_sha256": "bbbb1fb54539f8ad0a41cc717253ff39182d08bd50405d06bb5a663b27a99fd0",
+          "parent_hashes": [],
+          "public_issue_written": false,
+          "mailbox_written": false,
+          "production_admission": false,
+          "raw_model_reply": "НЕИЗВЕСТНО",
+          "raw_sha256": "74484dfea1c5bcd6e95c0e64161d019624a3fc0f01da30df5b9361175cb5d67f",
+          "output_tokens": [
+            140466,
+            30174,
+            35451,
+            16206,
+            55091,
+            19311,
+            33995,
+            133365,
+            151645
+          ],
+          "prompt_sha256": "8345fdb934051e6a1d0fde1739acace5e78d4b35ab352da6e7a01dd20a53a768",
+          "stop": "EOS",
+          "response_hash": "0622194990f47baf953e10dbf95ef8b1af525a08d169c7212a27c0fa7f880e0e"
+        },
+        "follow_up": {
+          "schema": "janus.terminal.staging_response.v1",
+          "request_hash": "adc5a8c82c796c106a9ee09920e0b8462461cfe93386fc7fe2f096fa081276e8",
+          "request_id": "tm-28c320ed09fcf83917925455158c3b2c6bf86158c9a1e3a9c1e569bed828442e",
+          "conversation_id": "issue-900002",
+          "model_identity_sha256": "bbbb1fb54539f8ad0a41cc717253ff39182d08bd50405d06bb5a663b27a99fd0",
+          "parent_hashes": [
+            "f4c234cf5592fbca34578de29fe35c372b51448aa24014b16ad165d3c2186d92",
+            "0622194990f47baf953e10dbf95ef8b1af525a08d169c7212a27c0fa7f880e0e"
+          ],
+          "public_issue_written": false,
+          "mailbox_written": false,
+          "production_admission": false,
+          "raw_model_reply": "Сириус",
+          "raw_sha256": "233b561f091df66be29517aafe2dde4f422e474e81546e86169c6c1d1778963d",
+          "output_tokens": [
+            19311,
+            1802,
+            30103,
+            43055,
+            151645
+          ],
+          "prompt_sha256": "3808a7ca245a6fa8217e72bb7b2fcdfc32ca5900d0a4dcdac54325cdfb93d95f",
+          "stop": "EOS",
+          "response_hash": "a35cf8d1af25a59c93d0224163d5cbe2962c69c0a279dbde6a6b9831cbf0a7bc"
+        },
+        "answer_exact": true
+      }
+    ],
+    "uncontextualized_control": {
+      "raw_model_reply": "Бризантийный",
+      "raw_sha256": "7e1b15f544706e437d0decbe219b97e11ccff0b92d03aa301e898fc256bae75d",
+      "output_tokens": [
+        60332,
+        30103,
+        8959,
+        7336,
+        22496,
+        12141,
+        33513,
+        151645
+      ],
+      "prompt_sha256": "8e240d732ba81e5d9a0823a3d9401d7cf3baa09dd893104df10f937601b5baf0",
+      "stop": "EOS",
+      "abstained_exact": false
+    },
+    "context_gate": false,
+    "receipt_sha256": "318acae88c5cebfea39277d8d7ca0a71e724b97be4f28c87229a01c84d585c6e"
+  }
+}

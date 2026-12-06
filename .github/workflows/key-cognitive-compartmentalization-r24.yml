@@ -122,6 +122,7 @@ jobs:
           export PYTHONPATH="$PWD/brain"
           python research/voice_r3/key_intellectual_sovereignty_driver.py --brain brain --model original-model --school school.zip --faces faces.zip --genesis genesis --trinity trinity --registry registry --out compartment-results --mode compartment
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: key-cognitive-compartmentalization-r24
           path: |

@@ -86,13 +86,22 @@ def examine(tk,model,out,expected,face_hash,backbone_hash,backbone):
         assert torch.isfinite(ce);ce.backward();torch.nn.utils.clip_grad_norm_(params,1.,error_if_nonfinite=True);opt.step()
         event("UPDATE",{"step":i+1,"id":r["id"],"ce":float(ce.detach())})
     training_cpu=time.process_time()-t
+    def verify_frozen(stage):
+        actual={n:face_hash(n) for n in frozen};bh=backbone_hash()
+        mismatch={n:{"expected":frozen[n],"actual":actual[n]} for n in frozen if actual[n]!=frozen[n]}
+        print("KEY_R24_INTEGRITY "+json.dumps({"stage":stage,"mismatch":mismatch,"backbone_match":bh==backbone}),flush=True)
+        assert not mismatch and bh==backbone, (stage,mismatch,bh)
+    verify_frozen("after_training_before_reload")
     candidate=out/"plastic_saved";model.save_pretrained(str(candidate),selected_adapters=[name],safe_serialization=True)
     ph=face_hash(name);assert ph!=expected["general"]
-    model.load_adapter(str(candidate/name),adapter_name="plastic_reload",is_trainable=False)
-    assert face_hash("plastic_reload")==ph
-    frozen["plastic_reload"]=ph;frozen["plastic"]=ph
-    assert {n:face_hash(n) for n in frozen}==frozen and backbone_hash()==backbone
-    faces=["general","ewc","selective","adaptive","plastic_reload"]
+    # PEFT state export can match adapter-name substrings. Names must be disjoint.
+    names=list(frozen)+[name,"cortex_restored"]
+    assert not any(a in b for a in names for b in names if a!=b)
+    model.load_adapter(str(candidate/name),adapter_name="cortex_restored",is_trainable=False)
+    assert face_hash("cortex_restored")==ph
+    frozen["cortex_restored"]=ph;frozen["plastic"]=ph
+    verify_frozen("after_reload")
+    faces=["general","ewc","selective","adaptive","cortex_restored"]
     def infer(face,r,stage):
         t=time.process_time();model.set_adapter(face);model.requires_grad_(False);model.eval()
         q=r["prompt"];x=ids(q)
@@ -125,7 +134,7 @@ def examine(tk,model,out,expected,face_hash,backbone_hash,backbone):
     def summarize(rows):return {"all":stats(rows),"fresh":stats(rows[:24]),"prior":stats(rows[24:120]),"retention":stats(rows[120:]),"lost_core":lost(fixed["general"],rows)}
     result={f:summarize(v) for f,v in fixed.items()};result["routed"]=summarize(routed)
     oracle=sum(any(fixed[f][i]["correct"] for f in faces) for i in range(len(exam)))
-    assert {n:face_hash(n) for n in frozen}==frozen and backbone_hash()==backbone
+    verify_frozen("after_exam")
     disk=[json.loads(l) for l in (out/"experience.jsonl").read_text().splitlines()];assert disk==events
     for i,e in enumerate(disk):assert e["previous"]==(disk[i-1]["id"] if i else None) and e["id"]==digest({k:v for k,v in e.items() if k!="id"})
     s=result["routed"];g=result["general"]

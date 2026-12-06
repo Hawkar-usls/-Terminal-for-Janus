@@ -30,7 +30,7 @@ def main():
     p=argparse.ArgumentParser()
     for name in ("brain","model","school","faces","genesis","trinity","registry","out"):
         p.add_argument("--"+name,required=True)
-    p.add_argument("--mode",choices=("sovereignty","r35","r34","r33","free","evidence","immunity","synthesis","position","language","homeostasis","dual","conversation"),default="free")
+    p.add_argument("--mode",choices=("compartment","sovereignty","r35","r34","r33","free","evidence","immunity","synthesis","position","language","homeostasis","dual","conversation"),default="free")
     p.add_argument("--candidate-zip")
     p.add_argument("--cortex-packet")
     p.add_argument("--request")
@@ -114,6 +114,11 @@ def main():
         return h.hexdigest()
     assert backbone_hash()=="4bc9a947c46c995f5f59552dab8893f5f32a67ffde7811c1936ab97f88698ef5"
     print("OMNI_R52G_FACE_RESTORE "+json.dumps(expected),flush=True)
+    if a.mode=="compartment":
+        from key_cognitive_compartmentalization_r24 import examine
+        examine(tk,model,out,expected,face_hash,backbone_hash,BACKBONE)
+        lineage.check_model(model_dir,lineage.GEN2_SHA,lineage.GEN2_LINEAGE)
+        return
     if a.mode=="sovereignty":
         from key_intellectual_sovereignty_r2 import examine
         examine(tk,model,out,expected,face_hash,backbone_hash,BACKBONE)

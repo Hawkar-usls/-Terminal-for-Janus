@@ -1,0 +1,55 @@
+{
+  "artifact_id": 15998915933,
+  "auto_promotion_authority": false,
+  "dialogue": {
+    "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+    "created_at": "2026-12-06T16:46:41.522810+00:00",
+    "exchanges": [
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "role": "initial",
+        "text": "Oh no! I'm sorry to hear that something went wrong. Can you please tell me more about what happened so we can try to fix it?"
+      }
+    ],
+    "final_text": "Oh no! I'm sorry to hear that something went wrong. Can you please tell me more about what happened so we can try to fix it?",
+    "issue_context_is_weight_training": false,
+    "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "issue_context_turns": 0,
+    "native_janus_model_modified": false,
+    "peer_feedback_is_ground_truth": false,
+    "request": {
+      "execution_authority": "TEXT_ONLY",
+      "issue_number": 91,
+      "mode": "qwen",
+      "prompt": "[janus-emote:JANUS_DICE_OOPS]",
+      "request_sha256": "4bc3f44b9152361cd7d0677af08c0cf44f65db29d4d65d1f52d030fa0a1f2042",
+      "request_source": "github_issue",
+      "requested_by": "Hawkar-usls",
+      "schema": "janus.open_llm.request.v1",
+      "source_id": 6829772420
+    },
+    "schema": "janus.open_llm.dialogue.v1",
+    "self_evolution_verified": false,
+    "sha256": "8bb89a3d1b974950186e826f6629c125ee3fd7a79ad8d80f240e4b292368a8ac",
+    "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+    "weight_update_performed": false
+  },
+  "head_sha": "4a0cb93cb1866c112390504dae2bd8f83d625b5d",
+  "model_weight_change": false,
+  "quality_is_independent_evidence": false,
+  "record_sha256": "0321b9e546c46ecb7ff8b1df73149c61b1d569ee32c028258f8d2ecf3bdbbda4",
+  "review": {
+    "reason": "Neither model agreement nor fluent text constitutes a trusted label.",
+    "status": "HOLD_UNVERIFIED"
+  },
+  "schema": "janus.open_llm.corpus_record.v1",
+  "source_binding": {
+    "kind": "ISSUE_AND_BOT_REPLY_DIGEST_MATCH",
+    "reply_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/issues/91#issuecomment-7461022597"
+  },
+  "source_repository": "Hawkar-usls/-Terminal-for-Janus",
+  "source_run_id": 47674987850,
+  "source_run_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/47674987850",
+  "source_sha256": "8bb89a3d1b974950186e826f6629c125ee3fd7a79ad8d80f240e4b292368a8ac"
+}

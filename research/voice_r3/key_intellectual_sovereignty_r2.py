@@ -77,11 +77,16 @@ def examine(tk,model,out,expected,face_hash,backbone_hash,backbone):
     teacher={}
     if variant=="selective":
         model.set_adapter("general");model.eval()
-        with torch.inference_mode():
+        with torch.no_grad():
             for anchor in replay:
                 z,y,n=sequence(anchor)
                 logits=model(input_ids=z,attention_mask=torch.ones_like(z),use_cache=False).logits[0,n-1:-1].float()
                 teacher[anchor["id"]]=torch.softmax(logits/2.0,dim=-1).cpu().clone()
+    if variant=="selective":
+        assert all(not torch.is_inference(t) and not t.requires_grad for t in teacher.values())
+        probe=torch.zeros_like(next(iter(teacher.values())),requires_grad=True)
+        torch.nn.functional.kl_div(torch.log_softmax(probe,dim=-1),next(iter(teacher.values())),reduction="batchmean").backward()
+        assert probe.grad is not None and torch.isfinite(probe.grad).all()
     torch.manual_seed(2201);model.add_adapter(NAME,copy.deepcopy(model.peft_config["general"]))
     set_peft_model_state_dict(model,{k:v.detach().clone() for k,v in get_peft_model_state_dict(model,adapter_name="general").items()},adapter_name=NAME)
     assert face_hash(NAME)==expected["general"];model.set_adapter(NAME)

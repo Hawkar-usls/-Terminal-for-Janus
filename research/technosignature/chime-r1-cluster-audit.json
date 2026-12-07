@@ -1,0 +1,99 @@
+{
+  "schema": "janus.chime.cluster.audit.v1",
+  "input_artifact": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/47718432559/artifacts/16015518854",
+  "catalog_sha256": "5108ada779d279a2547d9f9e73ae25bfdd40d8496d6ba7255ec29c6629057a48",
+  "reported_pairs": 15,
+  "distinct_events": 6,
+  "components": 1,
+  "span_s": 308.1,
+  "events": [
+    {
+      "ra": 347.40415570414143,
+      "dec": 48.79308419781631,
+      "ra_err": 0.24966496679961142,
+      "dec_err": 0.21671780511514527,
+      "dm_fitb": 220.85131372372223,
+      "mjd_inf": 60181.37008070261,
+      "event_id": "312569836",
+      "tns_name": "FRB20230825D",
+      "repeater": "",
+      "sub_num": 0
+    },
+    {
+      "ra": 347.28998030164587,
+      "dec": 48.80474263737703,
+      "ra_err": 0.1738124057961386,
+      "dec_err": 0.16997984580333636,
+      "dm_fitb": 222.10622980164365,
+      "mjd_inf": 60181.371655875526,
+      "event_id": "312570403",
+      "tns_name": "FRB20230825E",
+      "repeater": "",
+      "sub_num": 0
+    },
+    {
+      "ra": 347.2827533946182,
+      "dec": 48.66376714628258,
+      "ra_err": 0.15927982308891184,
+      "dec_err": 0.03944072738147142,
+      "dm_fitb": 221.16288906859256,
+      "mjd_inf": 60181.37166237338,
+      "event_id": "312570431",
+      "tns_name": "FRB20230825F",
+      "repeater": "",
+      "sub_num": 0
+    },
+    {
+      "ra": 347.4581138371399,
+      "dec": 48.68217196195592,
+      "ra_err": 0.18538014028983515,
+      "dec_err": 0.06677040416617075,
+      "dm_fitb": 222.49975870482638,
+      "mjd_inf": 60181.37209793608,
+      "event_id": "312570561",
+      "tns_name": "FRB20230825G",
+      "repeater": "",
+      "sub_num": 0
+    },
+    {
+      "ra": 347.3383312993455,
+      "dec": 48.79784602792816,
+      "ra_err": 0.20709947568841167,
+      "dec_err": 0.20926269450581358,
+      "dm_fitb": 222.2945078880133,
+      "mjd_inf": 60181.37345830685,
+      "event_id": "312571008",
+      "tns_name": "FRB20230825H",
+      "repeater": "",
+      "sub_num": 0
+    },
+    {
+      "ra": 347.40643614089265,
+      "dec": 48.79631397397296,
+      "ra_err": 0.21115744324660973,
+      "dec_err": 0.21377951793030903,
+      "dm_fitb": 222.72633585114372,
+      "mjd_inf": 60181.37364667532,
+      "event_id": "312571048",
+      "tns_name": "FRB20230825I",
+      "repeater": "",
+      "sub_num": 0
+    }
+  ],
+  "nodes_in_other_short_groups": 0,
+  "reference_repeater": {
+    "name": "FRB20220912A",
+    "catalog": "https://chime-frb.ca/catalogs/catalog2/FRB20220912A",
+    "interferometric_host_study": "https://authors.library.caltech.edu/records/007av-e5z32",
+    "nearby_catalogued_bursts": [
+      "FRB20230826C",
+      "FRB20230826D",
+      "FRB20230828D",
+      "FRB20230829A"
+    ],
+    "interpretation": "plausible known natural-source association; not confirmed event-by-event"
+  },
+  "same_catalog_silver_sample": "https://arxiv.org/html/2605.08410v1#A1",
+  "silver_direct_name_overlap": 0,
+  "interpretation": "The 15 pair counts are the 15 edges of one six-event clique in a single session, not 15 independent anomalies. No evidence of artificial origin. Future tests must group by event and source, and account for exposure."
+}

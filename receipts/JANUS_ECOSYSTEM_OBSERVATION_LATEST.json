@@ -1,11 +1,11 @@
 {
   "schema": "janus.terminal.ecosystem_observation.v1",
-  "observed_at": "2026-11-30T21:30:41+00:00",
-  "sequence": 8,
-  "predecessor_sha256": "960440838aca85179b5f186ad7910b492dd7d6bbf25c544749c5a1ec26d3835b",
+  "observed_at": "2026-12-07T21:58:10+00:00",
+  "sequence": 9,
+  "predecessor_sha256": "1a9af590935ff887b3179b10639681682e20c72dbfb86102505fb5e312ce19af",
   "source": "GITHUB_REST_PUBLIC_API",
   "source_pages_complete": 1,
-  "public_repository_count": 50,
+  "public_repository_count": 55,
   "public_repository_names": [
     "Hawkar-usls/-Terminal-for-Janus",
     "Hawkar-usls/AI-Cardputer-adv-A-Portable-AI-Assistant",
@@ -25,11 +25,13 @@
     "Hawkar-usls/Hrain",
     "Hawkar-usls/JANUS-MACHINE-MARKET",
     "Hawkar-usls/Janus",
+    "Hawkar-usls/Janus-Casino",
     "Hawkar-usls/Janus-Cosmos",
     "Hawkar-usls/Janus-Demiurge",
     "Hawkar-usls/Janus-Fundamentum",
     "Hawkar-usls/Janus-HELIOS",
     "Hawkar-usls/Janus-Portal",
+    "Hawkar-usls/Janus_Cinema",
     "Hawkar-usls/Janus_Genesis",
     "Hawkar-usls/Linear-A-decipherment-programme",
     "Hawkar-usls/M5Unit-ENV",
@@ -43,10 +45,12 @@
     "Hawkar-usls/arduino-ide",
     "Hawkar-usls/aura-oracle-tg",
     "Hawkar-usls/clawdbot",
+    "Hawkar-usls/eidolon",
     "Hawkar-usls/emoji",
     "Hawkar-usls/iNaiHR",
     "Hawkar-usls/janus-distributed-ai-swarm",
     "Hawkar-usls/janus-first-followers-club-",
+    "Hawkar-usls/janus-gateway",
     "Hawkar-usls/janus-io-public",
     "Hawkar-usls/janus-lapis",
     "Hawkar-usls/janus-meta-registry",
@@ -54,6 +58,7 @@
     "Hawkar-usls/neuromorphic-vision-sensor",
     "Hawkar-usls/oolite",
     "Hawkar-usls/player",
+    "Hawkar-usls/stellar-map",
     "Hawkar-usls/tranception",
     "Hawkar-usls/vcmi",
     "Hawkar-usls/xiaozhi-esp32"
@@ -172,15 +177,20 @@
     "Hawkar-usls/xiaozhi-esp32"
   ],
   "unclassified_public": [
+    "Hawkar-usls/Janus-Casino",
     "Hawkar-usls/Janus-Portal",
+    "Hawkar-usls/Janus_Cinema",
+    "Hawkar-usls/eidolon",
+    "Hawkar-usls/janus-gateway",
     "Hawkar-usls/neuromorphic-vision-sensor",
-    "Hawkar-usls/oolite"
+    "Hawkar-usls/oolite",
+    "Hawkar-usls/stellar-map"
   ],
   "counts": {
     "active_visible": 19,
     "candidates_visible": 10,
     "excluded_visible": 18,
-    "unclassified_visible": 3
+    "unclassified_visible": 8
   },
   "authority": {
     "github_listing_proves_runtime": false,
@@ -190,5 +200,5 @@
     "external_effect_authorized": false,
     "human_review_required_before_activation": true
   },
-  "observation_sha256": "1a9af590935ff887b3179b10639681682e20c72dbfb86102505fb5e312ce19af"
+  "observation_sha256": "efd731a14bc347aea1b60db5d31c27b3fc380ff3ff732bc5d01d9fbc6e2f674b"
 }

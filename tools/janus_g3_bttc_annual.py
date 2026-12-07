@@ -46,7 +46,7 @@ qs=[{"quantile":k,"historical_365d_return_pct":money(100*m),"price_if_repeated_u
 out={"schema":"janus.g3.bttc.annual.scenarios.v1","symbol":"BTTCUSDT","venue":"Binance Spot",
      "anchor_utc":anchor.isoformat(),"target_utc":(anchor+timedelta(days=365)).isoformat(),"anchor_price_usdt":px(p),"position_usd":"150.00","token_count_approx":str(tokens),
      "assumptions":["USDT approximately 1 USD","no fees, taxes, spread, yield or new purchases","held token count unchanged"],
-     "days_in_history":len(closes),"daily_overlapping_365d_windows":len(daily),"nonoverlapping_365d_windows":len(nonover),
+     "days_in_history":len(closes),"daily_overlapping_365d_windows":len(daily),"nonoverlapping_365d_windows":len(nonover),"nonoverlapping_365d_returns_pct_latest_first":[money(100*x) for x in nonover],
      "historical_quantiles_descriptive_only":qs,"recent_365d_price_return_pct":money(100*(closes[-1]/closes[-366]-1)),
      "mechanical_scenarios":[case(i) for i in (-90,-50,0,50,100)],
      "base_case_no_change_usd":money(cash),"annual_point_forecast_status":"INSUFFICIENT_TO_JUSTIFY_PREDICTIVE_POINT",

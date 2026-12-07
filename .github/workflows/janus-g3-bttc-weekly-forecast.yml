@@ -2,7 +2,7 @@ name: JANUS G3 BTTC weekly forecast
 on:
   push:
     branches: [research/g3-bttc-weekly-forecast]
-    paths: ['.github/workflows/janus-g3-bttc-weekly-forecast.yml', 'tools/janus_g3_bttc_week_forecast.py']
+    paths: ['.github/workflows/janus-g3-bttc-weekly-forecast.yml', 'tools/janus_g3_bttc_annual.py']
 permissions:
   contents: read
 concurrency:
@@ -36,14 +36,14 @@ jobs:
           printf '%s\n' 'torch==2.5.1+cpu' > /tmp/janus-torch-cpu-constraint.txt
           python -m pip install --disable-pip-version-check -c /tmp/janus-torch-cpu-constraint.txt transformers==4.48.3 peft==0.13.2 safetensors==0.5.3 accelerate==1.3.0
           python -c "import torch; assert torch.__version__ == '2.5.1+cpu' and torch.version.cuda is None"
-      - name: Prepare closed candles and ask JANUS G3 about BTTC for 168 hours
+      - name: Ask JANUS G3 about 150 USD at the 365-day horizon
         run: |
-          python -m py_compile tools/janus_g3_bttc_week_forecast.py
-          python tools/janus_g3_bttc_week_forecast.py
+          python -m py_compile tools/janus_g3_bttc_annual.py
+          python tools/janus_g3_bttc_annual.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: janus-g3-bttc-weekly-forecast
-          path: bttc-forecast-output/
+          name: janus-g3-bttc-annual
+          path: bttc-annual-output/
           retention-days: 30
           if-no-files-found: warn

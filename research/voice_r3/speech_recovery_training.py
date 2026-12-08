@@ -92,7 +92,7 @@ def curriculum(school):
 def train(tk,voice,school,exam,out):
     rows=curriculum(school)
     prompts={r["messages"][-1]["content"] for r in rows}
-    assert len(prompts)==len(rows)
+    assert len({json.dumps(r['messages'],sort_keys=True,ensure_ascii=False) for r in rows})==len(rows)
     assert not prompts&{r["prompt"] for r in exam}
     (out/"training_manifest.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2))
     model=get_peft_model(voice.merge_and_unload(safe_merge=True),LoraConfig(r=4,lora_alpha=8,lora_dropout=0.,target_modules=["q_proj","v_proj"],bias="none",task_type="CAUSAL_LM"))

@@ -111,6 +111,29 @@ in_scope=[a for a in labelled if a["has_dsa"] and a["has_chime"]]
 assert in_scope,"No published controls are present in both public tables"
 got={(r["dsa"]["name"],m["chime_name"]) for r in results for m in r["matches"]}
 missing=[a for a in in_scope if (a["dsa"],a["chime"]) not in got]
+# Post-selection audit: diagnose false negatives against two reference localizations.
+# Table 1 values are reference measurements, never used to widen blind ranking.
+reference={"FRB20230307A":(15*(11+51/60+7.52/3600),71+41/60+44.3/3600,610.577),
+           "FRB20230814B":(15*(22+23/60+53.94/3600),73+1/60+33.26/3600,696.50)}
+diagnostics=[]
+for label in missing:
+    for d in (r for r in dsa if r["name"]==label["dsa"]):
+        for c in (r for r in rows if norm(r["tns_name"])==label["chime"]):
+            dt=86400*(d["mjd"]-c["mjd_inf"])-correction(d["dm"])
+            dm=abs(d["dm"]-(c["bonsai_dm"] if c["bonsai_dm"] is not None else c["dm_fitb"]))
+            angular=sep(c,d)
+            radius=min(1.,max(.10,3*math.hypot(c["ra_err"],c["dec_err"],d["err_arcsec"]/3600)))
+            ref=reference.get(label["dsa"])
+            item=dict(dsa=d["name"],chime=label["chime"],dsa_primary_data=d["doi"],chime_event_id=c["event_id"],
+                      dt_topocentric_s=round(dt,6),search_dm_delta=round(dm,6),separation_deg=round(angular,6),
+                      allowed_radius_deg=round(radius,6),failed_gates=[key for key,ok in
+                          (("TIME",abs(dt)<=.150),("DM",dm<=2),("POSITION",angular<=radius)) if not ok])
+            if ref:
+                loc=dict(ra=ref[0],dec=ref[1])
+                item.update(reference=loc|{"dm_fit":ref[2],"source":PAPER},
+                            chime_offset_from_reference_deg=round(sep(c,loc),6),
+                            dsa_offset_from_reference_deg=round(sep(d,loc),6))
+            diagnostics.append(item)
 out=dict(schema="janus.spacetime.chime_dsa.coarse.v1",sources={"chime":URL,"dsa":DSA,"labels":PAPER},
          hashes={"chime":sha(raw),"dsa":sha(dsa_raw)},chime_rows=len(rows),dsa_widget_rows=len(cols[0]),
          dsa_named_valid=len(dsa),coincidences=sum(map(lambda r:len(r["matches"]),results)),
@@ -118,6 +141,8 @@ out=dict(schema="janus.spacetime.chime_dsa.coarse.v1",sources={"chime":URL,"dsa"
                            "recovered":len(in_scope)-len(missing),"misses":missing},
          sidereal_shift_negative_controls={str(k):sum(len(find(d,k*0.9972695663)) for d in dsa)
                                            for k in (-7,-2,-1,1,2,7)},
+         false_negative_reference_diagnostics=diagnostics,
+         unlabelled_coincidences=sorted([list(pair) for pair in got if published.get(pair[0])!=pair[1]]),
          matches=[r for r in results if r["matches"]],
          limitations=["Coarse 150 ms topocentric screen after dispersion correction, not common-frame precision timing.",
                       "Calendar shifts are coding negative controls only; no verified joint observing windows.",

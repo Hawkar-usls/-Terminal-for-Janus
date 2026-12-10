@@ -1,0 +1,109 @@
+name: AUTODIDACT original method memory critical recovery R1.1
+on:
+  pull_request:
+    paths: ['.github/workflows/autodidact-critical-method-memory-r11.yml']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/autodidact-critical-method-memory-r11.yml']
+permissions:
+  contents: read
+concurrency:
+  group: autodidact-critical-recovery-method-memory-r11
+  cancel-in-progress: false
+jobs:
+  journal:
+    if: github.repository == 'Hawkar-usls/-Terminal-for-Janus' && github.event.repository.private == false && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/-Terminal-for-Janus
+          ref: c6174ee45e6d113aca3b413c661047738ffdfa79
+          path: original
+          sparse-checkout: tools/janus_autodidact_method_memory.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 20f79bb8476c274e480ad73bc69e05746638640d
+          path: registry
+          sparse-checkout: data/CRITICAL_RECOVERY_R11_CLOSURE_EVIDENCE_20261210.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Use original AUTODIDACT append, replay and chain verification
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0,"original/tools")
+          import janus_autodidact_method_memory as m
+          P=pathlib.Path
+          pin={"repository":"Hawkar-usls/janus-meta-registry","commit":"20f79bb8476c274e480ad73bc69e05746638640d","blob":"b387d64ae7db3804577febb3125bc5dd2de7eb84","path":"data/CRITICAL_RECOVERY_R11_CLOSURE_EVIDENCE_20261210.json"}
+          report=m.load_pinned(P("registry")/pin["path"],pin)
+          assert report["schema"]=="janus.critical_recovery.r11.closure_evidence.v1" and report["native_training_admitted"] is False and report["native_autonomous_repair"] is False
+          assert len(report["cases"])==3 and report["provider_calls"]==0 and report["gs_delta"]==0
+          rows=[]; raw=[]
+          for r in report["cases"]:
+              assert r["id"] in {"NIMB_R31_CAPACITY_REPAIR","BEETLE_BOUNDED_WAKE","KEY_CPU_DEPENDENCY_IMMUNITY"}
+              event={"source":pin,"run":str(r["run"]),"scope":"OPERATOR_ASSISTED_REAL_ENGINEERING_EVIDENCE","method":r["method"],"skill":r["id"],"model_family":"NO_NEURAL_UPDATE","parent":None,"candidate":None,"measurements":r,"cost":m.costs(),"decision":"HOLD","decision_reason":"Method evidence only; independent native learning and retention exam pending"}
+              raw.append(event)
+              rows,added=m.append(rows,event);assert added
+          assert len(rows)==3
+          head=m.verify_chain(rows)
+          for event in raw:
+              rows,added=m.append(rows,event);assert not added
+          assert m.verify_chain(rows)==head
+          bad=dict(raw[0],decision="SHADOW_CONFIRMED")
+          try:m.append(rows,bad)
+          except ValueError:pass
+          else:raise AssertionError("conflicting replay accepted")
+          out=P("journal");out.mkdir()
+          (out/"journal.jsonl").write_text("".join(m.canon(r)+"\n" for r in rows))
+          summary=m.summary(rows);summary.update(native_training_admitted=False,operator_assisted=True,source_pin=pin,provider_calls=0,gs_delta=0)
+          (out/"summary.json").write_text(m.canon(summary)+"\n")
+          print("AUTODIDACT_ORIGINAL_METHOD_EVENTS=3;REPLAY=PASS;CONFLICT=REJECTED;HEAD="+head)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: critical-recovery-original-method-journal
+          path: journal/
+          if-no-files-found: error
+          retention-days: 30
+  persist:
+    needs: journal
+    if: github.repository == 'Hawkar-usls/-Terminal-for-Janus' && github.event.repository.private == false && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: critical-recovery-original-method-journal
+          path: journal
+      - name: Persist exact original method events without replacing previous journals
+        run: |
+          set -euo pipefail
+          branch=refs/heads/janus/autodidact-critical-recovery-r11
+          target=research/autodidact/critical-recovery-r11
+          if git ls-remote --exit-code --heads origin "$branch" > remote.txt; then
+            git fetch --depth=1 origin "$branch"
+            git worktree add --detach "$RUNNER_TEMP/old" FETCH_HEAD
+            diff -r journal "$RUNNER_TEMP/old/$target"
+            sha=$(git -C "$RUNNER_TEMP/old" rev-parse HEAD)
+          else
+            test ! -e "$target"
+            mkdir -p "$target"
+            cp journal/journal.jsonl journal/summary.json "$target/"
+            git config user.name janus-autodidact
+            git config user.email janus-autodidact@users.noreply.github.com
+            git add -f -- "$target"
+            git commit -m 'Preserve original AUTODIDACT critical recovery method journal'
+            git push origin "HEAD:$branch"
+            sha=$(git rev-parse HEAD)
+          fi
+          test "$(git ls-remote --heads origin "$branch" | cut -f1)" = "$sha"
+          echo "AUTODIDACT_JOURNAL_CUSTODY_SHA=$sha"

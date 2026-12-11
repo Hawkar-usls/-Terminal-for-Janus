@@ -131,6 +131,63 @@ jobs:
           (out/"summary.json").write_text(m.canon(summary)+"\n")
           print("AUTODIDACT_RIVER_EVENTS=2;TOTAL=5;REPLAY=PASS;CONFLICT=REJECTED;HEAD="+head)
           PY
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/-Terminal-for-Janus
+          ref: 386d577d1518888b6d56159ab1f235fce2650bb4
+          path: dormammu-parent
+          sparse-checkout: research/autodidact/voice-r29
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 69c037ddd5c60e2b4deb20c6bd2ef37acbd03ab6
+          path: dormammu-registry
+          sparse-checkout: data/JANUS-DORMAMMU-RAMANUJAN-INTELLECTUAL-CURIOSITY-R1C-2026-12-11.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Archive real DORMAMMU method results using original AUTODIDACT
+        run: |
+          python3 - <<'PY'
+          import pathlib,sys
+          sys.path.insert(0,"original/tools")
+          import janus_autodidact_method_memory as m
+          P=pathlib.Path
+          prior=P("dormammu-parent/research/autodidact/voice-r29/journal.jsonl").read_bytes()
+          assert m.gitblob(prior)=="22e9d8c49b2d0faee19f968e353be3b60f053a1d"
+          rows=[m.strict(line) for line in prior.splitlines()]
+          parent=m.verify_chain(rows)
+          assert len(rows)==6 and parent=="c54aafd328f1d9edc9dc8eeda3cefd2eff6baae9380a15f5923a0840642203fd"
+          pin={"repository":"Hawkar-usls/janus-meta-registry","commit":"69c037ddd5c60e2b4deb20c6bd2ef37acbd03ab6","blob":"56ccc8b33fcb2a819935ef7c2a351162cebf88b5","path":"data/JANUS-DORMAMMU-RAMANUJAN-INTELLECTUAL-CURIOSITY-R1C-2026-12-11.json"}
+          doc=m.load_pinned(P("dormammu-registry")/pin["path"],pin)
+          a,b=doc["evidence"]["r1a"],doc["evidence"]["r1b"]
+          assert a["run"]==48812440000 and b["run"]==48813845794
+          assert a["rows"]==480 and a["steps"]==240 and a["forecasts"]==239
+          assert a["mae"]["theta"]==a["mae"]["gaussian"]>a["mae"]["mean"]
+          assert b["observed"]==240 and b["missing"]==0 and b["unique_raw"]==239 and b["unique_q"]==1
+          assert b["ego_verdict"]=="UNKNOWN"
+          raw={"source":pin,"run":str(a["run"]),"scope":"SINGLE_REAL_MAAT_HISTORICAL_TRACE","method":"FIXED_THETA_LAG_AND_COARSE_MOCK_THETA_BIN","skill":"DORMAMMU_DIAGNOSTIC_FEATURE_SELECTION","model_family":"NO_NEURAL_UPDATE","parent":None,"candidate":None,"measurements":{"mae":a["mae"],"forecast_count":239,"trace_steps":240,"theta_minus_mean":a["mae"]["theta"]-a["mae"]["mean"],"inquiry_run":b["run"],"distinct_raw":b["unique_raw"],"distinct_quantized":b["unique_q"],"missing":b["missing"],"answer":b["answer"],"independent_ego":False,"training_eligible":False},"cost":m.costs(gradient_evaluations=0,optimizer_updates=0),"decision":"HOLD","decision_reason":"Historical negative feature result; same trace follow-up explains quantization collapse, not independent validation or training admission"}
+          rows,added=m.append(rows,raw);assert added
+          head=m.verify_chain(rows)
+          assert len(rows)==7 and rows[-1]["previous_sha256"]==parent
+          assert m.append(rows,raw)[1] is False
+          try:m.append(rows,dict(raw,decision="SHADOW_CONFIRMED"))
+          except ValueError:pass
+          else:raise AssertionError("conflicting replay accepted")
+          out=P("dormammu-journal");out.mkdir()
+          payload="".join(m.canon(row)+chr(10) for row in rows).encode()
+          assert payload.startswith(prior)
+          (out/"journal.jsonl").write_bytes(payload)
+          summary=m.summary(rows);summary.update(parent_journal_head=parent,dormammu_events=1,native_training_admitted=False,gs_delta=0)
+          (out/"summary.json").write_text(m.canon(summary)+chr(10))
+          print("AUTODIDACT_DORMAMMU_METHOD_EVENT=PASS;TOTAL=7;HEAD="+head)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dormammu-r1e-original-method-journal
+          path: dormammu-journal/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: river-r12b-original-method-journal
@@ -286,3 +343,37 @@ jobs:
           path: voice-journal/
           if-no-files-found: error
           retention-days: 30
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dormammu-r1e-original-method-journal
+          path: dormammu-journal
+      - name: Preserve immutable DORMAMMU method evidence in existing custody
+        run: |
+          set -euo pipefail
+          branch=refs/heads/janus/autodidact-critical-recovery-r11
+          target=research/autodidact/dormammu-r1e
+          git fetch --depth=1 origin "$branch"
+          git worktree add --detach "$RUNNER_TEMP/dormammu-custody" FETCH_HEAD
+          ledger="$RUNNER_TEMP/dormammu-custody"
+          python3 - "$ledger/research/autodidact/voice-r29/journal.jsonl" dormammu-journal/journal.jsonl <<'PY'
+          import pathlib,sys
+          a,b=map(pathlib.Path,sys.argv[1:])
+          assert len(a.read_bytes().splitlines())==6
+          assert len(b.read_bytes().splitlines())==7 and b.read_bytes().startswith(a.read_bytes())
+          PY
+          if [ -e "$ledger/$target" ]; then
+            diff -r dormammu-journal "$ledger/$target"
+          else
+            mkdir -p "$ledger/$target"
+            cp dormammu-journal/journal.jsonl dormammu-journal/summary.json "$ledger/$target/"
+            git -C "$ledger" add -f -- "$target"
+            git -C "$ledger" -c user.name=janus-autodidact -c user.email=janus-autodidact@users.noreply.github.com commit -m "AUTODIDACT: preserve real DORMAMMU negative method evidence"
+            git -C "$ledger" push origin "HEAD:$branch"
+          fi
+          sha=$(git -C "$ledger" rev-parse HEAD)
+          test "$(git ls-remote --heads origin "$branch" | cut -f1)" = "$sha"
+          git fetch --depth=1 origin "$sha"
+          git show "FETCH_HEAD:$target/journal.jsonl" | cmp - dormammu-journal/journal.jsonl
+          git show "FETCH_HEAD:$target/summary.json" | cmp - dormammu-journal/summary.json
+          echo "AUTODIDACT_DORMAMMU_CUSTODY_SHA=$sha"

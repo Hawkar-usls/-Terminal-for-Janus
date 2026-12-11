@@ -103,8 +103,49 @@ def train(rows):
             "cutoff_utc":iso(cut),"initial_objective":before,"final_objective":objective(),
             "baseline_brier":b,"shadow_brier":s,"train_ids":[r["id"] for r in train],"test_ids":[r["id"] for r in test],
             "production_admission":False}
+
+def prior_feedback(root,cutoff):
+    """Reopen prior durable packet; score only subsequent terminal outcomes.
+    A run update timestamp is a proxy; not independent scientific attestation.
+    """
+    p=root/"data/terminal-adaptive-attention/r40/latest.json"
+    if not p.exists():return {"status":"FIRST_PACKET","rows":[],"pending":[]}
+    d=json.loads(p.read_text(encoding="utf-8"))
+    if not verified(d) or d.get("schema")!=SCHEMA:raise ValueError("PREVIOUS_PACKET")
+    prior=api(f"repos/{REG}/actions/runs/{d['registry_run']}")
+    if prior.get("status")!="completed" or prior.get("conclusion")!="success" or str(prior.get("run_attempt"))!=d["registry_attempt"]:
+        return {"status":"HOLD_PREVIOUS_RUN","rows":[],"pending":d.get("attention_candidates",[])}
+    frozen=stamp(prior["updated_at"])
+    candidates=d.get("attention_candidates",[])+d.get("feedback",{}).get("pending",[])
+    rows=[];pending=[];seen=set();gaps=[]
+    for r in candidates[:100]:
+        k=(r["repo"],r["id"])
+        if k in seen:continue
+        seen.add(k)
+        try:
+            a=api(f"repos/{r['repo']}/actions/runs/{r['id']}")
+            if a.get("head_sha")!=r["head_sha"] or a.get("run_attempt")!=1 or a.get("workflow_id")!=r["workflow_id"]:continue
+            since=stamp(r.get("frozen_after_utc") or iso(frozen))
+            if a.get("status")!="completed":
+                if (cutoff-since).total_seconds()<86400:pending.append(dict(r,frozen_after_utc=iso(since)))
+                continue
+            if a.get("conclusion") not in ("success","failure") or not since<stamp(a["updated_at"])<cutoff:continue
+            # Require actual completed job timestamps after the sealed observation;
+            # not merely an updated workflow timestamp.
+            jobs=api(f"repos/{r['repo']}/actions/runs/{r['id']}/attempts/1/jobs?per_page=100")
+            if jobs["total_count"]>len(jobs["jobs"]):continue
+            ends=[stamp(j["completed_at"]) for j in jobs["jobs"] if j.get("completed_at")]
+            if not ends or max(ends)<=since:continue
+            y=int(a["conclusion"]=="failure")
+            rows.append({"repo":r["repo"],"id":r["id"],"head_sha":r["head_sha"],"actual_failure":y,
+                "baseline_p":r["baseline_p"],"shadow_p":r["shadow_p"],"baseline_brier":(r["baseline_p"]-y)**2,
+                "shadow_brier":(r["shadow_p"]-y)**2 if r["shadow_p"] is not None else None,
+                "frozen_after_utc":iso(since),"last_job_completed_utc":iso(max(ends))})
+        except Exception:gaps.append({"repo":r["repo"],"id":r["id"]})
+    return {"status":"PLATFORM_READBACK_NOT_EGO_ATTESTED","previous_packet_sha256":d["sha256"],"rows":rows,"pending":pending,"gaps":gaps}
+
 def collect(root):
-    cutoff=now();names,mh=scope(root);history=[];active=[];coverage={}
+    cutoff=now();feedback=prior_feedback(root,cutoff);names,mh=scope(root);history=[];active=[];coverage={}
     def safe(repo):
         try:return repo,probe(repo)
         except Exception:return repo,([],[],"UNKNOWN")
@@ -141,7 +182,7 @@ def collect(root):
         "terminal_source_sha":os.environ["TERMINAL_SOURCE_SHA"],"manifest_sha":mh,"coverage":coverage,
         "features":FEATURES,"training_samples":samples,"source_history":history,"fit":fit,
         "attention_candidates":points,"mandatory_recent_failures":critical,"native_training":native,
-        "active_without_features":len(active)-len(points),"production_admission":False,"authority_delta":0,
+        "feedback":feedback,"active_without_features":len(active)-len(points),"production_admission":False,"authority_delta":0,
         "gs_delta":0,"label_scope":"WORKFLOW_FAILURE_PROXY_NOT_INTELLECTUAL_VALUE"})
 def main():
     root=Path(sys.argv[1]);d=collect(root)
@@ -154,5 +195,5 @@ def main():
     (dest/"latest.json").write_text(raw,encoding="utf-8")
     print("TERMINAL_R40",json.dumps({"sha":d["sha256"],"coverage":d["coverage"],"samples":len(d["training_samples"]),
          "fit":{k:v for k,v in d["fit"].items() if k not in ("train_ids","test_ids")},"attention":len(d["attention_candidates"]),
-         "critical":len(d["mandatory_recent_failures"]),"native":d["native_training"]}))
+         "critical":len(d["mandatory_recent_failures"]),"feedback_rows":len(d["feedback"]["rows"]),"native":d["native_training"]}))
 if __name__=="__main__":main()

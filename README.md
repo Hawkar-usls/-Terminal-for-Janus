@@ -173,6 +173,24 @@ Focused PowerShell observation:
 python -u .\tools\janus_live_observer.py --repo Janus-Demiurge --interval 120
 ```
 
+## PowerShell — continuous live supervisor (R2.2)
+
+For automatic code updates, start the supervisor once in the existing PowerShell window:
+
+```powershell
+Set-Location "$env:USERPROFILE\janus-terminal-monitor"
+git pull --ff-only
+python -u .\tools\janus_live_supervisor.py
+```
+
+The same console stays open. Between full scans, the worker polls the DEMIURGE main commit and latest 12 workflow runs every 30 seconds by default; changes in observed run status and checkpoint-bound counters are displayed. Full scans are separately rate-limited. Use `--pulse-interval 15` for a faster focused heartbeat or `--pulse-interval 0` to disable it.
+
+The supervisor opts into executing future updates from the operator's trusted Terminal main. Between scans it checks origin every 60 seconds, refuses a dirty/diverged checkout or unexpected origin, syntax-checks the incoming observer modules and checks the reciprocal read-only contract before fast-forwarding. The worker exits with a dedicated reload code and the supervisor launches the updated worker in the same window; Ctrl+C stops the supervisor. A code update resets the worker's in-memory event and weight baseline, but does not erase the date-stamped local journal. The supervisor itself is not hot-reloaded; a change to its own bootstrap requires a manual restart. No GitHub write, workflow dispatch or paid service is performed by the updater. The direct observer command remains available without auto-updates.
+
+```powershell
+python -u .\tools\janus_live_supervisor.py --repo Janus-Demiurge --interval 120 --pulse-interval 15
+```
+
 ## Habitat
 
 The original `.janus/HABITAT_LINK.json` remains authoritative for the repository-to-Habitat safety boundary: repository source history stays authoritative, write-back is denied by default, and explicit human authorization is required for writes.

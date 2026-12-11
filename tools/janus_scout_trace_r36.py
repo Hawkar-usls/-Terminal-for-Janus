@@ -47,6 +47,14 @@ def collect(api):
             "execution":[]}
     if len(agents)!=m["agent_count"]:raise ValueError("SCOUT_COUNT")
     gaps=[]
+    organs=[]
+    try:
+        root="Hawkar-usls/Janus"
+        mh=api(f"repos/{root}/git/ref/heads/main")["object"]["sha"]
+        om=api(f"repos/{root}/contents/organism/JANUS_ORGANISM_v1.json?ref={mh}",*RAW)
+        if om.get("schema")!="janus.organism.v1" or om.get("canonical_repository")!=root:raise ValueError("ORGANISM_SCHEMA")
+        organs=[{"organ_id":i,"repository":v["repo"],"role":v["role"]} for i,v in om["members"].items() if v.get("class")!="PRIVATE_GATED" and isinstance(v.get("repo"),str)]
+    except Exception:gaps.append("organism_manifest_unknown")
     def report(ident):
         d=raw("scout_swarm/state/agents/"+ident+".json")
         if (d.get("schema")!="janus.demiurge.scout_agent.report.v2.spiral" or d.get("agent_id")!=ident
@@ -85,7 +93,7 @@ def collect(api):
     return {"schema":"janus.terminal.scout_trace.r36.v1","source_sha":head,
             "observed_utc":dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "report_run":s.get("run_id"),"report_utc":s.get("updated_at_utc"),
-            "agents":list(agents.values()),"gaps":gaps,"authority_delta":0}
+            "agents":list(agents.values()),"organs":organs,"gaps":gaps,"authority_delta":0}
 
 class ScoutWatch:
     def __init__(self,api,root):
@@ -106,18 +114,30 @@ class ScoutWatch:
             with self.lock:self.failed=True
         finally:
             with self.lock:self.busy=False;self.next=time.monotonic()+60
-    def show(self,line):
+    def show(self,line,fleet=None,details=False):
         with self.lock:d=self.data;failed=self.failed
         line("АГЕНТЫ SCOUT — ИНДИВИДУАЛЬНЫЕ ЗАДАЧИ И РЕЗУЛЬТАТЫ")
         if not d:
             line("Снимок агентов пока не получен.");return
         line("Снимок UTC:",d["observed_utc"],"| последний отчёт:",d["report_utc"],"| пробелов:",len(d["gaps"]),kind="warning" if failed or d["gaps"] else "info")
         if failed:line("Новый опрос не удался; ниже предыдущие наблюдения.",kind="warning")
+        if fleet is not None:
+            jobs={}
+            for j in fleet["jobs"]:jobs.setdefault(j["repo"].lower(),[]).append(j)
+            scope={x.lower() for x in fleet["scope"]}
+            missing={x.lower() for x in fleet["unknown_repos"]+fleet["partial_repos"]}
+            active=sum(bool(jobs.get(x["repository"].lower())) for x in d["organs"])
+            line("Канонических публичных ролей:",len(d["organs"]),"| с наблюдаемыми заданиями:",active,"| остальные не равны отключённым органам.")
+            if details:
+                for o in d["organs"]:
+                    key=o["repository"].lower();n=len(jobs.get(key,[]))
+                    state=str(n)+" активных заданий" if n else "нет данных" if key not in scope or key in missing or fleet["unknown_jobs"] or fleet["unscanned_runs"] else "активных заданий не обнаружено"
+                    line("  "+o["organ_id"],"|",o["repository"].split("/")[-1],"|",state)
         for a in d["agents"]:
             active=[x for x in a["execution"] if x["status"]=="in_progress"]
             modes={x["mode"] for x in active}
             state=("синтез модели" if "MODEL_SYNTHESIS" in modes else "снимает состояние репозитория" if "REPOSITORY_SNAPSHOT" in modes else "выполняется служебный этап" if active else "нет активного задания в выборке")
-            kind="active" if active else "info"
+            kind="event" if "MODEL_SYNTHESIS" in modes else "success" if "REPOSITORY_SNAPSHOT" in modes else "active" if active else "warning" if any(x["status"] in ("queued","pending","waiting") for x in a["execution"]) else "info"
             line(a["agent_id"],"|",state,"| виток",a["turn"],kind=kind)
             line("  "+TASKS.get(a["role"],a["role"]),"|",str(a["target"]).split("/")[-1])
             rep=a["report"] or {}

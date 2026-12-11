@@ -13,6 +13,7 @@ import time
 import zipfile
 import janus_neural_sync_r33 as sync
 import janus_tachyon_forecast_view as tachyon_view
+import janus_attention_view as attention_view
 
 CORE="Hawkar-usls/Janus-Demiurge"
 REG="Hawkar-usls/janus-meta-registry"
@@ -137,6 +138,8 @@ class Metrology:
         try:
             d=collect(self.api)
             d["neural_sync"]=sync.collect(self.api)
+            try:d["attention"]=attention_view.collect(self.api)
+            except Exception:d["attention"]=None
             try:d["tachyon_forecast"]=tachyon_view.collect(self.api)
             except Exception:d["tachyon_forecast"]=None
             save_atomic(self.root,"distributed-metrology-latest.json",d)
@@ -219,3 +222,4 @@ class Metrology:
         if d["missing"]:line("Не получены квитанции:",", ".join(d["missing"]),kind="warning")
         sync.show(line,d.get("neural_sync"),spark,f,agents)
         tachyon_view.show(line,d.get("tachyon_forecast"))
+        attention_view.show(line,d.get("attention"))

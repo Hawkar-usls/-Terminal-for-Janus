@@ -162,6 +162,17 @@ Get-Content "$env:LOCALAPPDATA\JANUS\observer\errors-$d.jsonl" -Tail 20 -Wait
 
 An events/errors file appears when its first matching record is written. Reopen the tail command after UTC midnight to follow the next file. The journal is local observation, not a native JANUS learning or attestation record.
 
+## DEMIURGE ↔ TERMINAL R2.1
+
+The original DEMIURGE is the authoritative producer of committed model, weight, decision, research, CONDUCTOR, SCOUT and KEY-attribution state. Both repositories carry the same [reciprocal contract](contracts/JANUS_DEMIURGE_TERMINAL_LINK-v1.json). Each observer scan resolves DEMIURGE main once, validates the matching contract at that commit and reads the seven allowlisted sources at that immutable SHA. It checks model/telemetry checkpoint agreement and the native decision's checkpoint and authority firewall. Counter discrepancies are shown as HOLD rather than hidden. This checks recorded checkpoint identity, not the binary weights on the runner.
+
+Live workflow and job metadata is a separate observation, not part of the immutable source snapshot. No contract, model or telemetry match grants command, dispatch, truth, or weight mutation authority. Local journals are not training inputs. No new runner, external AI provider or cross-repository write credential is required.
+
+Focused PowerShell observation:
+```powershell
+python -u .\tools\janus_live_observer.py --repo Janus-Demiurge --interval 120
+```
+
 ## Habitat
 
 The original `.janus/HABITAT_LINK.json` remains authoritative for the repository-to-Habitat safety boundary: repository source history stays authoritative, write-back is denied by default, and explicit human authorization is required for writes.

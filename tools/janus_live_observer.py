@@ -304,6 +304,9 @@ def main():
 
 
 if __name__ == "__main__":
+    # Legacy Windows code pages must not turn a valid observation into UNKNOWN.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     try:
         sys.exit(main())
     except KeyboardInterrupt:

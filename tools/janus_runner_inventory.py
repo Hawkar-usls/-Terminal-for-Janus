@@ -73,7 +73,7 @@ def inventory(api,discover):
                 continue
             step=next((s.get("name") for s in j.get("steps",[]) if s.get("status")=="in_progress"),None)
             out.append({"repo":repo,"workflow":r.get("name"),"run_id":r["id"],"attempt":r.get("run_attempt",1),
-                        "job_id":j["id"],"job":j.get("name"),"runner_id":j.get("runner_id"),
+                        "head_sha":r.get("head_sha"),"job_id":j["id"],"job":j.get("name"),"runner_id":j.get("runner_id"),
                         "runner_name":j.get("runner_name"),"labels":j.get("labels",[]),
                         "started_at":j.get("started_at"),"step":step,"source":"GITHUB_ACTIONS_JOB_METADATA"})
         return out,ok
@@ -98,7 +98,9 @@ def inventory(api,discover):
             for j in candidates:
                 if (p.get("schema")=="janus.terminal.native_training_progress.v1"
                     and p.get("authority_delta")==0 and p.get("run_id")==str(j["run_id"])
-                    and p.get("run_attempt")==str(j["attempt"]) and -30<=age<=300):
+                    and p.get("run_attempt")==str(j["attempt"]) and p.get("event_sha")==j["head_sha"]
+                    and type(p.get("step")) is int and type(p.get("total_steps")) is int
+                    and 1<=p["step"]<=p["total_steps"] and -30<=age<=300):
                     j["native_progress"]={k:p.get(k) for k in ("step","total_steps","train_loss","preclip_grad_norm","learning_rate","observed_at_utc")}
         except Exception:
             pass

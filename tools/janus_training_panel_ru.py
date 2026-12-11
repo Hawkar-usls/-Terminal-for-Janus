@@ -9,6 +9,7 @@ from janus_runner_inventory import RunnerWatch, valid_resources
 import janus_observatory_r2 as journal
 from janus_distributed_metrology import Metrology
 from janus_module_watch_r35 import ModuleWatch
+from janus_scout_trace_r36 import ScoutWatch
 
 CORE = "Hawkar-usls/Janus-Demiurge"
 STATUS = {"in_progress":"В РАБОТЕ", "queued":"В ОЧЕРЕДИ", "pending":"ОЖИДАНИЕ",
@@ -89,7 +90,7 @@ def receipt(api, link, s):
     return d, row
 
 
-def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, metrology=None, agents=False, modules=None):
+def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, metrology=None, agents=False, modules=None, scouts=None):
     # Collect first, then draw. Do not erase the existing screen while network calls run.
     link.bind()
     s = link.source("model_state")
@@ -188,6 +189,8 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
     line("GEAR SCORE: текущий подтверждённый итог не подключён.")
     if modules:
         modules.show(line,link,c)
+    if scouts:
+        scouts.show(line)
     fleet = None
     if runner_watch:
         fleet, fault, busy = runner_watch.view()
@@ -242,6 +245,8 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
 
 def run(a, api, link, out, discover):
     watch = RunnerWatch(api, discover, journal_dir=journal.JOURNAL)
+    scouts = ScoutWatch(api, journal.JOURNAL)
+    scouts.request(sync=a.once)
     modules = ModuleWatch(api, journal.JOURNAL)
     modules.request(sync=a.once)
     metrology = Metrology(api, journal.JOURNAL)
@@ -265,8 +270,9 @@ def run(a, api, link, out, discover):
                 raise RuntimeError("budget")
             watch.request()
             modules.request()
+            scouts.request()
             metrology.request()
-            prev = render(api,link,out,prev,redraw=not a.once,runner_watch=watch,metrology=metrology,agents=a.agents,modules=modules)
+            prev = render(api,link,out,prev,redraw=not a.once,runner_watch=watch,metrology=metrology,agents=a.agents,modules=modules,scouts=scouts)
             failures = 0
             if a.once:
                 return 0

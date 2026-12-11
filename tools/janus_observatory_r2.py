@@ -60,7 +60,7 @@ def emit(text, kind=None, persist=True):
             kind = "event"
         else:
             kind = "info"
-    palette = {"warning": "33", "error": "31", "active": "36", "success": "32", "event": "35", "info": "37"}
+    palette = {"warning": "33", "error": "31", "active": "36", "success": "32", "event": "35", "info": "37", "training": "94", "compute": "32", "transfer": "35", "recovery": "31"}
     print(("\x1b[" + palette[kind] + "m" + line + "\x1b[0m") if COLOR else line, flush=True)
     if JOURNAL is None or not persist:
         return

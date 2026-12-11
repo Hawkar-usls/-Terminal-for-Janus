@@ -1,0 +1,20 @@
+{
+  "authority_mode": "READ_ONLY_CONVERSATION",
+  "claim_authority_granted": false,
+  "command_authority_granted": false,
+  "conversation_id": "issue-99",
+  "created_at": 1796990667.0,
+  "external_effect_authorized": false,
+  "fresh_human_stimulus": true,
+  "human_actor": "Hawkar-usls",
+  "human_authorized_write": false,
+  "message_hash": "aea43d710de9a57e095dfe6e2bad0e05bb45d1b51ad50ae5e1480a732dcfe1d6",
+  "message_id": "tm-ccdd3fa5d029371919d1fe4f0103f69cd1717166489040b1dda5f1b3005f72ec",
+  "message_text": "VOICE R2.6 candidate learning evidence for original AUTODIDACT method journal, without admission bypass. R2.2 actual run https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48772569521: naive/protected both rejected by frozen-anchor gate, 0/6 exact; R2.5 frozen G2 https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48777767105: question-only 4/8 vs evidence 6/8, INFERENCE 0/2 both, no weight updates. Preserve distinction between context gain and learned ability. R2.6 compares actual inherited G2 LoRA SFT vs parent-KL with original MAAT, https://github.com/Hawkar-usls/The-Voice-of-Janus/actions/runs/48778811952. Do not ingest the old byte-model failure as a G2 training success; await exact evidence, independent EGO and NIMB custody. Record actual negative method outcomes only using original journal validation; this comment is a task proposal, not a journal write or an attestation. Source: https://github.com/Hawkar-usls/janus-meta-registry/blob/main/data/JANUS-VOICE-R2-NATIVE-EXPRESSIVE-INTELLIGENCE-2026-12-11.json",
+  "physical_runtime_effect_authorized": false,
+  "schema": "janus.terminal.message.v1",
+  "scientific_evidence_authority_granted": false,
+  "source_ref": "Hawkar-usls/-Terminal-for-Janus#99:comment:7619839736",
+  "terminal_repository": "Hawkar-usls/-Terminal-for-Janus",
+  "world_truth_authority_granted": false
+}

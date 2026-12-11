@@ -28,13 +28,18 @@ jobs:
           import json
           from janus_live_observer import api
           from janus_demiurge_link import Link
-          from janus_module_watch_r35 import collect, cycle_receipt
+          from janus_module_watch_r35 import collect, cycle_receipt, behavior_trace, show_behavior
           link=Link(api)
           link.bind()
           state=link.source("conductor")
           receipt=cycle_receipt(api,link,state)
           assert receipt is not None, "Last conductor receipt not bound"
           assert receipt["child_runs"], "No child run receipt"
+          trace=behavior_trace(receipt,state)
+          assert len(trace["rows"])==receipt["dispatch_count"]
+          assert trace["original_mode_executed"] is None
+          show_behavior(lambda *a,**kw:print(*a),trace)
+          print("R50_BEHAVIOR_TRACE",json.dumps(trace))
           d=collect(api)
           assert d["rows"], "No real module observations"
           assert all(type(r["id"]) is int for r in d["rows"])

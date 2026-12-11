@@ -1,0 +1,34 @@
+name: TERMINAL R4.6 learning interest readback
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/janus_attention_view.py'
+      - '.github/workflows/terminal-learning-interest-r46.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reopen actual historical method event
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m py_compile tools/janus_attention_view.py
+          PYTHONPATH=tools python3 - <<'PY'
+          from janus_live_observer import api
+          from janus_attention_view import method_event,show_method_event
+          d=method_event(api)
+          assert d and d["critic"]["kept"]==6
+          assert sum(s["summary"]["L"]["passes"] for s in d["shards"])==3
+          assert d["training_admission"] is False
+          show_method_event(lambda *a,**kw:print(*a),d)
+          print("R46_TERMINAL_READBACK",d["event_id"])
+          PY

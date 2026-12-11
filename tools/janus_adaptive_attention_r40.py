@@ -1,0 +1,158 @@
+"""TERMINAL adaptive attention R4.0: learn operational risk, not intellectual value.
+Public, bounded metadata only. No dispatch, external AI, or authority changes.
+"""
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+OWNER="Hawkar-usls"
+REG=OWNER+"/janus-meta-registry"
+CORE=OWNER+"/Janus-Demiurge"
+ROOT=OWNER+"/Janus"
+SCHEMA="janus.terminal.adaptive_attention.r40.v1"
+FEATURES=["history_failure_probability","last_failure","history_count_scaled","recent_failure_fraction","schedule_event"]
+HISTORY_LIMIT=40
+MIN_HISTORY=3
+
+def stamp(s):return dt.datetime.fromisoformat(s.replace("Z","+00:00"))
+def now():return dt.datetime.now(dt.timezone.utc)
+def iso(t):return t.isoformat(timespec="seconds")
+def digest(d):return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+def seal(d):return dict(d,sha256=digest(d))
+def verified(d):return isinstance(d,dict) and d.get("sha256")==digest({k:v for k,v in d.items() if k!="sha256"})
+def api(path,*args):
+    return json.loads(subprocess.check_output(["gh","api",path,*args],timeout=25))
+def raw(repo,path,ref):
+    return api(f"repos/{repo}/contents/{path}?ref={ref}","-H","Accept: application/vnd.github.raw+json")
+def scope(root):
+    c=json.loads((root/"agent-observatory/JANUS_CONTOUR_MANIFEST.json").read_text(encoding="utf-8"))
+    mh=api(f"repos/{ROOT}/git/ref/heads/main")["object"]["sha"]
+    m=raw(ROOT,"organism/JANUS_ORGANISM_v1.json",mh)
+    if m.get("schema")!="janus.organism.v1":raise ValueError("MANIFEST")
+    names={r["repo"] for r in c["repositories"]}
+    names.update(v["repo"] for v in m["members"].values() if v.get("class")!="PRIVATE_GATED" and v.get("repo"))
+    if not 1<=len(names)<=60 or any(not re.fullmatch(r"Hawkar-usls/[A-Za-z0-9_.-]+",r) for r in names):raise ValueError("SCOPE")
+    return sorted(names,key=str.lower),mh
+
+def slim(repo,r):
+    if (r.get("head_branch")!="main" or r.get("run_attempt")!=1 or type(r.get("id")) is not int
+        or type(r.get("workflow_id")) is not int or not re.fullmatch(r"[a-f0-9]{40}",str(r.get("head_sha","")))):return None
+    path=str(r.get("path","")).split("@")[0]
+    if not re.fullmatch(r"\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml",path):return None
+    if repo==REG and "terminal-adaptive" in path:return None
+    for k in ("created_at","updated_at"):stamp(r[k])
+    return {"repo":repo,"id":r["id"],"workflow_id":r["workflow_id"],"path":path,
+            "head_sha":r["head_sha"],"created_at":r["created_at"],"updated_at":r["updated_at"],
+            "status":r.get("status"),"conclusion":r.get("conclusion"),"event":r.get("event")}
+
+def probe(repo):
+    # A public manifest entry alone is not permission to publish private data.
+    meta=api("repos/"+repo)
+    if meta.get("private") is not False or meta.get("archived") is not False:return [],[],"EXCLUDED"
+    base=f"repos/{repo}/actions/runs?branch=main"
+    done=api(base+f"&status=completed&per_page={HISTORY_LIMIT}")["workflow_runs"]
+    d=api(base+"&status=in_progress&per_page=100")
+    hist=[x for r in done if (x:=slim(repo,r)) and x["status"]=="completed" and x["conclusion"] in ("success","failure")]
+    active=[x for r in d["workflow_runs"] if (x:=slim(repo,r)) and x["status"]=="in_progress"]
+    return hist,active,"PARTIAL_ACTIVE" if d["total_count"]>len(d["workflow_runs"]) else "BOUNDED_HISTORY"
+
+def features(r,history):
+    # Only outcomes already completed strictly before the target run was created.
+    prior=sorted((x for x in history if x["workflow_id"]==r["workflow_id"] and x["repo"]==r["repo"]
+                  and x["id"]!=r["id"] and stamp(x["updated_at"])<stamp(r["created_at"])),
+                 key=lambda x:(x["updated_at"],x["id"]))[-12:]
+    n=len(prior)
+    if n<MIN_HISTORY:return None
+    failures=[int(x["conclusion"]=="failure") for x in prior]
+    p=(sum(failures)+1)/(n+2)
+    return {"x":[p,failures[-1],n/12,sum(failures[-3:])/3,int(r["event"]=="schedule")],
+            "baseline_p":p,"prior_run_ids":[x["id"] for x in prior]}
+def sigmoid(z):return 1/(1+math.exp(-max(-35,min(35,z))))
+def predict(x,w):return sigmoid(w[0]+sum(a*b for a,b in zip(x,w[1:])))
+def train(rows):
+    # Pooled operational failure target only; never mix Loss from different models.
+    rows=sorted(rows,key=lambda r:(r["created_at"],r["id"]))
+    if len(rows)<40:return {"status":"HOLD_INSUFFICIENT_HISTORY","train_n":0,"test_n":0,"weights":None,"steps":0}
+    cut=stamp(rows[int(.75*len(rows))]["created_at"])
+    train=[r for r in rows if stamp(r["updated_at"])<cut]
+    test=[r for r in rows if stamp(r["created_at"])>=cut]
+    if len(train)<30 or len(test)<10 or {r["y"] for r in train}!={0,1}:
+        return {"status":"HOLD_TEMPORAL_SPLIT","train_n":len(train),"test_n":len(test),"weights":None,"steps":0}
+    w=[0.]*(len(FEATURES)+1)
+    def objective():
+        return sum(-r["y"]*math.log(predict(r["x"],w))-(1-r["y"])*math.log1p(-predict(r["x"],w)) for r in train)/len(train)+.025*sum(v*v for v in w[1:])
+    before=objective()
+    for _ in range(120):
+        grad=[0.]*len(w)
+        for r in train:
+            e=predict(r["x"],w)-r["y"]
+            for i,v in enumerate([1.]+r["x"]):grad[i]+=e*v
+        for i in range(len(w)):w[i]-=.15*(grad[i]/len(train)+(.05*w[i] if i else 0))
+    b=sum((r["baseline_p"]-r["y"])**2 for r in test)/len(test)
+    s=sum((predict(r["x"],w)-r["y"])**2 for r in test)/len(test)
+    return {"status":"SHADOW_TRAINED","weights":w,"steps":120,"train_n":len(train),"test_n":len(test),
+            "train_failures":sum(r["y"] for r in train),"test_failures":sum(r["y"] for r in test),
+            "cutoff_utc":iso(cut),"initial_objective":before,"final_objective":objective(),
+            "baseline_brier":b,"shadow_brier":s,"train_ids":[r["id"] for r in train],"test_ids":[r["id"] for r in test],
+            "production_admission":False}
+def collect(root):
+    cutoff=now();names,mh=scope(root);history=[];active=[];coverage={}
+    def safe(repo):
+        try:return repo,probe(repo)
+        except Exception:return repo,([],[],"UNKNOWN")
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for repo,(h,a,status) in pool.map(safe,names):
+            history.extend(h);active.extend(a);coverage[repo]=status
+    history=[r for r in history if stamp(r["updated_at"])<cutoff]
+    byrepo=defaultdict(list)
+    for r in history:byrepo[r["repo"]].append(r)
+    samples=[]
+    for r in history:
+        f=features(r,byrepo[r["repo"]])
+        if f:samples.append(dict(r,**f,y=int(r["conclusion"]=="failure")))
+    fit=train(samples)
+    points=[]
+    for r in active:
+        f=features(r,byrepo[r["repo"]])
+        if not f:continue
+        points.append(dict(r,**f,shadow_p=predict(f["x"],fit["weights"]) if fit["weights"] is not None else None))
+    points.sort(key=lambda r:(-r["baseline_p"],r["repo"],r["id"]))
+    # Failures always visible independently of the model.
+    critical=sorted([r for r in history if r["conclusion"]=="failure"],key=lambda r:r["updated_at"],reverse=True)
+    critical=[r for r in critical if (cutoff-stamp(r["updated_at"])).total_seconds()<=7200]
+    native=None
+    try:
+        head=api(f"repos/{CORE}/git/ref/heads/main")["object"]["sha"]
+        s=raw(CORE,"janus_model/state/JANUS_MODEL_STATE.json",head)
+        h=s["history"][-1]
+        native={"source_sha":head,"attempts":s["attempt_count"],"promotions":s["promotion_count"],"rejections":s["rejection_count"],
+                "last_run":h["run_id"],"status":h["status"],"anchor_incumbent":h.get("incumbent_anchor_eval_loss"),"anchor_candidate":h.get("candidate_anchor_eval_loss")}
+    except Exception:pass
+    return seal({"schema":SCHEMA,"observed_before_utc":iso(cutoff),"finished_utc":iso(now()),
+        "registry_run":os.environ["GITHUB_RUN_ID"],"registry_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+        "terminal_source_sha":os.environ["TERMINAL_SOURCE_SHA"],"manifest_sha":mh,"coverage":coverage,
+        "features":FEATURES,"training_samples":samples,"source_history":history,"fit":fit,
+        "attention_candidates":points,"mandatory_recent_failures":critical,"native_training":native,
+        "active_without_features":len(active)-len(points),"production_admission":False,"authority_delta":0,
+        "gs_delta":0,"label_scope":"WORKFLOW_FAILURE_PROXY_NOT_INTELLECTUAL_VALUE"})
+def main():
+    root=Path(sys.argv[1]);d=collect(root)
+    dest=root/"data"/"terminal-adaptive-attention"/"r40";dest.mkdir(parents=True,exist_ok=True)
+    file=dest/(d["registry_run"]+"-"+d["registry_attempt"]+".json")
+    if file.exists():raise ValueError("REPLAY")
+    raw=json.dumps(d,sort_keys=True,allow_nan=False,separators=(",",":"))+"\n"
+    if len(raw.encode())>2_000_000:raise ValueError("PACKET_BOUND")
+    file.write_text(raw,encoding="utf-8")
+    (dest/"latest.json").write_text(raw,encoding="utf-8")
+    print("TERMINAL_R40",json.dumps({"sha":d["sha256"],"coverage":d["coverage"],"samples":len(d["training_samples"]),
+         "fit":{k:v for k,v in d["fit"].items() if k not in ("train_ids","test_ids")},"attention":len(d["attention_candidates"]),
+         "critical":len(d["mandatory_recent_failures"]),"native":d["native_training"]}))
+if __name__=="__main__":main()

@@ -167,7 +167,13 @@ class ModuleWatch:
                         if s:
                             text=STEP_RU.get(s["name"],clean(s["name"]))
                             done=sum(x["status"]=="completed" and x["conclusion"]!="skipped" for x in j["steps"])
-                            line("  "+j["name"],"|",text,"| этап",s["number"],"/",len(j["steps"]),"| завершено",done,"|",duration(s["started_at"]))
+                            # Only exact known step names earn semantic labels. Other
+                            # running workflow stages are not proof of neural compute.
+                            mode,kind={"Train native candidate":("ОБУЧЕНИЕ","training"),
+                                "Run JANUS from its own weights with modular organs and self memory":("НЕЙРОСЕТЕВОЙ ВЫВОД","compute"),
+                                "Publish bounded data-only resource witness":("ПЕРЕДАЧА ТЕЛЕМЕТРИИ","transfer"),
+                                "Persist global conductor state and cycle receipt":("СОХРАНЕНИЕ СОСТОЯНИЯ","transfer")}.get(s["name"],("ЭТАП WORKFLOW","active"))
+                            line("  "+j["name"],"|",mode,"|",text,"| этап",s["number"],"/",len(j["steps"]),"| завершено",done,"|",duration(s["started_at"]),kind=kind)
                         else:line("  "+j["name"],"| точный этап ещё не опубликован")
                     if not r["jobs_observed"]:line("  Детали выполнения не получены.")
             line("Последние завершения (выборка):")

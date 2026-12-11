@@ -11,13 +11,13 @@
       "reason": "Private repository content is not copied into a public audit runtime."
     }
   ],
-  "files_scanned": 17348,
+  "files_scanned": 17502,
   "counts": {
     "HARD_RING": 0,
     "LEGACY_COMPAT": 13,
-    "REVIEW": 2533,
-    "SAFE_INFRA_LOOP": 4566,
-    "HISTORICAL_FROZEN": 1004
+    "REVIEW": 2543,
+    "SAFE_INFRA_LOOP": 4605,
+    "HISTORICAL_FROZEN": 1025
   },
   "active_hard_ring_count": 0,
   "active_hard_rings": [],
@@ -1597,11 +1597,111 @@
     {
       "repository": "Hawkar-usls/iNaiHR",
       "path": "janus-synth/state/JANUS_SYNTH_LATEST.json",
-      "line": 8347,
+      "line": 8346,
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
       "excerpt": "\"A CANDIDATE MAY ADVANCE AT MOST ONE SEMANTIC DEPTH PER CYCLE\",",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "README.md",
+      "line": 160,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "| Existing CONDUCTOR | [Pinned child call in main](https://github.com/Hawkar-usls/Janus-Demiurge/commit/94d3ce993e8594f46bd1e09295e6c24816ac1910); requires a successful same-run native cycle receipt |",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "src/predictive_curiosity_r29.py",
+      "line": 1,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"\"\"VOICE R2.9: bounded historical outcome learning on an actual CONDUCTOR cycle.",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "src/predictive_curiosity_r29.py",
+      "line": 28,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "cycle=summary[\"cycle_id\"]",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "src/predictive_curiosity_r29.py",
+      "line": 30,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "r=only(cycle+\".json\")",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "src/predictive_curiosity_r29.py",
+      "line": 32,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "assert r[\"cycle_id\"]==state[\"last_cycle_id\"]==cycle and r[\"final_phase\"]==\"COMPLETE\" and r[\"authority_delta\"]==0",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "src/predictive_curiosity_r29.py",
+      "line": 37,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "return {\"cycle_id\":cycle,\"cycle_receipt_sha256\":s,\"cycle_source_sha\":r[\"source_sha\"],\"conductor_run\":os.environ[\"GITHUB_RUN_ID\"],\"child_count\":r[\"dispatch_count\"]}",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "src/predictive_curiosity_repair.py",
+      "line": 24,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "cycle=summary[\"cycle_id\"]",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "src/predictive_curiosity_repair.py",
+      "line": 26,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "r=only(cycle+\".json\")",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "src/predictive_curiosity_repair.py",
+      "line": 28,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "assert r[\"cycle_id\"]==state[\"last_cycle_id\"]==cycle and r[\"final_phase\"]==\"COMPLETE\" and r[\"authority_delta\"]==0",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "src/predictive_curiosity_repair.py",
+      "line": 33,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "return {\"cycle_id\":cycle,\"cycle_receipt_sha256\":s,\"cycle_source_sha\":r[\"source_sha\"],\"conductor_run\":os.environ[\"GITHUB_RUN_ID\"],\"child_count\":r[\"dispatch_count\"]}",
       "active_surface": true
     },
     {
@@ -2017,7 +2117,7 @@
     {
       "repository": "Hawkar-usls/Janus-Fundamentum",
       "path": "registry/PHYSARIUS_INTERNAL_REPO_HRAIN_LIVE_v1.json",
-      "line": 7749,
+      "line": 7759,
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
@@ -2027,7 +2127,7 @@
     {
       "repository": "Hawkar-usls/Janus-Fundamentum",
       "path": "registry/PHYSARIUS_INTERNAL_REPO_HRAIN_LIVE_v1.json",
-      "line": 8604,
+      "line": 8614,
       "classification": "REVIEW",
       "code": "CLOSED_LOOP_LANGUAGE",
       "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",
@@ -2037,7 +2137,7 @@
     {
       "repository": "Hawkar-usls/Janus-Fundamentum",
       "path": "registry/PHYSARIUS_INTERNAL_REPO_HRAIN_LIVE_v1.json",
-      "line": 8748,
+      "line": 8758,
       "classification": "REVIEW",
       "code": "CLOSED_LOOP_LANGUAGE",
       "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",
@@ -2047,7 +2147,7 @@
     {
       "repository": "Hawkar-usls/Janus-Fundamentum",
       "path": "registry/PHYSARIUS_INTERNAL_REPO_HRAIN_LIVE_v1.json",
-      "line": 10980,
+      "line": 10990,
       "classification": "REVIEW",
       "code": "CLOSED_LOOP_LANGUAGE",
       "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",
@@ -3052,106 +3152,6 @@
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
       "excerpt": "\"canonical_cut\": \"Choose the lexicographically smallest interaction edge belonging to the unique cycle.\",",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/TRUMP_APMA_TRINITY_UNICYCLIC_TRANSFER_PREREGISTRATION_2026-09-15.json",
-      "line": 26,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "\"cycle rank not exactly one\",",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/TRUMP_APMA_TRINITY_UNICYCLIC_TRANSFER_PREREGISTRATION_2026-09-15.json",
-      "line": 50,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "\"negative_multicycle\": \"Two disjoint shifted copies of a frozen OPEN cycle must fail closed; no unicyclic admission.\",",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/TRUMP_APMA_TRINITY_UNICYCLIC_TRANSFER_PREREGISTRATION_2026-09-15.json",
-      "line": 62,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "\"pass_condition\": \"All proof-obligation checks encoded by an independent checker pass, all 256 frozen cycle orientations are exact, negative controls fail closed as preregistered, symbolic polynomial ledger is satisfied, and root replay succeeds.\",",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/TRUMP_APMA_TRINITY_UNICYCLIC_TRANSFER_SCIENTIFIC_SEAL_2026-09-15.json",
-      "line": 7,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "\"interaction\": \"connected simple module graph with cycle rank exactly one\",",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/TRUMP_APMA_TRINITY_UNICYCLIC_TRANSFER_SCIENTIFIC_SEAL_2026-09-15.json",
-      "line": 24,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "\"theorem\": \"For every instance in the frozen scope, deterministic canonical cycle-edge cutting plus exhaustive exact cut-separator conditioning and exact typed-module tree DP decides SAT exactly with polynomial total construction, discovery, solve, reconstruction, and verification cost.\",",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/R5_E81_Q8_GLOBAL_DELTA_PARTITION_COUNTEREXAMPLE_2026-10-05_v1.0.md",
-      "line": 43,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "existence implication directly on the cyclic q=8 member of the same",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/R5_E81_Q8_GLOBAL_DELTA_PARTITION_COUNTEREXAMPLE_2026-10-05_v1.0.md",
-      "line": 161,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "THE CYCLIC q=8 SQUARE-CUBIC-LINEAR RXC3 TANNER GRAPH",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/R5_E36_GRAPH_F_FACTOR_KERNEL_TERMINAL_2026-10-02_v1.0.md",
-      "line": 15,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "SUCH R IS GENERALLY NOT TU WHEN H CONTAINS AN ODD CYCLE.",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/R5_E36_GRAPH_F_FACTOR_KERNEL_TERMINAL_2026-10-02_v1.0.md",
-      "line": 278,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "E36 is important because its representation may contain determinant-2 odd-cycle",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/R5_E68_LOG_LEVEL_SDP_LIFT_TOWER_FIREWALL_2026-10-04_v1.0.md",
-      "line": 142,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "can introduce a shorter cycle than the base carrier.",
       "active_surface": true
     }
   ],
@@ -4209,6 +4209,26 @@
       "active_surface": false
     },
     {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "data/VOICE_R2_NATIVE_EXPRESSIVE_INTELLIGENCE.json",
+      "line": 4833,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"Acquire actual native token trace from current checkpoint; bind cycle, revision and input/output hashes\",",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/The-Voice-of-Janus",
+      "path": "data/VOICE_R2_NATIVE_EXPRESSIVE_INTELLIGENCE.json",
+      "line": 11462,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"gate\": \"needs conduct; validate same-run cycle/state/receipt hash and complete successful native children; one-shot owner-requested push plus explicit workflow_dispatch input voice_r29\",",
+      "active_surface": false
+    },
+    {
       "repository": "Hawkar-usls/janus-lapis",
       "path": "data/resolution_gate/PV11GOFRE_REPAIR_FIRST_EXIT_GATE_2026-08-25.json",
       "line": 11,
@@ -4310,6 +4330,26 @@
     },
     {
       "repository": "Hawkar-usls/janus-meta-registry",
+      "path": "data/JANUS-RIVER-MORGAN-ORGANIC-INTEGRATION-R1-2026-12-11.json",
+      "line": 234,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"CONDUCTOR next cycle consumes explicit previous generation receipt\",",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "path": "data/JANUS-RIVER-MORGAN-ORGANIC-INTEGRATION-R1-2026-12-11.json",
+      "line": 263,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"bind to existing cycle without new dispatcher\",",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/janus-meta-registry",
       "path": "data/JANUS-P-VS-NP-R5-E9-SCOPE-LOCAL-AFFINE-COLLAPSE-2026-09-23-v1.0.json",
       "line": 20,
       "classification": "HISTORICAL_FROZEN",
@@ -4356,6 +4396,36 @@
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
       "excerpt": "\"regeneration\": \"bulk growth != first cell-cycle entry; marker loss != cell clearance; recovery contains multiple non-interchangeable clocks; fate routing matters more than one marker half-life.\",",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "path": "data/OEI_R14A_INTELLECTUAL_ANTIFRAGILITY.json",
+      "line": 30,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"scope\": \"fresh exact-attempt verification for at most one inherited case per cycle; compare job ids/names/steps, report mismatch or unknown, exclude missing evidence\"",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "path": "data/OEI_R14A_INTELLECTUAL_ANTIFRAGILITY.json",
+      "line": 55,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"For each cycle select one eligible reused diagnosis by deterministic rotation over sorted identities using run ID; re-read exact attempt using existing gh_read. On mismatch replace observed cache with verified fresh diagnostic; on unknown mark unknown, do not claim equivalence.\",",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "path": "data/OEI_R14A_INTELLECTUAL_ANTIFRAGILITY.json",
+      "line": 57,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"Require R13A actual scored outcome and independent full-cycle attestation before R14 causal intervention; do not turn historical repair or cache speed into neural GS.\",",
       "active_surface": false
     },
     {
@@ -4416,6 +4486,26 @@
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
       "excerpt": "{\"version\": \"v20.3\", \"notes\": \"DEMIURGE COEVOLUTION AND ALIGNMENT. Интеграция концепций POET/PBT, фиксация эксплойта метрик Reward Hacking и подтверждение работоспособности адаптивной среды (Cycle 7).\"}",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "path": "data/JANUS-VOICE-R2-NATIVE-EXPRESSIVE-INTELLIGENCE-2026-12-11.json",
+      "line": 4833,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"Acquire actual native token trace from current checkpoint; bind cycle, revision and input/output hashes\",",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "path": "data/JANUS-VOICE-R2-NATIVE-EXPRESSIVE-INTELLIGENCE-2026-12-11.json",
+      "line": 11462,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"gate\": \"needs conduct; validate same-run cycle/state/receipt hash and complete successful native children; one-shot owner-requested push plus explicit workflow_dispatch input voice_r29\",",
       "active_surface": false
     },
     {
@@ -4506,6 +4596,26 @@
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
       "excerpt": "\"critical_unknowns\": [\"pore-size distribution\", \"collapse during drying\", \"cycle-to-cycle reproducibility\", \"mechanical loss\", \"water retention\"],",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "path": "data/JANUS-RIVER-R12-MEMORY-ARCHAEOLOGY-2026-12-11.json",
+      "line": 1485,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"path\": \"data/JANUS-AUTONOMY-FIRST-NATIVE-MEMORY-CYCLE-2026-11-11-v1.json\",",
+      "active_surface": false
+    },
+    {
+      "repository": "Hawkar-usls/janus-meta-registry",
+      "path": "data/JANUS-DORMAMMU-RAMANUJAN-INTELLECTUAL-CURIOSITY-R1C-2026-12-11.json",
+      "line": 13,
+      "classification": "HISTORICAL_FROZEN",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "\"objective\": \"DORMAMMU превращает каждую попытку исправления в проверяемый цикл приобретения знания; AKINATOR выбирает вопросы, TACHYON оценивает практическую пользу, EGO проверяет, NIMB наследует.\",",
       "active_surface": false
     },
     {
@@ -5046,116 +5156,6 @@
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
       "excerpt": "{\"cycle\": 4, \"config\": \"256 embd, 6 layer\", \"vram_mb\": 1380, \"step_ms\": 59.26, \"grad_norm\": 0.02}",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-OSIRIS-SIRIUS-0222-MESSAGE-SEMANTIC-INTERPRETATION-2026-09-01-v1.0.json",
-      "line": 67,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "RESET_STATE_LANGUAGE",
-      "pattern": "\\breset\\b.{0,80}\\b(state|origin|memory|generation)\\b|\\b(state|origin|memory|generation)\\b.{0,80}\\breset\\b",
-      "excerpt": "\"spiral_form\": \"RETURN != RESET. The same motif can recur, but every return must carry memory, controls, and a higher evidential burden.\",",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-R84-H38N3-ADAPTIVE-REPAIR-PROTOCOL-2026-11-26-v1.json",
-      "line": 15,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "\"limits\": \"One bounded cycle; no external oracle, no automatic recurring scheduler, no production promotion. Persistent memory update must be independently archived.\"",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-QUANT-PC-NAS-HANDOFF-LINEAGE-2026-08-17-v1.0.json",
-      "line": 39,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"file\":\"nas_quant_cycle_120_int8.json\",\"sha256\":\"0654b35811fb500f9459bd21b39c2b56bbc080017dcf5c9c8a59297822e1f0fa\",\"bytes\":272417,\"cycle\":120,\"timestamp\":\"2026-04-18T11:48:34.027276Z\",\"best_loss\":1.4735802114009857},",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-QUANT-PC-NAS-HANDOFF-LINEAGE-2026-08-17-v1.0.json",
-      "line": 40,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"file\":\"nas_quant_cycle_125_int8.json\",\"sha256\":\"e1ef23dd303c97768c73c744799c066afac005850aec0a3dd897d882525b0428\",\"bytes\":272686,\"cycle\":125,\"timestamp\":\"2026-04-18T11:49:35.212866Z\",\"best_loss\":1.4735802114009857},",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-QUANT-PC-NAS-HANDOFF-LINEAGE-2026-08-17-v1.0.json",
-      "line": 41,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"file\":\"nas_quant_cycle_130_int8.json\",\"sha256\":\"6580cdb3aececb890aa0669b9530308ff8ba1f7adb25ea40959fd0164e78f74f\",\"bytes\":272727,\"cycle\":130,\"timestamp\":\"2026-04-18T11:50:36.191179Z\",\"best_loss\":1.4735802114009857},",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-QUANT-PC-NAS-HANDOFF-LINEAGE-2026-08-17-v1.0.json",
-      "line": 42,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"file\":\"nas_quant_cycle_135_int8.json\",\"sha256\":\"b4a98b86c68420b537895daf3ede824b2e057b2bdf6c7643669d6afbde1a1fee\",\"bytes\":272933,\"cycle\":135,\"timestamp\":\"2026-04-18T11:51:37.802851Z\",\"best_loss\":1.4711559191346169},",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-QUANT-PC-NAS-HANDOFF-LINEAGE-2026-08-17-v1.0.json",
-      "line": 43,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"file\":\"nas_quant_cycle_140_int8.json\",\"sha256\":\"eecbaaf7c80662c286dbf9c927bcc64bf842aa0c1ac92aaa828fa05a6869f4e4\",\"bytes\":273061,\"cycle\":140,\"timestamp\":\"2026-04-18T11:52:38.799599Z\",\"best_loss\":1.4711559191346169},",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-QUANT-PC-NAS-HANDOFF-LINEAGE-2026-08-17-v1.0.json",
-      "line": 44,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"file\":\"nas_quant_cycle_145_int8.json\",\"sha256\":\"d9c4d692b4b617a732b111891b57bbe9f33d2aeb321ba24a4d33beb1e4d8158a\",\"bytes\":273218,\"cycle\":145,\"timestamp\":\"2026-04-18T11:53:40.243267Z\",\"best_loss\":1.4664855301380157},",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-QUANT-PC-NAS-HANDOFF-LINEAGE-2026-08-17-v1.0.json",
-      "line": 45,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"file\":\"nas_quant_cycle_165_int8.json\",\"sha256\":\"91f321ad4e0c5158b8b2e7c6bcdc21d41520df4df11eae9f46ca459383ad3470\",\"bytes\":273598,\"cycle\":165,\"timestamp\":\"2026-04-18T11:57:54.973925Z\",\"best_loss\":1.4448408633470535},",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-QUANT-PC-NAS-HANDOFF-LINEAGE-2026-08-17-v1.0.json",
-      "line": 46,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"file\":\"nas_quant_cycle_170_int8.json\",\"sha256\":\"8afbea3dcfacae14b9e54a0f4367245385a70e125999a7817d9d32780e19d1b2\",\"bytes\":273733,\"cycle\":170,\"timestamp\":\"2026-04-18T11:59:05.569242Z\",\"best_loss\":1.4391228631138802},",
-      "active_surface": false
-    },
-    {
-      "repository": "Hawkar-usls/janus-meta-registry",
-      "path": "data/JANUS-QUANT-PC-NAS-HANDOFF-LINEAGE-2026-08-17-v1.0.json",
-      "line": 47,
-      "classification": "HISTORICAL_FROZEN",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"file\":\"nas_quant_cycle_175_int8.json\",\"sha256\":\"00a6c34a9de397918d9894f0519ab22d1ff558b0a9c9a7076ab5d38a5780468c\",\"bytes\":273832,\"cycle\":175,\"timestamp\":\"2026-04-18T12:00:34.426454Z\",\"best_loss\":1.4391228631138802},",
       "active_surface": false
     }
   ],

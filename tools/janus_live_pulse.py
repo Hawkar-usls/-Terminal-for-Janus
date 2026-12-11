@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 import re
 import json
+import datetime as dt
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://github.com/Hawkar-usls/-Terminal-for-Janus.git"
@@ -40,7 +41,9 @@ def check_update(out):
                      "tools/janus_live_supervisor.py"):
             compile(git("show", after + ":" + path), path, "exec")
         c = json.loads(git("show", after + ":contracts/JANUS_DEMIURGE_TERMINAL_LINK-v1.json"))
-        if c.get("mode") != "COMMIT_PINNED_READ_ONLY" or any(v is not False for v in c.get("authority", {}).values()):
+        if c.get("mode") != "COMMIT_PINNED_READ_ONLY" or c.get("authority") != dict.fromkeys(
+                ("remote_write", "workflow_dispatch", "external_ai_call", "weight_mutation",
+                 "truth", "automatic_promotion", "private_publication"), False):
             raise ValueError("update contract authority rejected")
         git("merge", "--ff-only", after)
         if git("rev-parse", "HEAD") != after:
@@ -77,8 +80,8 @@ class Pulse:
                 out("EVENT DEMIURGE STATE", link.head[:12], "| attempts:", w.get("attempt_count", "UNKNOWN"),
                     "| promotions:", w.get("promotion_count", "UNKNOWN"), "| rejected:", w.get("rejection_count", "UNKNOWN"))
                 self.head = link.head
-            out("LIVE PULSE | DEMIURGE | latest 12 runs | active:", sum(r["status"] == "in_progress" for r in runs),
-                "| queued:", sum(r["status"] == "queued" for r in runs), "| source:", self.head[:12], persist=False)
+            out("LIVE PULSE |", dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "| DEMIURGE | latest 12 runs | active:", sum(r["status"] == "in_progress" for r in runs),
+                "| queued:", sum(r["status"] == "queued" for r in runs), "| source:", self.head[:12])
             self.failures = 0
         except Exception:
             self.failures += 1

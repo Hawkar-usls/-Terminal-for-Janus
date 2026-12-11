@@ -207,6 +207,14 @@ python -u .\tools\janus_live_supervisor.py
 python -u .\tools\janus_live_supervisor.py --full
 ```
 
+## R3.3 — индивидуальные нейросетевые операции KENSHI
+
+Русская панель автоматически читает отдельные компактные артефакты исходных обучающих workflow DEMIURGE и KENSHI. Регистрируются только реальные завершённые операции. Идентичность траектории включает эксперимент, запуск, попытку, seed, arm и agent_id; разные модели и цели не смешиваются. Для KENSHI R1.1 сохраняются Loss, исходная норма градиента, число параметров и ID handoff. Для R1.2A Loss возвращается оригинальным MAAT; норма градиента не выдаётся за измеренную, поскольку закреплённый MAAT её не возвращает. Одноразовые исследовательские пробы R1.2A не считаются обновлениями резидентов.
+
+Датчики работают внутри реального обучения и печатают ограниченные измерения в текущий Actions log. Артефакт становится доступен терминалу после публикации соответствующим шагом; это не гарантированный поток в PowerShell во время выполнения шага. Права записи KENSHI не расширены. Различимые Runner ID не равны физическим машинам. Сравнение UTC-интервалов без подтверждённой синхронизации часов — только кандидат на пересечение, не доказательство одновременности. Результаты исследовательских обновлений не являются допуском в production или приростом GS.
+
+Подробный режим: `python -u .\tools\janus_live_observer.py --once --agents`. Полные измерения сохраняются в локальном `distributed-metrology-latest.json` (при включённом журнале).
+
 ## Habitat
 
 The original `.janus/HABITAT_LINK.json` remains authoritative for the repository-to-Habitat safety boundary: repository source history stays authoritative, write-back is denied by default, and explicit human authorization is required for writes.

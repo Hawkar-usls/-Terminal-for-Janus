@@ -1,0 +1,140 @@
+"""R3.3: sealed original per-agent spans and cross-runner UTC overlap candidates.
+The GitHub runner ID is a logical runner, not a physical host. No clock
+calibration means no confirmed cross-runner simultaneity, even with UTC overlap.
+"""
+import hashlib
+import io
+import json
+import math
+import re
+import subprocess
+import zipfile
+from collections import defaultdict
+
+CORE="Hawkar-usls/Janus-Demiurge"
+SWARM="Hawkar-usls/janus-distributed-ai-swarm"
+SOURCES=((CORE,"janus-native-model.yml","terminal-native-spans","native"),
+         (SWARM,"validate-kenshi-swarm-foundation.yml","terminal-agent-steps-r11","causal-collective-plasticity"),
+         (SWARM,"kenshi-selective-neural-symbiosis-r12a.yml","terminal-agent-steps-r12a","paired-development"))
+HEX=re.compile(r"[a-f0-9]{64}")
+SHA=re.compile(r"[a-f0-9]{40}")
+def seal(d):
+    return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+def number(x):
+    return type(x) in (int,float) and math.isfinite(x) and x>=0
+def verified(row,repo,run,job):
+    if not isinstance(row,dict) or row.get("sha256")!=seal({k:v for k,v in row.items() if k!="sha256"}):
+        return False
+    if row.get("authority_delta")!=0 or row.get("clock_cross_runner_verified") is not False:
+        return False
+    if row.get("run_id")!=str(run["id"]):return False
+    a,b,e,c=(row.get(k) for k in ("start_utc_ns","end_utc_ns","elapsed_monotonic_ns","process_cpu_ns"))
+    if any(type(x) is not int for x in (a,b,e,c)) or not 0<a<b or e<=0 or c<0 or abs(b-a-e)>50_000_000:
+        return False
+    if repo==CORE:
+        return (row.get("schema")=="janus.neural.activity.span.v1" and row.get("attempt")==str(run["run_attempt"])
+                and row.get("operation") in ("TRAIN_STEP","NATIVE_GENERATE")
+                and SHA.fullmatch(str(row.get("source_sha",""))) is not None
+                and HEX.fullmatch(str(row.get("state_reference_sha256",""))) is not None
+                and type(row.get("ordinal")) is int and 1<=row["ordinal"]<=4096)
+    return (row.get("schema")=="janus.terminal.agent_step.r33.v1" and row.get("repository")==repo
+            and row.get("run_attempt")==str(run["run_attempt"]) and row.get("event_sha")==run["head_sha"]
+            and row.get("job")==job and row.get("production_admitted") is False
+            and row.get("operation")=="TRAIN_STEP" and row.get("experiment") in ("KENSHI_R11","KENSHI_R12A")
+            and re.fullmatch(r"agent-[0-3]",str(row.get("agent_id",""))) is not None
+            and type(row.get("seed")) is int and isinstance(row.get("arm"),str)
+            and type(row.get("step")) is int and 1<=row["step"]<=24
+            and number(row.get("train_loss")) and (row.get("gradient_norm") is None or number(row["gradient_norm"]))
+            and type(row.get("trainable_parameters")) is int and row["trainable_parameters"]>0
+            and HEX.fullmatch(str(row.get("parent_tensor_sha256",""))) is not None
+            and isinstance(row.get("handoff_id"),str) and bool(row["handoff_id"]))
+def load_bundle(api,repo,run,prefix,job_name):
+    name=f"{prefix}-{run['id']}-{run['run_attempt']}"
+    a=api(f"repos/{repo}/actions/runs/{run['id']}/artifacts?name={name}&per_page=10")["artifacts"]
+    a=[x for x in a if x.get("name")==name and not x.get("expired")]
+    if len(a)!=1:return None
+    a=a[0]
+    if not 0<a.get("size_in_bytes",0)<=2_000_000:return None
+    jobs=api(f"repos/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100")["jobs"]
+    jobs=[j for j in jobs if j.get("name")==job_name]
+    if len(jobs)!=1:return None
+    job=jobs[0]
+    p=subprocess.run(["gh","api","--method","GET",f"repos/{repo}/actions/artifacts/{a['id']}/zip"],capture_output=True,timeout=25)
+    if p.returncode or len(p.stdout)>2_000_000:return None
+    if a.get("digest") and a["digest"]!="sha256:"+hashlib.sha256(p.stdout).hexdigest():return None
+    rows=[]
+    with zipfile.ZipFile(io.BytesIO(p.stdout)) as z:
+        files=z.infolist()
+        if not 1<=len(files)<=4097 or sum(f.file_size for f in files)>8_000_000:return None
+        for f in files:
+            if repo==CORE:
+                if not re.fullmatch(r"(?:TRAIN_STEP|NATIVE_GENERATE)-\d{4}\.json",f.filename) or f.file_size>4096:return None
+                rows.append(json.loads(z.read(f)))
+            else:
+                if len(files)!=1 or f.filename!="agent-steps.jsonl":return None
+                rows.extend(json.loads(line) for line in z.read(f).splitlines() if line.strip())
+    if not 0<len(rows)<=4097:return None
+    keys=set()
+    for r in rows:
+        if not verified(r,repo,run,job_name):return None
+        if repo==CORE:key=(r["operation"],r["ordinal"])
+        else:key=(r["experiment"],r["seed"],r["arm"],r["agent_id"],r["step"])
+        if key in keys:return None
+        keys.add(key)
+    return {"repository":repo,"run_id":run["id"],"run_attempt":run["run_attempt"],"head_sha":run["head_sha"],
+            "job_id":job["id"],"runner_id":job.get("runner_id"),"job_conclusion":job.get("conclusion"),
+            "artifact_id":a["id"],"rows":rows}
+def compare(bundles):
+    spans=[]
+    for b in bundles:
+        rid=b.get("runner_id")
+        if type(rid) is not int or rid<=0:continue
+        spans.extend((r["start_utc_ns"],r["end_utc_ns"],rid,b["run_id"]) for r in b["rows"])
+    # Sweep union of per-runner envelopes; same runner never counted twice.
+    events=[]
+    for a,b,rid,run in spans:events.extend(((a,1,rid),(b,-1,rid)))
+    counts=defaultdict(int);peak=0;overlap=0;last=None
+    for t,sign,rid in sorted(events):
+        if last is not None and len(counts)>=2:overlap+=t-last
+        counts[rid]+=sign
+        if counts[rid]==0:del counts[rid]
+        peak=max(peak,len(counts));last=t
+    return {"raw_utc_peak_runner_envelopes":peak if spans else None,
+            "raw_utc_overlap_seconds":overlap/1e9 if spans else None,
+            "confirmed_cross_runner_neural_concurrency":None,
+            "clock_cross_runner_verified":False}
+def collect(api):
+    bundles=[];missing=[]
+    for repo,wf,prefix,job in SOURCES:
+        found=False
+        try:
+            runs=api(f"repos/{repo}/actions/workflows/{wf}/runs?per_page=5")["workflow_runs"]
+            for run in runs:
+                if run.get("head_branch")!="main":continue
+                try:b=load_bundle(api,repo,run,prefix,job)
+                except Exception:b=None
+                if b:
+                    bundles.append(b);found=True
+                    break
+        except Exception:pass
+        if not found:missing.append(prefix)
+    return {"schema":"janus.terminal.neural_sync.r33.v1","bundles":bundles,
+            "missing":missing,"comparison":compare(bundles),"authority_delta":0}
+def show(line,data,spark,f,agents):
+    if not data:return
+    line("7. СИНХРОНИЗАЦИЯ НЕЙРОСЕТЕЙ")
+    for b in data["bundles"]:
+        rows=b["rows"];groups=defaultdict(list)
+        for r in rows:
+            if "agent_id" in r:groups[(r["experiment"],r["seed"],r["arm"],r["agent_id"])].append(r)
+        line(b["repository"].split("/")[-1],"#"+str(b["run_id"]),"| runner",b["runner_id"],"| операций",len(rows),
+             "| отдельных исследовательских траекторий",len(groups),"| результат job",b["job_conclusion"])
+        if agents:
+            for k,rr in sorted(groups.items())[-8:]:
+                rr.sort(key=lambda r:r["step"]);r=rr[-1]
+                line("/".join(map(str,k)),"| шаг",r["step"],"| Loss",f(r["train_loss"]),spark([x["train_loss"] for x in rr]),
+                     "| градиент",f(r["gradient_norm"]),"| параметры",r["trainable_parameters"])
+    c=data["comparison"]
+    line("Совпадение UTC-интервалов (не аттестация):",f(c["raw_utc_overlap_seconds"],3),"с | пиковых runner",c["raw_utc_peak_runner_envelopes"])
+    line("Подтверждённая межмашинная одновременность: нет данных; часы не аттестованы.")
+    if data["missing"]:line("Датчики без полученной квитанции:",", ".join(data["missing"]),kind="warning")

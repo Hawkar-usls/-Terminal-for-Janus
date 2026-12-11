@@ -14,6 +14,7 @@ import sys
 import time
 import janus_observatory_r2 as r2
 from janus_demiurge_link import Link
+from janus_live_pulse import Pulse, RELOAD
 
 ROOT = Path(__file__).resolve().parents[1]
 OWNER = "Hawkar-usls"
@@ -196,6 +197,8 @@ def main():
     p.add_argument("--all-public", action="store_true", help="Include forks/excluded public projects.")
     p.add_argument("--interval", type=int, default=300, help="Seconds between scans; minimum 120.")
     p.add_argument("--once", action="store_true")
+    p.add_argument("--auto-update", action="store_true", help="Enable trusted main fast-forward updates through supervisor.")
+    p.add_argument("--pulse-interval", type=int, default=30, help="DEMIURGE heartbeat seconds (15..300; 0 disables).")
     p.add_argument("--no-color", action="store_true")
     p.add_argument("--no-journal", action="store_true")
     p.add_argument("--journal-dir")
@@ -207,6 +210,10 @@ def main():
     p.add_argument("--show-stale", action="store_true", help="List active statuses unchanged for over 24 hours.")
     p.add_argument("--run", type=int, help="Show a specific completed run's log; requires one --repo.")
     a = p.parse_args()
+    if a.pulse_interval != 0 and not 15 <= a.pulse_interval <= 300:
+        p.error("--pulse-interval must be 0 or 15..300")
+    if a.auto_update and os.getenv("JANUS_LIVE_SUPERVISED") != "1":
+        p.error("Use tools/janus_live_supervisor.py for automatic code updates.")
     if not shutil.which("gh"):
         p.error("GitHub CLI (gh) is required. Run gh auth login first.")
     if a.interval < 120 or not 1 <= a.tail <= 100 or not 0 <= a.log_limit <= 10 or not 0 <= a.job_limit <= 20:
@@ -230,11 +237,13 @@ def main():
         r = api(f"repos/{repos[0]}/actions/runs/{a.run}")
         return 0 if show_log(repos[0], r, a.tail, True) else 1
     link = Link(api)
+    pulse = Pulse()
     previous = {}
     first_scan = True
     logged = set()
     # Never start jobs or write remote state; only a local metadata journal.
-    out("JANUS TERMINAL | LIVE OBSERVER R2.1 | READ_ONLY | Ctrl+C to exit")
+    out("JANUS TERMINAL | LIVE OBSERVER R2.2 | READ_ONLY | Ctrl+C to exit")
+    out("LIVE MODE | DEMIURGE pulse:", a.pulse_interval, "s | code auto-update:", a.auto_update)
     while True:
         began = time.monotonic()
         targets = repos
@@ -349,9 +358,10 @@ def main():
             if a.once:
                 return 1
         # Global scope can be large: cap average calls and leave shared API headroom.
-        effective = max(a.interval, math.ceil((6 * len(targets) + 2 + a.job_limit + a.log_limit * 20) * 3600 / 3000))
-        out("Next refresh in", max(0, int(effective - (time.monotonic()-began))), "seconds")
-        time.sleep(max(1, effective - (time.monotonic()-began)))
+        effective = max(a.interval, math.ceil((9 * len(targets) + 17 + a.job_limit + a.log_limit * 20) * 3600 / 2500))
+        out("Next full refresh in", max(0, int(effective - (time.monotonic()-began))), "seconds | live pulse continues")
+        if pulse.wait(effective - (time.monotonic()-began), api, out, link, describe, a.auto_update, a.pulse_interval) == RELOAD:
+            return RELOAD
 
 
 if __name__ == "__main__":

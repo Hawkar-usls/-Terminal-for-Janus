@@ -1,0 +1,117 @@
+"""Read-only distributed Actions inventory, built on existing JANUS topology.
+Running job != physical machine != neural activity. No job is started by observer.
+"""
+import concurrent.futures as cf
+import datetime as dt
+import json
+import re
+import threading
+import time
+
+OWNER="Hawkar-usls"
+REGISTRY=OWNER+"/janus-meta-registry"
+CORE=OWNER+"/Janus-Demiurge"
+SCHEMA="janus.terminal.runner_inventory.v1"
+MAX_PAGES=10
+MAX_RUNS=300
+MAX_JOBS=300
+
+
+def pages(api,url,key,limit):
+    found={}
+    for page in range(1,MAX_PAGES+1):
+        d=api(url+("&" if "?" in url else "?")+f"per_page=100&page={page}")
+        rows=d[key]
+        for r in rows:
+            found[r["id"]]=r
+        if len(found)>limit:
+            return list(found.values())[:limit],False
+        if len(rows)<100:
+            return list(found.values()),d["total_count"]<=len(found)
+    return list(found.values()),False
+
+
+def inventory(api,discover):
+    start=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    scope=sorted(set(discover(False)),key=str.lower)
+    # Recover original Meta Registry contour; union with current observer discovery.
+    contour_ok=True
+    try:
+        c=api(f"repos/{REGISTRY}/contents/agent-observatory/JANUS_CONTOUR_MANIFEST.json?ref=main",
+              "-H","Accept: application/vnd.github.raw+json")
+        public={r.lower():r for r in discover(True)}
+        scope=sorted(set(scope)|{public[r["repo"].lower()] for r in c["repositories"]
+                                if r["repo"].lower() in public},key=str.lower)
+    except Exception:
+        contour_ok=False
+    budget=api("rate_limit")["resources"]["core"]
+    if budget["remaining"]<max(200,len(scope)*3+100):
+        raise RuntimeError("API reserve")
+    def repo_runs(repo):
+        rows,ok=pages(api,f"repos/{repo}/actions/runs?status=in_progress","workflow_runs",MAX_RUNS)
+        return repo,[r for r in rows if r.get("status")=="in_progress"],ok
+    active=[]; missing=[]; partial=[]
+    with cf.ThreadPoolExecutor(max_workers=6) as pool:
+        futures={pool.submit(repo_runs,r):r for r in scope}
+        for f in cf.as_completed(futures):
+            repo=futures[f]
+            try:
+                repo,rows,ok=f.result()
+                active.extend((repo,r) for r in rows)
+                if not ok:partial.append(repo)
+            except Exception:missing.append(repo)
+    active.sort(key=lambda x:x[1].get("updated_at",""),reverse=True)
+    def run_jobs(repo,r):
+        rows,ok=pages(api,f"repos/{repo}/actions/runs/{r['id']}/attempts/{r.get('run_attempt',1)}/jobs","jobs",MAX_JOBS)
+        out=[]
+        for j in rows:
+            if j.get("status")!="in_progress":
+                continue
+            step=next((s.get("name") for s in j.get("steps",[]) if s.get("status")=="in_progress"),None)
+            out.append({"repo":repo,"workflow":r.get("name"),"run_id":r["id"],"attempt":r.get("run_attempt",1),
+                        "job_id":j["id"],"job":j.get("name"),"runner_id":j.get("runner_id"),
+                        "runner_name":j.get("runner_name"),"labels":j.get("labels",[]),
+                        "started_at":j.get("started_at"),"step":step,"source":"GITHUB_ACTIONS_JOB_METADATA"})
+        return out,ok
+    jobs=[]; job_unknown=[]
+    with cf.ThreadPoolExecutor(max_workers=6) as pool:
+        futures={pool.submit(run_jobs,repo,r):(repo,r["id"]) for repo,r in active[:MAX_RUNS]}
+        for f in cf.as_completed(futures):
+            repo,run=futures[f]
+            try:
+                rows,ok=f.result()
+                jobs.extend(rows)
+                if not ok:job_unknown.append(f"{repo}#{run}:partial")
+            except Exception:job_unknown.append(f"{repo}#{run}:unknown")
+    jobs.sort(key=lambda j:(j["repo"].lower(),j["job_id"]))
+    return {"schema":SCHEMA,"started_utc":start,
+            "finished_utc":dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "scope":scope,"contour_ok":contour_ok,"unknown_repos":missing,"partial_repos":partial,
+            "active_runs":len(active),"unscanned_runs":max(0,len(active)-MAX_RUNS),
+            "unknown_jobs":job_unknown,"jobs":jobs,"physical_machine_count":None,
+            "neural_concurrency":None,"authority_delta":0}
+
+
+class RunnerWatch:
+    def __init__(self,api,discover,interval=120):
+        self.api=api;self.discover=discover;self.interval=max(120,interval)
+        self.snapshot=None;self.error=False;self.busy=False;self.next=0
+        self.lock=threading.Lock()
+
+    def request(self):
+        with self.lock:
+            if self.busy or time.monotonic()<self.next:return
+            self.busy=True
+        threading.Thread(target=self._collect,daemon=True).start()
+
+    def _collect(self):
+        try:
+            result=inventory(self.api,self.discover)
+            with self.lock:self.snapshot=result;self.error=False
+        except Exception:
+            with self.lock:self.error=True
+        finally:
+            with self.lock:self.busy=False;self.next=time.monotonic()+self.interval
+
+    def view(self):
+        with self.lock:return self.snapshot,self.error,self.busy

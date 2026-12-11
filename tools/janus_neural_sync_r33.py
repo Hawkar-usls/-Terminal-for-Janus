@@ -204,6 +204,84 @@ def collect(api):
     bundles.sort(key=lambda b:(b["repository"],b["run_id"]))
     return {"schema":"janus.terminal.neural_sync.r33.v1","bundles":bundles,
             "missing":sorted(missing),"comparison":compare(bundles),"authority_delta":0}
+
+def live_snapshot(api,run,job,slot):
+    name=f"terminal-agent-live-r12a-{run['id']}-{run['run_attempt']}-{slot}"
+    rows=api(f"repos/{SWARM}/actions/runs/{run['id']}/artifacts?name={name}&per_page=10")["artifacts"]
+    rows=[x for x in rows if x.get("name")==name and not x.get("expired")]
+    if len(rows)!=1:return None
+    a=rows[0]
+    if type(a.get("size_in_bytes")) is not int or not 0<a["size_in_bytes"]<=32768:return None
+    p=subprocess.run(["gh","api","--method","GET",f"repos/{SWARM}/actions/artifacts/{a['id']}/zip"],capture_output=True,timeout=12)
+    if p.returncode or len(p.stdout)>32768:return None
+    if a.get("digest") and a["digest"]!="sha256:"+hashlib.sha256(p.stdout).hexdigest():return None
+    with zipfile.ZipFile(io.BytesIO(p.stdout)) as z:
+        fs=z.infolist()
+        if len(fs)!=1 or fs[0].filename!=f"snapshot-{slot}.json" or fs[0].file_size>65536:return None
+        d=json.loads(z.read(fs[0]))
+    if (d.get("schema")!="janus.terminal.agent_live_snapshot.r34.v1" or d.get("repository")!=SWARM
+        or d.get("run_id")!=str(run["id"]) or d.get("run_attempt")!=str(run["run_attempt"])
+        or d.get("event_sha")!=run["head_sha"] or d.get("job")!=job["name"]
+        or d.get("slot")!=slot or d.get("authority_delta")!=0
+        or type(d.get("captured_utc_ns")) is not int or d["captured_utc_ns"]<=0
+        or type(d.get("completed_rows_observed")) is not int or not 1<=d["completed_rows_observed"]<=576
+        or type(d.get("worker_exit_known_at_capture")) is not bool or not isinstance(d.get("rows"),list)
+        or not 1<=len(d["rows"])<=4):return None
+    seen=set()
+    for r in d["rows"]:
+        if (not verified(r,SWARM,run,job["name"]) or r["experiment"]!="KENSHI_R12A"
+            or r["end_utc_ns"]>d["captured_utc_ns"] or r["agent_id"] in seen):return None
+        seen.add(r["agent_id"])
+    if len({(r["seed"],r["arm"]) for r in d["rows"]})!=1:return None
+    return dict(d,artifact_id=a["id"],artifact_created_at=a.get("created_at"),
+                job_id=job["id"],runner_id=job.get("runner_id"),job_status=job.get("status"))
+
+def collect_live(api):
+    # Current workflow only. A completed artifact must not be relabelled as live.
+    runs=api(f"repos/{SWARM}/actions/workflows/kenshi-selective-neural-symbiosis-r12a.yml/runs?status=in_progress&per_page=3")["workflow_runs"]
+    for run in runs:
+        if run.get("head_branch")!="main" or run.get("status")!="in_progress":continue
+        jobs=api(f"repos/{SWARM}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100")["jobs"]
+        job=next((j for j in jobs if j["name"]=="paired-development" and j["status"]=="in_progress"),None)
+        if not job:continue
+        for slot in (3,2,1):
+            d=live_snapshot(api,run,job,slot)
+            if d:return d
+    return None
+
+class LiveWatch:
+    def __init__(self,api):
+        import threading
+        self.api=api;self.lock=threading.Lock();self.data=None;self.busy=False;self.next=0;self.failed=False
+    def request(self):
+        import threading,time
+        with self.lock:
+            if self.busy or time.monotonic()<self.next:return
+            self.busy=True
+        threading.Thread(target=self._collect,daemon=True).start()
+    def _collect(self):
+        import time
+        try:
+            d=collect_live(self.api)
+            with self.lock:self.data=d;self.failed=False
+        except Exception:
+            with self.lock:self.data=None;self.failed=True
+        finally:
+            with self.lock:self.busy=False;self.next=time.monotonic()+15
+    def show(self,line,f):
+        import time
+        with self.lock:d=self.data;failed=self.failed
+        if not d:
+            line("KENSHI / живые датчики:","источник недоступен" if failed else "свежий снимок активного запуска не получен")
+            return
+        age=(time.time_ns()-d["captured_utc_ns"])/1e9
+        if not -30<=age<=90 or d["worker_exit_known_at_capture"]:
+            line("KENSHI / живые датчики: снимок устарел или завершение уже было известно.")
+            return
+        line("KENSHI / последний промежуточный снимок #"+d["run_id"],"| возраст",round(max(0,age)),"с | шагов получено",d["completed_rows_observed"],"| не гарантия работы сейчас")
+        for r in d["rows"]:
+            line(r["agent_id"],"|",r["arm"],"| шаг",r["step"],"| Loss",f(r["train_loss"]),"| градиент",f(r["gradient_norm"]),"| параметры",r["trainable_parameters"])
+
 def show(line,data,spark,f,agents):
     if not data:return
     line("7. СИНХРОНИЗАЦИЯ НЕЙРОСЕТЕЙ")

@@ -8,6 +8,7 @@ from janus_live_pulse import check_update, RELOAD
 from janus_runner_inventory import RunnerWatch, valid_resources
 import janus_observatory_r2 as journal
 from janus_distributed_metrology import Metrology
+from janus_module_watch_r35 import ModuleWatch
 
 CORE = "Hawkar-usls/Janus-Demiurge"
 STATUS = {"in_progress":"В РАБОТЕ", "queued":"В ОЧЕРЕДИ", "pending":"ОЖИДАНИЕ",
@@ -88,7 +89,7 @@ def receipt(api, link, s):
     return d, row
 
 
-def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, metrology=None, agents=False):
+def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, metrology=None, agents=False, modules=None):
     # Collect first, then draw. Do not erase the existing screen while network calls run.
     link.bind()
     s = link.source("model_state")
@@ -106,10 +107,12 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
     training = next((r for r in native if r["status"] == "in_progress"), None)
     stage = None
     progress = {}
+    training_step_active = False
     if training:
         try:
             jobs = api(f"repos/{CORE}/actions/runs/{training['id']}/jobs?per_page=30")["jobs"]
             stage = next((st["name"] for j in jobs for st in j.get("steps",[]) if st["status"]=="in_progress"),None)
+            training_step_active = stage == "Train native candidate"
         except Exception:
             pass
         try:
@@ -154,12 +157,12 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
     if training:
         line("Нативный запуск #"+str(training["id"]),"|",runtime(training),"|",STEPS.get(stage,"служебный этап GitHub" if stage else "этап не опубликован"),kind="active")
         if progress:
-            line("ЖИВОЙ Train Loss:",fmt(progress["train_loss"]),"| шаг:",str(progress["step"])+"/"+str(progress["total_steps"]),"| градиент:",fmt(progress["preclip_grad_norm"]),"| LR:",fmt(progress["learning_rate"],7),"| возраст:",progress["age"],"с",kind="active")
+            line("Последний измеренный Train Loss текущего запуска:",fmt(progress["train_loss"]),"| шаг:",str(progress["step"])+"/"+str(progress["total_steps"]),"| градиент:",fmt(progress["preclip_grad_norm"]),"| LR:",fmt(progress["learning_rate"],7),"| возраст:",progress["age"],"с",kind="active")
             res=progress.get("resources")
             if progress.get("repository")=="Hawkar-usls/Janus-Demiurge" and progress.get("job")=="native" and valid_resources(res):
                 line("Машина DEMIURGE: CPU",fmt(res["cpu_busy_percent"],1)+"%","| RAM",fmt((res["memory_total_kib"]-res["memory_available_kib"])/1048576,2),"/",fmt(res["memory_total_kib"]/1048576,2),"ГиБ | логических CPU:",res["logical_cpu_count"])
         else:
-            line("Loss текущего шага пока не опубликован; числа выше — завершённая попытка.",kind="warning")
+            line("Обучение весов: "+("идёт, измерение ещё не получено" if training_step_active else "не подтверждено на текущем этапе")+"; Loss выше — завершённая попытка.",kind="warning")
     else:
         last = native[0] if native else {}
         line("Активное обучение в последних 5 запусках не обнаружено.",
@@ -183,6 +186,8 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
     if d.get("checkpoint_sha256")==link.checkpoint() and d.get("native_model_decision") is True and all(d.get("authority",{}).get(k) is False for k in ("truth","evidence","direct_repository_mutation","autonomous_merge")):
         line("Решение Януса:",status(d.get("status")))
     line("GEAR SCORE: текущий подтверждённый итог не подключён.")
+    if modules:
+        modules.show(line,link,c)
     fleet = None
     if runner_watch:
         fleet, fault, busy = runner_watch.view()
@@ -225,12 +230,20 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
                 "anchor":rec.get("candidate_anchor_eval_loss"),"training":training["id"] if training else None,
                 "stage":stage,"cycle":c.get("last_cycle_id"),"live_step":progress.get("step"),"live_loss":progress.get("train_loss")}
     if snapshot != prev:
-        out("EVENT ОБУЧЕНИЕ | попыток:",count(snapshot["attempt_count"]),"| принято:",count(snapshot["promotion_count"]),"| шаг:",count(snapshot["live_step"]),"| живой Loss:",fmt(snapshot["live_loss"]),"| последний Train Loss:",fmt(snapshot["train_loss"]),kind="event")
+        if progress:
+            message=("измеренный шаг "+str(snapshot["live_step"])+" | Loss "+fmt(snapshot["live_loss"]))
+        elif training:
+            message="обучающий шаг не измерен; "+("ожидание телеметрии" if training_step_active else "другой этап или статус неизвестен")
+        else:
+            message="активный нативный запуск не найден в выборке"
+        out("EVENT ОБУЧЕНИЕ | попыток:",count(snapshot["attempt_count"]),"| принято:",count(snapshot["promotion_count"]),"|",message,"| завершённый Train Loss:",fmt(snapshot["train_loss"]),kind="event")
     return snapshot
 
 
 def run(a, api, link, out, discover):
     watch = RunnerWatch(api, discover, journal_dir=journal.JOURNAL)
+    modules = ModuleWatch(api, journal.JOURNAL)
+    modules.request(sync=a.once)
     metrology = Metrology(api, journal.JOURNAL)
     metrology.request(sync=a.once)
     if a.once:
@@ -251,8 +264,9 @@ def run(a, api, link, out, discover):
             if budget["remaining"] < 200:
                 raise RuntimeError("budget")
             watch.request()
+            modules.request()
             metrology.request()
-            prev = render(api,link,out,prev,redraw=not a.once,runner_watch=watch,metrology=metrology,agents=a.agents)
+            prev = render(api,link,out,prev,redraw=not a.once,runner_watch=watch,metrology=metrology,agents=a.agents,modules=modules)
             failures = 0
             if a.once:
                 return 0

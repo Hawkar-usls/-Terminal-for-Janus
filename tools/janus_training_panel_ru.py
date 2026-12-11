@@ -89,7 +89,10 @@ def render(api, link, out, prev, color=True, redraw=True):
     # Collect first, then draw. Do not erase the existing screen while network calls run.
     link.bind()
     s = link.source("model_state")
-    w = link.verified_weights()
+    try:
+        w = link.verified_weights()
+    except Exception:
+        w = {}
     c = link.source("conductor")
     scout = link.source("scouts")
     d = link.source("decision")
@@ -99,10 +102,27 @@ def render(api, link, out, prev, color=True, redraw=True):
     con = api(f"repos/{CORE}/actions/workflows/janus-demiurge-conductor.yml/runs?per_page=3")["workflow_runs"]
     training = next((r for r in native if r["status"] == "in_progress"), None)
     stage = None
+    progress = {}
     if training:
         try:
             jobs = api(f"repos/{CORE}/actions/runs/{training['id']}/jobs?per_page=30")["jobs"]
             stage = next((st["name"] for j in jobs for st in j.get("steps",[]) if st["status"]=="in_progress"),None)
+        except Exception:
+            pass
+        try:
+            p = api(f"repos/{CORE}/contents/terminal-live/native-training.json?ref=janus%2Fterminal-training-telemetry",
+                    "-H", "Accept: application/vnd.github.raw+json")
+            age = (dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(p["observed_at_utc"])).total_seconds()
+            if (p.get("schema")=="janus.terminal.native_training_progress.v1"
+                and p.get("authority_delta")==0 and str(training["id"])==p.get("run_id")
+                and str(training["run_attempt"])==p.get("run_attempt")
+                and training.get("head_sha")==p.get("event_sha")
+                and type(p.get("step")) is int and type(p.get("total_steps")) is int
+                and 1<=p["step"]<=p["total_steps"]
+                and all(type(p.get(k)) in (int,float) and math.isfinite(p[k]) and p[k]>=0
+                        for k in ("train_loss","preclip_grad_norm","learning_rate"))
+                and -30<=age<=300):
+                progress=dict(p,age=round(max(0,age)))
         except Exception:
             pass
     try:
@@ -115,10 +135,10 @@ def render(api, link, out, prev, color=True, redraw=True):
         out(*a,kind=kind,persist=False)
     line("═"*76)
     line("ЯНУС / ДЕМИУРГ    •    ЖИВОЕ ОБУЧЕНИЕ", kind="active")
-    line("Обновлено:",dt.datetime.now().astimezone().strftime("%d.%m.%Y %H:%M:%S %Z"),"| источник:",link.head[:12])
+    line("Обновлено:",dt.datetime.now().astimezone().strftime("%d.%m.%Y %H:%M:%S %z"),"| источник:",link.head[:12])
     line("═"*76)
     line("1. СОСТОЯНИЕ НЕЙРОСЕТИ  (меньше Loss — лучше на одинаковом экзамене)")
-    line("Контрольный Loss (Anchor) действующих весов:",fmt(row.get("incumbent_anchor_eval_loss") if row.get("status")=="REJECTED" else w.get("checkpoint_meta",{}).get("candidate_anchor_eval_loss")),kind="success")
+    line("Контрольный Loss (Anchor) действующих весов:",fmt(row.get("incumbent_anchor_eval_loss") if row.get("status")=="REJECTED" else row.get("candidate_anchor_eval_loss") if row.get("status")=="PROMOTED" else w.get("checkpoint_meta",{}).get("candidate_anchor_eval_loss")))
     line("Последний Train Loss:",fmt(rec.get("final_train_loss")),"| среднее 20 шагов:",fmt(rec.get("mean_last_20_train_loss")))
     line("Текущий экзамен (Eval Loss): действующая",fmt(rec.get("incumbent_eval_loss")),"→ кандидат",fmt(rec.get("candidate_eval_loss")),"| Δ",diff(rec.get("candidate_eval_loss"),rec.get("incumbent_eval_loss")))
     line("Защита знаний (Anchor): действующая",fmt(rec.get("incumbent_anchor_eval_loss")),"→ кандидат",fmt(rec.get("candidate_anchor_eval_loss")),"| Δ",diff(rec.get("candidate_anchor_eval_loss"),rec.get("incumbent_anchor_eval_loss")))
@@ -129,15 +149,19 @@ def render(api, link, out, prev, color=True, redraw=True):
     line("Изменение попыток с прошлого опроса:",diff(s.get("attempt_count"),prev.get("attempt_count")) if prev else "первый замер")
     line("2. ОБУЧЕНИЕ СЕЙЧАС")
     if training:
-        line("Нативный запуск #"+str(training["id"]),"|",runtime(training),"|",STEPS.get(stage,stage or "этап не опубликован"),kind="active")
-        line("Loss текущего шага: не опубликован; числа выше — завершённая попытка.",kind="warning")
+        line("Нативный запуск #"+str(training["id"]),"|",runtime(training),"|",STEPS.get(stage,"служебный этап GitHub" if stage else "этап не опубликован"),kind="active")
+        if progress:
+            line("ЖИВОЙ Train Loss:",fmt(progress["train_loss"]),"| шаг:",str(progress["step"])+"/"+str(progress["total_steps"]),"| градиент:",fmt(progress["preclip_grad_norm"]),"| LR:",fmt(progress["learning_rate"],7),"| возраст:",progress["age"],"с",kind="active")
+        else:
+            line("Loss текущего шага пока не опубликован; числа выше — завершённая попытка.",kind="warning")
     else:
         last = native[0] if native else {}
         line("Активное обучение в последних 5 запусках не обнаружено.",
              "| последний запуск:",status(last.get("conclusion") or last.get("status")),kind="info")
-    line("Градиенты / LR / скорость шага: живые значения не опубликованы.")
+    if not progress:
+        line("Градиенты и LR текущего шага: нет подтверждённых данных.")
     line("3. ПОСЛЕДНИЕ ПОПЫТКИ  (Anchor: кандидат / действующая модель)")
-    for h in s.get("history",[])[-4:]:
+    for h in s.get("history",[])[-3:]:
         line(str(h.get("run_id","?")),status(h.get("status")),fmt(h.get("candidate_anchor_eval_loss")),"/",fmt(h.get("incumbent_anchor_eval_loss")),kind="warning" if h.get("status")=="REJECTED" else "success" if h.get("status")=="PROMOTED" else "info")
     line("4. ВИТКИ И ОРГАНЫ  (статус последнего запуска, не доказательство интеллекта)")
     for name, desc, pattern in ORGANS:
@@ -158,9 +182,9 @@ def render(api, link, out, prev, color=True, redraw=True):
     snapshot = {"attempt_count":s.get("attempt_count"),"promotion_count":s.get("promotion_count"),
                 "rejection_count":s.get("rejection_count"),"last_run":row.get("run_id"),"train_loss":rec.get("final_train_loss"),
                 "anchor":rec.get("candidate_anchor_eval_loss"),"training":training["id"] if training else None,
-                "stage":stage,"cycle":c.get("last_cycle_id")}
+                "stage":stage,"cycle":c.get("last_cycle_id"),"live_step":progress.get("step"),"live_loss":progress.get("train_loss")}
     if snapshot != prev:
-        out("EVENT ОБУЧЕНИЕ", " | ".join(f"{k}={v}" for k,v in snapshot.items()), kind="event")
+        out("EVENT ОБУЧЕНИЕ | попыток:",count(snapshot["attempt_count"]),"| принято:",count(snapshot["promotion_count"]),"| шаг:",count(snapshot["live_step"]),"| живой Loss:",fmt(snapshot["live_loss"]),"| последний Train Loss:",fmt(snapshot["train_loss"]),kind="event")
     return snapshot
 
 

@@ -6,6 +6,7 @@ import sys
 import time
 from janus_live_pulse import check_update, RELOAD
 from janus_runner_inventory import RunnerWatch
+import janus_observatory_r2 as journal
 
 CORE = "Hawkar-usls/Janus-Demiurge"
 STATUS = {"in_progress":"В РАБОТЕ", "queued":"В ОЧЕРЕДИ", "pending":"ОЖИДАНИЕ",
@@ -183,14 +184,14 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
         line("5. ВЫЧИСЛИТЕЛЬНЫЕ УЗЛЫ  (все обнаруженные активные jobs)")
         if fleet:
             gaps=len(fleet["unknown_repos"])+len(fleet["partial_repos"])+len(fleet["unknown_jobs"])+fleet["unscanned_runs"]
-            line("Репозиториев:",len(fleet["scope"]),"| активных запусков:",fleet["active_runs"],"| активных jobs:",len(fleet["jobs"]),
+            line("Публичных репозиториев:",len(fleet["scope"]),"| контур Януса:",len(fleet["janus_scope"]),"| активных запусков:",fleet["active_runs"],"| активных jobs:",len(fleet["jobs"]),
                  "| пробелов:",gaps,"| снимок UTC:",fleet["finished_utc"],
                  kind="warning" if gaps or fault or not fleet["contour_ok"] else "info")
             groups={}
             for job in fleet["jobs"]:
                 groups.setdefault(job["repo"].split("/",1)[1],[]).append(job)
             for repo, jobs in groups.items():
-                line(repo+":",len(jobs),"|", "; ".join(str(j["job"]) for j in jobs[:3])+
+                line(repo+(":" if jobs[0]["repo"] in fleet["janus_scope"] else " (вне контура):"),len(jobs),"|", "; ".join(str(j["job"]) for j in jobs[:3])+
                      (f"; ещё {len(jobs)-3}" if len(jobs)>3 else ""))
             line("Физические машины, CPU/RAM и нейросетевая параллельность: не подтверждены общим замером.")
             if fault or not fleet["contour_ok"]:
@@ -209,7 +210,7 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
 
 
 def run(a, api, link, out, discover):
-    watch = RunnerWatch(api, discover)
+    watch = RunnerWatch(api, discover, journal_dir=journal.JOURNAL)
     if a.once:
         watch._collect()
     else:

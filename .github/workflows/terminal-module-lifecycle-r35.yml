@@ -1,0 +1,44 @@
+name: TERMINAL R3.5 real module lifecycle
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/terminal-module-lifecycle-r35.yml'
+      - 'tools/janus_module_watch_r35.py'
+      - 'tools/janus_training_panel_ru.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify actual module observations and last causal receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+        run: |
+          python -m py_compile tools/janus_module_watch_r35.py tools/janus_training_panel_ru.py tools/janus_live_pulse.py
+          PYTHONPATH=tools python - <<'PY'
+          import json
+          from janus_live_observer import api
+          from janus_demiurge_link import Link
+          from janus_module_watch_r35 import collect, cycle_receipt
+          link=Link(api)
+          link.bind()
+          state=link.source("conductor")
+          receipt=cycle_receipt(api,link,state)
+          assert receipt is not None, "Last conductor receipt not bound"
+          assert receipt["child_runs"], "No child run receipt"
+          d=collect(api)
+          assert d["rows"], "No real module observations"
+          assert all(type(r["id"]) is int for r in d["rows"])
+          assert d["authority_delta"]==0
+          print("R35_CAUSAL_RECEIPT",json.dumps({"cycle":receipt["cycle_id"],"children":[{"phase":x.get("phase"),"run":x.get("run_id"),"conclusion":x.get("conclusion")} for x in receipt["child_runs"]]}))
+          print("R35_MODULES",json.dumps({"active":d["active"],"queue":d["queued"],"old_queue":d["old_queue"],"gaps":d["gaps"],"rows":[{"name":r["name"],"id":r["id"],"status":r["status"],"jobs":len(r["jobs"]),"steps":[s["name"] for j in r["jobs"] for s in j["steps"] if s["status"]=="in_progress"]} for r in d["rows"]]}))
+          PY

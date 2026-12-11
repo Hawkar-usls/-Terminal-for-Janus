@@ -12,6 +12,7 @@ import threading
 import time
 import zipfile
 import janus_neural_sync_r33 as sync
+import janus_tachyon_forecast_view as tachyon_view
 
 CORE="Hawkar-usls/Janus-Demiurge"
 REG="Hawkar-usls/janus-meta-registry"
@@ -136,6 +137,8 @@ class Metrology:
         try:
             d=collect(self.api)
             d["neural_sync"]=sync.collect(self.api)
+            try:d["tachyon_forecast"]=tachyon_view.collect(self.api)
+            except Exception:d["tachyon_forecast"]=None
             save_atomic(self.root,"distributed-metrology-latest.json",d)
             with self.lock:self.data=d
         except Exception:
@@ -215,3 +218,4 @@ class Metrology:
                     line(ident,"| виток",scout.get("agent_spiral_turns",{}).get(ident,"?"),"| исторический Loss",spark(losses),f(losses[-1] if losses else None),"| Anchor",f(a["anchor_loss"]),"| шагов",a["gradient_steps"],"| градиент/параметры: нет данных")
         if d["missing"]:line("Не получены квитанции:",", ".join(d["missing"]),kind="warning")
         sync.show(line,d.get("neural_sync"),spark,f,agents)
+        tachyon_view.show(line,d.get("tachyon_forecast"))

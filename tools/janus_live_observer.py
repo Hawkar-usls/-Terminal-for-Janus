@@ -128,6 +128,14 @@ def show_spine():
         out("RESEARCH SPINE UNKNOWN:", exc)
 
 
+def stale(r):
+    try:
+        updated = dt.datetime.fromisoformat(r["updated_at"].replace("Z", "+00:00"))
+        return dt.datetime.now(dt.timezone.utc) - updated > dt.timedelta(hours=24)
+    except (KeyError, ValueError, TypeError):
+        return False
+
+
 def describe(repo, r):
     return (f"{repo.split('/', 1)[1]} | {r.get('status', 'UNKNOWN')}"
             f"/{r.get('conclusion') or '-'} | {r.get('name', '?')}"
@@ -187,6 +195,7 @@ def main():
     p.add_argument("--raw-logs", action="store_true", help="Include setup and cleanup log lines.")
     p.add_argument("--log-limit", type=int, default=2)
     p.add_argument("--job-limit", type=int, default=8)
+    p.add_argument("--show-stale", action="store_true", help="List active statuses unchanged for over 24 hours.")
     p.add_argument("--run", type=int, help="Show a specific completed run's log; requires one --repo.")
     a = p.parse_args()
     if not shutil.which("gh"):
@@ -250,15 +259,25 @@ def main():
                             key=lambda x: x[1].get("updated_at", ""), reverse=True)
             completed = sorted([(repo, r) for repo, r in all_runs if r["status"] == "completed"],
                                key=lambda x: x[1].get("updated_at", ""), reverse=True)
+            stale_runs = [(repo, r) for repo, r in active if stale(r)]
             out("SUMMARY | fully scanned:", len(targets)-len(unknown)-len(partial), "/", len(targets),
                 "| partial:", len(partial), "| unknown:", len(unknown),
-                "| active observed:", len(active), "| queued:", sum(r["status"] == "queued" for _, r in active),
+                "| active observed:", len(active), "| unchanged >24h:", len(stale_runs),
+                "| queued:", sum(r["status"] == "queued" for _, r in active),
                 "| running:", sum(r["status"] == "in_progress" for _, r in active),
                 "| sampled completed:", len(completed),
                 "| sampled success:", sum(r["conclusion"] == "success" for _, r in completed),
                 "| sampled failure:", sum(r["conclusion"] == "failure" for _, r in completed))
             for repo, r in active:
-                out("ACTIVE", describe(repo, r))
+                if a.show_stale or not stale(r):
+                    out("STALE STATUS" if stale(r) else "ACTIVE", describe(repo, r))
+            if stale_runs and not a.show_stale:
+                by_repo = {}
+                for repo, _ in stale_runs:
+                    by_repo[repo] = by_repo.get(repo, 0) + 1
+                out("STALE STATUS COUNTS (>24h; not evidence of current execution):",
+                    ", ".join(f"{k.split(chr(47), 1)[1]}={v}" for k, v in sorted(by_repo.items())),
+                    "| use --show-stale for IDs")
             for repo, r in [x for x in active if x[1]["status"] == "in_progress"][:a.job_limit]:
                 out("LIVE JOB STATUS", describe(repo, r))
                 try:

@@ -38,7 +38,7 @@ def check_update(out):
         # Parse the entrypoint, modules and reciprocal contract before activation.
         for path in ("tools/janus_live_observer.py", "tools/janus_observatory_r2.py",
                      "tools/janus_demiurge_link.py", "tools/janus_live_pulse.py",
-                     "tools/janus_live_supervisor.py", "tools/janus_training_panel_ru.py", "tools/janus_runner_inventory.py", "tools/janus_distributed_metrology.py", "tools/janus_neural_sync_r33.py", "tools/janus_module_watch_r35.py", "tools/janus_scout_trace_r36.py"):
+                     "tools/janus_live_supervisor.py", "tools/janus_training_panel_ru.py", "tools/janus_runner_inventory.py", "tools/janus_distributed_metrology.py", "tools/janus_neural_sync_r33.py", "tools/janus_module_watch_r35.py", "tools/janus_scout_trace_r36.py", "tools/janus_tachyon_forecast_view.py"):
             compile(git("show", after + ":" + path), path, "exec")
         c = json.loads(git("show", after + ":contracts/JANUS_DEMIURGE_TERMINAL_LINK-v1.json"))
         if c.get("mode") != "COMMIT_PINNED_READ_ONLY" or c.get("authority") != dict.fromkeys(

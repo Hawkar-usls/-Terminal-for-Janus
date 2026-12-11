@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Hawkar-usls/The-Voice-of-Janus
-          ref: 19471ba49585869c1717aed612ef46201e82c9da
+          ref: 5100288f560389021af5da78e772697b2fb3bdf9
           persist-credentials: false
           path: voice
       - name: Load historical real owner questions for paired replay on main
@@ -114,9 +114,11 @@ jobs:
               candidate = generate_utf8(model, ids, max_new_tokens=64, temperature=0.75, top_k=40)
               pairs.append({'prompt_sha256':hashlib.sha256(raw).hexdigest(),'baseline':results[-1], 'candidate':candidate})
           assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
-          pair_receipt={'schema':'janus.voice.r21.paired_decode.v1','event':os.environ['GITHUB_EVENT_NAME'], 'run_id':os.environ['GITHUB_RUN_ID'],'source_commit':pin,'checkpoint_sha256':digest,'voice_commit':'19471ba49585869c1717aed612ef46201e82c9da','historical_owner_replay':os.environ['GITHUB_EVENT_NAME']=='push','pairs':pairs,'semantic_admission':False,'weights_changed':False,'gs_delta':0}
+          pair_receipt={'schema':'janus.voice.r21.paired_decode.v1','event':os.environ['GITHUB_EVENT_NAME'], 'run_id':os.environ['GITHUB_RUN_ID'],'source_commit':pin,'checkpoint_sha256':digest,'voice_commit':'5100288f560389021af5da78e772697b2fb3bdf9','historical_owner_replay':os.environ['GITHUB_EVENT_NAME']=='push','pairs':pairs,'semantic_admission':False,'weights_changed':False,'gs_delta':0}
           pair_receipt['receipt_sha256']=hashlib.sha256(json.dumps(pair_receipt,sort_keys=True,ensure_ascii=True,separators=(',',':')).encode('ascii')).hexdigest()
           Path('../native-r21-paired.json').write_text(json.dumps(pair_receipt,ensure_ascii=True,sort_keys=True),encoding='utf-8')
+          if pair_receipt['historical_owner_replay']:
+              print('R21_PAIRED_EVIDENCE='+json.dumps(pair_receipt,ensure_ascii=True,sort_keys=True))
           receipt = {'schema':'janus.voice.native.v1','request_id':str(issue.get('number',os.environ['GITHUB_RUN_ID'])),
             'run_id':os.environ['GITHUB_RUN_ID'],'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],
             'source_commit':pin,'checkpoint_sha256':digest,'model_context':model.config.context_length,

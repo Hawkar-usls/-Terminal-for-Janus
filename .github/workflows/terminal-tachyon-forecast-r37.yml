@@ -1,0 +1,33 @@
+name: TERMINAL R3.7 forecast readback
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/terminal-tachyon-forecast-r37.yml'
+      - 'tools/janus_tachyon_forecast_view.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify original TACHYON artifact and render Russian forecasts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m py_compile tools/janus_tachyon_forecast_view.py tools/janus_distributed_metrology.py tools/janus_live_pulse.py
+          PYTHONPATH=tools python3 - <<'PY'
+          from janus_live_observer import api
+          from janus_tachyon_forecast_view import collect,show
+          d=collect(api)
+          assert d and d["forecast"]["targets"]
+          assert d["forecast"]["training_admission"] is False
+          print("R37_TERMINAL_READBACK",d["artifact_id"],d["forecast"]["sha256"])
+          show(print,d)
+          PY

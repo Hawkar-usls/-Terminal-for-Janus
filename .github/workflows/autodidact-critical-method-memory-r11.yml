@@ -214,3 +214,75 @@ jobs:
           git show "FETCH_HEAD:$target/journal.jsonl" | cmp - river-journal/journal.jsonl
           git show "FETCH_HEAD:$target/summary.json" | cmp - river-journal/summary.json
           echo "AUTODIDACT_RIVER_CUSTODY_SHA=$sha"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: c6174ee45e6d113aca3b413c661047738ffdfa79
+          path: voice-original-method
+          sparse-checkout: tools/janus_autodidact_method_memory.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Append VOICE R2.9 negative learning evidence to original method chain
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 30 'https://raw.githubusercontent.com/Hawkar-usls/janus-meta-registry/bd9a1cfcd362d2e88f5f31b8de4a2862821452bf/data/JANUS-VOICE-R2-NATIVE-EXPRESSIVE-INTELLIGENCE-2026-12-11.json' -o "$RUNNER_TEMP/voice-evidence.json"
+          python3 - <<'PY'
+          import json,hashlib,os,pathlib,sys
+          sys.path.insert(0,"voice-original-method/tools")
+          import janus_autodidact_method_memory as m
+          P=pathlib.Path
+          tmp=P(os.environ["RUNNER_TEMP"])
+          pin={"repository":"Hawkar-usls/janus-meta-registry","commit":"bd9a1cfcd362d2e88f5f31b8de4a2862821452bf","blob":"729a752fdd678534912ffbd6723e13831e004dda","path":"data/JANUS-VOICE-R2-NATIVE-EXPRESSIVE-INTELLIGENCE-2026-12-11.json"}
+          doc=m.load_pinned(tmp/"voice-evidence.json",pin)
+          assert doc["version"]=="2.9.3"
+          result=doc["predictive_curiosity"]["result"]
+          p=result["precommit"];r=dict(result["summary"],rows=result["observations"])
+          def digest(x):return hashlib.sha256(json.dumps(x,ensure_ascii=True,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+          assert result["run"]==48783418405 and r["run"]==p["run"]=="48783418405"
+          assert digest({k:v for k,v in r.items() if k!="sha256"})==r["sha256"]=="a4aad24410d2f0bf76eca54372ab606bd33aebbf68f2bcc80ee71d31237f4806"
+          assert r["plan_sha256"]==p["sha256"] and r["conductor"]==p["conductor"]
+          assert len(result["steps"])==r["steps"]==10 and p["parent_restored"] and p["reload_exact"] and not r["production_admission"]
+          score={k:sum((v-y["value"])**2 for v,y in zip(a["probabilities"],r["rows"]))/4 for k,a in r["scores"].items()}
+          assert all(score[k]==a["brier"] for k,a in r["scores"].items())
+          assert score["learned"]>score["frozen"] and score["learned"]>score["empirical"]
+          prior=(tmp/"river-custody/research/autodidact/river-r12b/journal.jsonl").read_bytes()
+          rows=[m.strict(line) for line in prior.splitlines()]
+          parent=m.verify_chain(rows)
+          assert len(rows)==5 and parent=="dd33fdf1d60a5207cb7c19835dddea6f3bbdeaccf2cf71c19d6ad2126e769092"
+          event={"source":pin,"run":r["run"],"scope":"VOICE_R29_REAL_PR_FIELD_DIAGNOSTIC","method":"SEQUENTIAL_FULL_VOCAB_CE_PARENT_KL","skill":"PREDICTIVE_CURIOSITY_BINARY_FIELD","model_family":"ESSENCE_G2_QWEN_LORA","parent":p["initial_tensor_sha256"],"candidate":p["candidate_tensor_sha256"],"measurements":{"brier":score,"delta_brier":score["learned"]-score["frozen"],"train_rows":5,"evaluation_rows":4,"result_sha256":r["sha256"],"conductor":r["conductor"],"cause":"UNKNOWN","hypotheses":["class imbalance","sequential update bias","full-vocabulary objective mismatch"],"independent_ego":False},"cost":m.costs(wall_seconds=r["training_wall_ns"]/1e9,gradient_evaluations=10,optimizer_updates=10),"decision":"HOLD","decision_reason":"Candidate worsened Brier against frozen and empirical controls; do not inherit candidate; test conditional objective under matched budget"}
+          rows,added=m.append(rows,event);assert added
+          head=m.verify_chain(rows)
+          assert len(rows)==6 and rows[-1]["previous_sha256"]==parent
+          assert m.append(rows,event)[1] is False
+          out=P("voice-journal");out.mkdir()
+          payload="".join(m.canon(row)+"\n" for row in rows).encode()
+          assert payload.startswith(prior)
+          (out/"journal.jsonl").write_bytes(payload)
+          summary=m.summary(rows);summary.update(parent_journal_head=parent,voice_events=1,native_training_admitted=False,gs_delta=0)
+          (out/"summary.json").write_text(m.canon(summary)+"\n")
+          print("AUTODIDACT_VOICE_NEGATIVE_EVENT=PASS;TOTAL=6;HEAD="+head)
+          PY
+          branch=refs/heads/janus/autodidact-critical-recovery-r11
+          target=research/autodidact/voice-r29
+          ledger="$RUNNER_TEMP/river-custody"
+          if [ -e "$ledger/$target" ]; then
+            diff -r voice-journal "$ledger/$target"
+          else
+            mkdir -p "$ledger/$target"
+            cp voice-journal/* "$ledger/$target/"
+            git -C "$ledger" add -f -- "$target"
+            git -C "$ledger" -c user.name=janus-autodidact -c user.email=janus-autodidact@users.noreply.github.com commit -m "AUTODIDACT: inherit real VOICE negative learning method"
+            git -C "$ledger" push origin "HEAD:$branch"
+          fi
+          sha=$(git -C "$ledger" rev-parse HEAD)
+          test "$(git ls-remote --heads origin "$branch" | cut -f1)" = "$sha"
+          git fetch --depth=1 origin "$sha"
+          git show "FETCH_HEAD:$target/journal.jsonl" | cmp - voice-journal/journal.jsonl
+          git show "FETCH_HEAD:$target/summary.json" | cmp - voice-journal/summary.json
+          echo "AUTODIDACT_VOICE_CUSTODY_SHA=$sha"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-r29-original-method-journal
+          path: voice-journal/
+          if-no-files-found: error
+          retention-days: 30

@@ -5,7 +5,7 @@ import re
 import sys
 import time
 from janus_live_pulse import check_update, RELOAD
-from janus_runner_inventory import RunnerWatch
+from janus_runner_inventory import RunnerWatch, valid_resources
 import janus_observatory_r2 as journal
 
 CORE = "Hawkar-usls/Janus-Demiurge"
@@ -154,6 +154,9 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
         line("Нативный запуск #"+str(training["id"]),"|",runtime(training),"|",STEPS.get(stage,"служебный этап GitHub" if stage else "этап не опубликован"),kind="active")
         if progress:
             line("ЖИВОЙ Train Loss:",fmt(progress["train_loss"]),"| шаг:",str(progress["step"])+"/"+str(progress["total_steps"]),"| градиент:",fmt(progress["preclip_grad_norm"]),"| LR:",fmt(progress["learning_rate"],7),"| возраст:",progress["age"],"с",kind="active")
+            res=progress.get("resources")
+            if progress.get("repository")=="Hawkar-usls/Janus-Demiurge" and progress.get("job")=="native" and valid_resources(res):
+                line("Машина DEMIURGE: CPU",fmt(res["cpu_busy_percent"],1)+"%","| RAM",fmt((res["memory_total_kib"]-res["memory_available_kib"])/1048576,2),"/",fmt(res["memory_total_kib"]/1048576,2),"ГиБ | логических CPU:",res["logical_cpu_count"])
         else:
             line("Loss текущего шага пока не опубликован; числа выше — завершённая попытка.",kind="warning")
     else:
@@ -193,7 +196,16 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
             for repo, jobs in groups.items():
                 line(repo+(":" if jobs[0]["repo"] in fleet["janus_scope"] else " (вне контура):"),len(jobs),"|", "; ".join(str(j["job"]) for j in jobs[:3])+
                      (f"; ещё {len(jobs)-3}" if len(jobs)>3 else ""))
-            line("Runner ID:",fleet.get("reported_runner_ids","нет данных"),"| без ID:",fleet.get("jobs_without_runner_id","нет данных"),"| CPU/RAM и нейросетевая параллельность: общий замер отсутствует.")
+            measured=0
+            for j in fleet["jobs"]:
+                r=j.get("resources") or j.get("resource_witness")
+                if valid_resources(r):
+                    measured+=1
+                    line(j["repo"].split("/",1)[1],"/",j["job"],"| CPU",fmt(r["cpu_busy_percent"],1)+"%","| RAM",fmt((r["memory_total_kib"]-r["memory_available_kib"])/1048576,2),"/",fmt(r["memory_total_kib"]/1048576,2),"ГиБ |",r.get("sampled_at_utc") or r.get("observed_at_utc"))
+            line("Runner ID:",fleet.get("reported_runner_ids","нет данных"),"| замеры ресурсов:",measured,"/",len(fleet["jobs"]),"| нейросетевая параллельность: не подтверждена.")
+            for r in fleet.get("historical_resource_witnesses",[]):
+                line("Последний замер LAPIS",r["slot"],"| CPU",fmt(r["cpu_busy_percent"],1)+"%","| RAM",fmt((r["memory_total_kib"]-r["memory_available_kib"])/1048576,2),"ГиБ |",r["observed_at_utc"],"(история)")
+
             if fault or not fleet["contour_ok"]:
                 line("Часть источников недоступна; показан последний снимок.",kind="warning")
         else:

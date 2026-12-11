@@ -197,6 +197,7 @@ def main():
     p.add_argument("--all-public", action="store_true", help="Include forks/excluded public projects.")
     p.add_argument("--interval", type=int, default=300, help="Seconds between scans; minimum 120.")
     p.add_argument("--once", action="store_true")
+    p.add_argument("--full", action="store_true", help="Full technical observer instead of Russian training panel.")
     p.add_argument("--auto-update", action="store_true", help="Enable trusted main fast-forward updates through supervisor.")
     p.add_argument("--pulse-interval", type=int, default=30, help="DEMIURGE heartbeat seconds (15..300; 0 disables).")
     p.add_argument("--no-color", action="store_true")
@@ -237,6 +238,9 @@ def main():
         r = api(f"repos/{repos[0]}/actions/runs/{a.run}")
         return 0 if show_log(repos[0], r, a.tail, True) else 1
     link = Link(api)
+    if not a.full and not a.all_public and (not repos or repos == [CORE]):
+        from janus_training_panel_ru import run
+        return run(a, api, link, out)
     pulse = Pulse()
     previous = {}
     first_scan = True

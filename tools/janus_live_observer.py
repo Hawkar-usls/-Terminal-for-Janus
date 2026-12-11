@@ -4,6 +4,7 @@ import argparse
 import concurrent.futures as cf
 import datetime as dt
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -80,9 +81,21 @@ def scan(repo):
     for status in ("in_progress", "queued", "waiting", "requested", "pending"):
         try:
             data = api(base + f"?status={status}&per_page=100")
-            if data["total_count"] > len(data["workflow_runs"]):
-                incomplete.append(status + ": truncated")
-            runs.update({r["id"]: r for r in data["workflow_runs"]})
+            found = {r["id"]: r for r in data["workflow_runs"]}
+            # GitHub's result count can change while active workflows finish.
+            # Retry a short first page once; paginate at most three pages.
+            if data["total_count"] > len(found) and len(found) < 100:
+                data = api(base + f"?status={status}&per_page=100&page=1")
+                found = {r["id"]: r for r in data["workflow_runs"]}
+            if data["total_count"] > len(found):
+                for page in range(2, 4):
+                    more = api(base + f"?status={status}&per_page=100&page={page}")
+                    found.update({r["id"]: r for r in more["workflow_runs"]})
+                    if len(found) >= data["total_count"] or len(more["workflow_runs"]) < 100:
+                        break
+                if data["total_count"] > len(found):
+                    incomplete.append(status + ": count changed or pagination bounded")
+            runs.update(found)
         except Exception as exc:
             incomplete.append(status + ": " + clean(exc))
     return list(runs.values()), incomplete
@@ -134,12 +147,18 @@ def jobs(repo, r):
     return result
 
 
-def show_log(repo, r, tail):
+def show_log(repo, r, tail, raw_log=False):
     out("LOG", describe(repo, r), "|", r.get("html_url", ""))
     try:
         raw = gh("run", "view", str(r["id"]), "--repo", repo, "--attempt",
                  str(r.get("run_attempt", 1)), "--log", timeout=45)
         lines = [line for line in raw.splitlines() if line.strip()]
+        if not raw_log:
+            useful = [line for line in lines if not re.search(
+                r"\t(?:Post .+|Complete job|Set up job)\t", line, re.I)]
+            if useful:
+                lines = useful
+                out("  Activity tail (setup/cleanup omitted; --raw-logs for raw tail)")
         if not lines:
             out("  LOG EMPTY OR NOT PUBLISHED")
         for line in lines[-tail:]:
@@ -165,6 +184,7 @@ def main():
     p.add_argument("--once", action="store_true")
     p.add_argument("--logs", choices=("all", "failed", "none"), default="all")
     p.add_argument("--tail", type=int, default=8)
+    p.add_argument("--raw-logs", action="store_true", help="Include setup and cleanup log lines.")
     p.add_argument("--log-limit", type=int, default=2)
     p.add_argument("--job-limit", type=int, default=8)
     p.add_argument("--run", type=int, help="Show a specific completed run's log; requires one --repo.")
@@ -184,8 +204,9 @@ def main():
         if len(repos) != 1 or a.run <= 0:
             p.error("--run requires exactly one --repo and positive run ID.")
         r = api(f"repos/{repos[0]}/actions/runs/{a.run}")
-        return 0 if show_log(repos[0], r, a.tail) else 1
+        return 0 if show_log(repos[0], r, a.tail, True) else 1
     previous = {}
+    first_scan = True
     logged = set()
     # Never start jobs or write remote/local state; only a terminal observation.
     out("JANUS TERMINAL | LIVE OBSERVER R1 | READ_ONLY | Ctrl+C to exit")
@@ -251,7 +272,8 @@ def main():
             show_spine()
             current = {(repo, r["id"], r.get("run_attempt", 1)):
                        (r["status"], r.get("conclusion")) for repo, r in all_runs}
-            if previous:
+            old = previous
+            if not first_scan:
                 for repo, r in all_runs:
                     k = (repo, r["id"], r.get("run_attempt", 1))
                     if previous.get(k) != current[k]:
@@ -259,10 +281,15 @@ def main():
             previous = current
             eligible = [(repo, r) for repo, r in completed if
                         (a.logs == "all" or (a.logs == "failed" and r["conclusion"] == "failure"))
-                        and (repo, r["id"], r.get("run_attempt", 1)) not in logged]
+                        and (repo, r["id"], r.get("run_attempt", 1)) not in logged
+                        and (first_scan or old.get((repo, r["id"], r.get("run_attempt", 1))) !=
+                             ("completed", r.get("conclusion")))]
             for repo, r in eligible[:a.log_limit]:
-                if show_log(repo, r, a.tail):
+                if show_log(repo, r, a.tail, a.raw_logs):
                     logged.add((repo, r["id"], r.get("run_attempt", 1)))
+            first_scan = False
+            if len(logged) > 5000:
+                logged.intersection_update(current)
             out("SCAN COMPLETE |", utc(), "| job statuses may be live; raw logs depend on GitHub publication")
             if a.once:
                 return 1 if unknown or partial else 0
@@ -271,7 +298,7 @@ def main():
             if a.once:
                 return 1
         # Global scope can be large: cap average calls and leave shared API headroom.
-        effective = max(a.interval, 180 if len(repos or targets) > 10 else 120)
+        effective = max(a.interval, math.ceil((6 * len(targets) + 2 + a.job_limit + a.log_limit * 20) * 3600 / 3000))
         out("Next refresh in", max(0, int(effective - (time.monotonic()-began))), "seconds")
         time.sleep(max(1, effective - (time.monotonic()-began)))
 

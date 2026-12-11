@@ -1,0 +1,34 @@
+name: TERMINAL R3.6 real Scout trace
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/terminal-scout-trace-r36.yml'
+      - 'tools/janus_scout_trace_r36.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate original agent identity and report sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m py_compile tools/janus_scout_trace_r36.py tools/janus_training_panel_ru.py
+          PYTHONPATH=tools python3 - <<'PY'
+          import json
+          from janus_live_observer import api
+          from janus_scout_trace_r36 import collect
+          d=collect(api)
+          assert len(d["agents"])==17
+          assert len({a["agent_id"] for a in d["agents"]})==17
+          assert d["organs"]
+          print("R36_SCOUT_TRACE",json.dumps({"report_run":d["report_run"],"report_utc":d["report_utc"],"observed_utc":d["observed_utc"],"agents":[{"id":a["agent_id"],"target":a["target"],"turn":a["turn"],"snapshot":a["snapshot"],"model_ok":a["model_ok"],"ascent":a["ascent"],"report_bound":a["report"] is not None,"execution":a["execution"]} for a in d["agents"]],"public_roles":len(d["organs"]),"gaps":d["gaps"]}))
+          PY

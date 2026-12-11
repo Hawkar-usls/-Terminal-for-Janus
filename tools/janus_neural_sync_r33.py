@@ -10,6 +10,7 @@ import re
 import subprocess
 import zipfile
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 CORE="Hawkar-usls/Janus-Demiurge"
 SWARM="Hawkar-usls/janus-distributed-ai-swarm"
@@ -103,23 +104,33 @@ def compare(bundles):
             "raw_utc_overlap_seconds":overlap/1e9 if spans else None,
             "confirmed_cross_runner_neural_concurrency":None,
             "clock_cross_runner_verified":False}
+def collect_source(api, source):
+    repo,wf,prefix,job=source
+    try:
+        runs=api(f"repos/{repo}/actions/workflows/{wf}/runs?per_page=5")["workflow_runs"]
+        for run in runs:
+            if run.get("head_branch")!="main":continue
+            try:b=load_bundle(api,repo,run,prefix,job)
+            except Exception:b=None
+            if b:return prefix,b
+    except Exception:pass
+    return prefix,None
+
 def collect(api):
+    # Independent observations, bounded fan-out, failures remain isolated.
+    # Inspired by original COOLING TOWER; no dispatch or scheduling authority.
     bundles=[];missing=[]
-    for repo,wf,prefix,job in SOURCES:
-        found=False
-        try:
-            runs=api(f"repos/{repo}/actions/workflows/{wf}/runs?per_page=5")["workflow_runs"]
-            for run in runs:
-                if run.get("head_branch")!="main":continue
-                try:b=load_bundle(api,repo,run,prefix,job)
-                except Exception:b=None
-                if b:
-                    bundles.append(b);found=True
-                    break
-        except Exception:pass
-        if not found:missing.append(prefix)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures={pool.submit(collect_source,api,s):s[2] for s in SOURCES}
+        for future in as_completed(futures):
+            prefix=futures[future]
+            try:_,b=future.result()
+            except Exception:b=None
+            if b:bundles.append(b)
+            else:missing.append(prefix)
+    bundles.sort(key=lambda b:(b["repository"],b["run_id"]))
     return {"schema":"janus.terminal.neural_sync.r33.v1","bundles":bundles,
-            "missing":missing,"comparison":compare(bundles),"authority_delta":0}
+            "missing":sorted(missing),"comparison":compare(bundles),"authority_delta":0}
 def show(line,data,spark,f,agents):
     if not data:return
     line("7. СИНХРОНИЗАЦИЯ НЕЙРОСЕТЕЙ")

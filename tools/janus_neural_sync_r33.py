@@ -85,24 +85,94 @@ def load_bundle(api,repo,run,prefix,job_name):
     return {"repository":repo,"run_id":run["id"],"run_attempt":run["run_attempt"],"head_sha":run["head_sha"],
             "job_id":job["id"],"runner_id":job.get("runner_id"),"job_conclusion":job.get("conclusion"),
             "artifact_id":a["id"],"rows":rows}
-def compare(bundles):
-    spans=[]
-    for b in bundles:
-        rid=b.get("runner_id")
-        if type(rid) is not int or rid<=0:continue
-        spans.extend((r["start_utc_ns"],r["end_utc_ns"],rid,b["run_id"]) for r in b["rows"])
-    # Sweep union of per-runner envelopes; same runner never counted twice.
+
+def clock_bundle(api,repo,run,job_name):
+    name=f"terminal-clock-{run['id']}-{run['run_attempt']}"
+    rows=api(f"repos/{repo}/actions/runs/{run['id']}/artifacts?name={name}&per_page=10")["artifacts"]
+    rows=[x for x in rows if x.get("name")==name and not x.get("expired")]
+    if len(rows)!=1:return None
+    a=rows[0]
+    if type(a.get("size_in_bytes")) is not int or not 0<a["size_in_bytes"]<=16384:return None
+    p=subprocess.run(["gh","api","--method","GET",f"repos/{repo}/actions/artifacts/{a['id']}/zip"],capture_output=True,timeout=20)
+    if p.returncode or len(p.stdout)>16384:return None
+    if a.get("digest") and a["digest"]!="sha256:"+hashlib.sha256(p.stdout).hexdigest():return None
+    values={}
+    with zipfile.ZipFile(io.BytesIO(p.stdout)) as z:
+        files=z.infolist()
+        if len(files)!=2 or {f.filename for f in files}!={"before.json","after.json"}:return None
+        for f in files:
+            if f.file_size>8192:return None
+            v=json.loads(z.read(f))
+            phase=f.filename[:-5]
+            if (v.get("sha256")!=seal({k:x for k,x in v.items() if k!="sha256"})
+                or v.get("schema")!="janus.chronosync.runner_clock.r34.v1"
+                or v.get("repository")!=repo or v.get("run_id")!=str(run["id"])
+                or v.get("run_attempt")!=str(run["run_attempt"]) or v.get("event_sha")!=run["head_sha"]
+                or v.get("job")!=job_name or v.get("phase")!=phase
+                or v.get("independent_utc_attestation") is not False or v.get("authority_delta")!=0):return None
+            keys=("wall_before_ns","wall_after_ns","mono_before_ns","mono_after_ns")
+            if any(type(v.get(k)) is not int or v[k]<=0 for k in keys):return None
+            if v["wall_after_ns"]<v["wall_before_ns"] or v["mono_after_ns"]<v["mono_before_ns"]:return None
+            values[phase]=v
+    return {"artifact_id":a["id"],"observations":values}
+
+def conditional_window(b):
+    # Two local clock estimates are not an independently authenticated UTC source.
+    # The 1000 ppm drift allowance is a declared conservative assumption, not
+    # a guarantee; the result never changes confirmed concurrency from UNKNOWN.
+    clock=b.get("clock")
+    if not clock:return None
+    a=clock["observations"]["before"];z=clock["observations"]["after"]
+    bounds=[]
+    for v in (a,z):
+        if v.get("status")!="LOCAL_CHRONY_ESTIMATE":return None
+        r=v.get("chrony",{})
+        if (r.get("leap_normal") is not True or type(r.get("stratum")) is not int or not 1<=r["stratum"]<=15
+            or not all(number(r.get(k)) for k in ("root_delay_s","root_dispersion_s","skew_ppm"))
+            or type(r.get("system_offset_s")) not in (int,float) or not math.isfinite(r["system_offset_s"])):return None
+        expected=math.ceil((abs(r["system_offset_s"])+r["root_delay_s"]/2+r["root_dispersion_s"])*1e9)
+        if r.get("estimated_error_ns")!=expected or expected>1_000_000_000:return None
+        bounds.append(expected)
+    lo,hi=a["wall_after_ns"],z["wall_before_ns"]
+    elapsed=z["mono_before_ns"]-a["mono_after_ns"]
+    if not 0<hi-lo<=600_000_000_000 or elapsed<=0:return None
+    # Reject visible clock jumps and excessively long sampling calls.
+    if abs((hi-lo)-elapsed)>max(5_000_000,elapsed//1000):return None
+    duration=max(hi-lo,elapsed)
+    skew=max(a["chrony"]["skew_ppm"],z["chrony"]["skew_ppm"],1000)
+    bound=max(bounds)+math.ceil(duration*skew/1e6)+max(
+        a["mono_after_ns"]-a["mono_before_ns"],z["mono_after_ns"]-z["mono_before_ns"])
+    return lo,hi,bound
+
+def sweep(spans):
     events=[]
-    for a,b,rid,run in spans:events.extend(((a,1,rid),(b,-1,rid)))
+    for a,b,rid in spans:
+        if a<b:events.extend(((a,1,rid),(b,-1,rid)))
     counts=defaultdict(int);peak=0;overlap=0;last=None
     for t,sign,rid in sorted(events):
         if last is not None and len(counts)>=2:overlap+=t-last
         counts[rid]+=sign
         if counts[rid]==0:del counts[rid]
         peak=max(peak,len(counts));last=t
-    return {"raw_utc_peak_runner_envelopes":peak if spans else None,
-            "raw_utc_overlap_seconds":overlap/1e9 if spans else None,
-            "confirmed_cross_runner_neural_concurrency":None,
+    return peak if events else None,overlap/1e9 if events else None
+
+def compare(bundles):
+    spans=[];conditional=[];clock_windows=[]
+    for b in bundles:
+        rid=b.get("runner_id")
+        if type(rid) is not int or rid<=0:continue
+        spans.extend((r["start_utc_ns"],r["end_utc_ns"],rid) for r in b["rows"])
+        window=conditional_window(b)
+        if window:
+            lo,hi,error=window
+            clock_windows.append({"runner_id":rid,"run_id":b["run_id"],"conditional_error_ns":error})
+            conditional.extend((r["start_utc_ns"]+error,r["end_utc_ns"]-error,rid)
+                for r in b["rows"] if lo<=r["start_utc_ns"]<r["end_utc_ns"]<=hi)
+    peak,overlap=sweep(spans)
+    cp,co=sweep(conditional)
+    return {"raw_utc_peak_runner_envelopes":peak,"raw_utc_overlap_seconds":overlap,
+            "conditional_clock_windows":clock_windows,"conditional_peak_runner_envelopes":cp,
+            "conditional_overlap_seconds":co,"confirmed_cross_runner_neural_concurrency":None,
             "clock_cross_runner_verified":False}
 def collect_source(api, source):
     repo,wf,prefix,job=source
@@ -112,7 +182,10 @@ def collect_source(api, source):
             if run.get("head_branch")!="main":continue
             try:b=load_bundle(api,repo,run,prefix,job)
             except Exception:b=None
-            if b:return prefix,b
+            if b:
+                try:b["clock"]=clock_bundle(api,repo,run,job)
+                except Exception:b["clock"]=None
+                return prefix,b
     except Exception:pass
     return prefix,None
 
@@ -147,5 +220,6 @@ def show(line,data,spark,f,agents):
                      "| градиент",f(r["gradient_norm"]),"| параметры",r["trainable_parameters"])
     c=data["comparison"]
     line("Совпадение UTC-интервалов (не аттестация):",f(c["raw_utc_overlap_seconds"],3),"с | пиковых runner",c["raw_utc_peak_runner_envelopes"])
-    line("Подтверждённая межмашинная одновременность: нет данных; часы не аттестованы.")
+    line("CHRONOSYNC: локальных оценок часов",len(c.get("conditional_clock_windows",[])),"| условное пересечение",f(c.get("conditional_overlap_seconds"),3),"с")
+    line("Подтверждённая межмашинная одновременность: нет данных; независимой аттестации часов нет.")
     if data["missing"]:line("Датчики без полученной квитанции:",", ".join(data["missing"]),kind="warning")

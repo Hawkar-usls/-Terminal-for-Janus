@@ -88,11 +88,27 @@ def inventory(api,discover):
                 if not ok:job_unknown.append(f"{repo}#{run}:partial")
             except Exception:job_unknown.append(f"{repo}#{run}:unknown")
     jobs.sort(key=lambda j:(j["repo"].lower(),j["job_id"]))
+    # Bind the existing MAAT relay only to the original native training job.
+    candidates=[j for j in jobs if j["repo"]==CORE and j["workflow"]=="JANUS Native Model" and j["job"]=="native"]
+    if candidates:
+        try:
+            p=api(f"repos/{CORE}/contents/terminal-live/native-training.json?ref=janus%2Fterminal-training-telemetry",
+                  "-H","Accept: application/vnd.github.raw+json")
+            age=(dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(p["observed_at_utc"])).total_seconds()
+            for j in candidates:
+                if (p.get("schema")=="janus.terminal.native_training_progress.v1"
+                    and p.get("authority_delta")==0 and p.get("run_id")==str(j["run_id"])
+                    and p.get("run_attempt")==str(j["attempt"]) and -30<=age<=300):
+                    j["native_progress"]={k:p.get(k) for k in ("step","total_steps","train_loss","preclip_grad_norm","learning_rate","observed_at_utc")}
+        except Exception:
+            pass
     return {"schema":SCHEMA,"started_utc":start,
             "finished_utc":dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "scope":scope,"janus_scope":janus_scope,"contour_ok":contour_ok,"unknown_repos":missing,"partial_repos":partial,
             "active_runs":len(active),"unscanned_runs":max(0,len(active)-MAX_RUNS),
-            "unknown_jobs":job_unknown,"jobs":jobs,"physical_machine_count":None,
+            "unknown_jobs":job_unknown,"jobs":jobs,"reported_runner_ids":len({j["runner_id"] for j in jobs if type(j["runner_id"]) is int and j["runner_id"]>0}),
+            "jobs_without_runner_id":sum(not(type(j["runner_id"]) is int and j["runner_id"]>0) for j in jobs),
+            "physical_machine_count":None,
             "neural_concurrency":None,"authority_delta":0}
 
 

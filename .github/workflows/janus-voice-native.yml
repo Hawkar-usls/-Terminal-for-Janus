@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - '.github/workflows/janus-voice-native.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/janus-voice-native.yml'
   issues:
     types: [opened]
   workflow_dispatch:
@@ -12,6 +16,7 @@ jobs:
   native:
     if: >-
       github.event_name == 'pull_request' ||
+      github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issues' && github.actor == 'Hawkar-usls' &&
        github.event.issue.user.id == 242020399 &&
@@ -25,6 +30,19 @@ jobs:
           ref: cbca8c18fd7df6959c3b3ea792fe2d0ba1549dfd
           persist-credentials: false
           path: brain
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/The-Voice-of-Janus
+          ref: 19471ba49585869c1717aed612ef46201e82c9da
+          persist-credentials: false
+          path: voice
+      - name: Load historical real owner questions for paired replay on main
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/issues/53 > replay-53.json
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/issues/54 > replay-54.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -37,7 +55,9 @@ jobs:
         working-directory: brain
         run: |
           python - <<'PY'
-          import base64, hashlib, json, os, subprocess
+          import base64, hashlib, json, os, subprocess, sys
+          sys.path.insert(0, str(__import__('pathlib').Path('../voice/src').resolve()))
+          from native_text_guard import generate_utf8
           from pathlib import Path
           import torch
           from janus_model.model import ByteTokenizer
@@ -58,15 +78,21 @@ jobs:
               assert issue['title'] == '[JANUS NATIVE CHAT]'
               assert os.environ['GITHUB_ACTOR'] == 'Hawkar-usls'
               prompts = [issue.get('body') or '']
+          elif os.environ['GITHUB_EVENT_NAME'] == 'push':
+              prior = [json.loads(Path(f'../replay-{n}.json').read_text()) for n in (53,54)]
+              assert all(i['user']['id']==242020399 and i['title']=='[JANUS NATIVE CHAT]' for i in prior)
+              prompts = [i['body'] for i in prior]
           else:
               prompts = ['Hello JANUS. Who are you?', 'Привет, Янус. Кто ты?']
           results = []
+          pairs = []
           for prompt in prompts:
               raw = prompt.encode('utf-8', errors='strict')
               packed = 'Q:' + prompt + '\nJANUS:'
               ids = ByteTokenizer.encode(packed, bos=True)
               if not raw or len(ids) + 1 > model.config.context_length:
                   results.append({'status':'HOLD_PROMPT_LENGTH','prompt_sha256':hashlib.sha256(raw).hexdigest()})
+                  pairs.append({'status':'HOLD_PROMPT_LENGTH','prompt_sha256':hashlib.sha256(raw).hexdigest()})
                   continue
               torch.manual_seed(20260901)
               with torch.inference_mode():
@@ -84,7 +110,13 @@ jobs:
               results.append({'status':status,'prompt_sha256':hashlib.sha256(raw).hexdigest(),
                 'prompt_tokens':ids,'generated_token_ids':new_ids,'raw_bytes_base64':base64.b64encode(payload).decode('ascii'),
                 'raw_bytes_sha256':hashlib.sha256(payload).hexdigest(),'raw_text':text})
+              torch.manual_seed(20260901)
+              candidate = generate_utf8(model, ids, max_new_tokens=64, temperature=0.75, top_k=40)
+              pairs.append({'prompt_sha256':hashlib.sha256(raw).hexdigest(),'baseline':results[-1], 'candidate':candidate})
           assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+          pair_receipt={'schema':'janus.voice.r21.paired_decode.v1','event':os.environ['GITHUB_EVENT_NAME'], 'run_id':os.environ['GITHUB_RUN_ID'],'source_commit':pin,'checkpoint_sha256':digest,'voice_commit':'19471ba49585869c1717aed612ef46201e82c9da','historical_owner_replay':os.environ['GITHUB_EVENT_NAME']=='push','pairs':pairs,'semantic_admission':False,'weights_changed':False,'gs_delta':0}
+          pair_receipt['receipt_sha256']=hashlib.sha256(json.dumps(pair_receipt,sort_keys=True,ensure_ascii=True,separators=(',',':')).encode('ascii')).hexdigest()
+          Path('../native-r21-paired.json').write_text(json.dumps(pair_receipt,ensure_ascii=True,sort_keys=True),encoding='utf-8')
           receipt = {'schema':'janus.voice.native.v1','request_id':str(issue.get('number',os.environ['GITHUB_RUN_ID'])),
             'run_id':os.environ['GITHUB_RUN_ID'],'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],
             'source_commit':pin,'checkpoint_sha256':digest,'model_context':model.config.context_length,
@@ -93,12 +125,15 @@ jobs:
           receipt['receipt_sha256'] = hashlib.sha256(canonical.encode('ascii')).hexdigest()
           Path('../native-receipt.json').write_text(json.dumps(receipt,ensure_ascii=True,sort_keys=True),encoding='utf-8')
           if not live:
-              assert len(results)==2 and all('generated_token_ids' in r for r in results)
+              assert len(results)==2 and len(pairs)==2
+          assert all(p.get('status')=='HOLD_PROMPT_LENGTH' or p['candidate']['status'] in ('NATIVE_RAW_OUTPUT','HOLD_EMPTY') for p in pairs)
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: janus-voice-native-receipt
-          path: native-receipt.json
+          path: |
+            native-receipt.json
+            native-r21-paired.json
           if-no-files-found: error
           retention-days: 14
   reply:

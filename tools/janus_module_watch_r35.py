@@ -25,6 +25,8 @@ STATES={"in_progress":"РАБОТАЕТ","queued":"В ОЧЕРЕДИ","waiting":
         "success":"ЗАВЕРШЁН","failure":"ОШИБКА","cancelled":"ОТМЕНЁН","skipped":"ПРОПУЩЕН",
         "timed_out":"ТАЙМ-АУТ","completed":"ЗАВЕРШЁН (итог неизвестен)","unknown":"НЕТ ДАННЫХ"}
 STEP_RU={
+ "JANUS chooses and presses bounded Demiurge buttons":"Выбирает разрешённые действия и ожидает причинные результаты",
+ "Run actions/checkout@v4":"Получает исходный код",
  "Train native candidate":"Обучает веса кандидата",
  "Promote or reject candidate and persist lineage state":"Сравнивает и сохраняет результат обучения",
  "Run JANUS from its own weights with modular organs and self memory":"Нативный вывод с собственной памятью",
@@ -51,6 +53,10 @@ def duration(start,end=None):
 def label(r):
     filename=str(r.get("path","")).split("/")[-1].split("@")[0]
     if filename in LABELS:return LABELS[filename]
+    exact={"JANUS Keymaster Attribution R2":LABELS["janus-keymaster-attribution.yml"],
+           "JANUS Secret Persistence Guard":("SECRET GUARD","Проверяет отсутствие утечки секретов в сохранённое состояние"),
+           "JANUS Native Observability":("NEURAL ACTIVITY","Наблюдает нативные нейросетевые операции")}
+    if r.get("name") in exact:return exact[r["name"]]
     return clean(r.get("name") or filename),"Отдельный workflow; назначение не аттестовано"
 def read_runs(api,endpoint):
     data=api(endpoint)

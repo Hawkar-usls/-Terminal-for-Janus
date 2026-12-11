@@ -19,6 +19,7 @@ SOURCES={
  "population":(REG,"data/JANUS-MASS-ENTITY-R11-NATIVE-RESULT-48500713221.json","janus.mass_entity.r11.native_population.result.v1"),
  "spawnch":(REG,"data/JANUS-MASS-ENTITY-R12-NEURAL-SWARM-RESULT-48502342319.json","janus.mass_entity.r12.neural_swarm.result.v1"),
  "kenshi":(CORE,"scout_swarm/orchestrator/outbox/JANUS_FULL_SYSTEM_SCOUT_DIRECTIONS_2026_08_22_V1/43839391281/CAUSAL_ACK_GENOME.json","janus.swarm.causal_ack_ledger.v1"),
+ "beacon":(REG,"data/JANUS-BEACON-R3-LIVE-NEURAL-CONTINUITY-2026-12-08.json","janus.beacon.r3.live_neural_continuity.v1"),
  "heredity":(GEN,"research/nimb_neural_population/river-r12a/48758456542/heredity.json","janus.river.heredity.r11.v1"),
 }
 
@@ -80,6 +81,8 @@ def collect(api):
             elif key=="kenshi":
                 if d["epistemic_boundary"]["complete_trace_proves_scientific_truth"] is not False:raise ValueError("authority")
                 payload={"run_id":d["run_id"],"stats":d["stats"]}
+            elif key=="beacon":
+                payload={k:d.get(k) for k in ("source","architecture","observations","gradient_updates","restore_exact_weights","restore_exact_steps","admission")}
             else:
                 payload={k:d.get(k) for k in ("run_id","status","accepted_local_generations","generation_attempts","production_promotion","generations","final_holdout")}
             data[key]={"source":repo+":"+path,"source_commit":heads[repo],"data":payload}
@@ -131,6 +134,8 @@ class Metrology:
             d=collect(self.api)
             save_atomic(self.root,"distributed-metrology-latest.json",d)
             with self.lock:self.data=d
+        except Exception:
+            pass
         finally:
             with self.lock:self.busy=False;self.next=time.monotonic()+300
 
@@ -189,6 +194,9 @@ class Metrology:
         if "kenshi" in h:
             p=h["kenshi"]["data"];s=p["stats"]
             line("KENSHI (история #"+p["run_id"]+"):",s["causal_ack_count"],"ACK | полных трасс",s["status_counts"].get("COMPLETE_TRACE",0),"| изменений состояния",s["state_change_count"],"| не доказательство усвоения")
+        if "beacon" in h:
+            p=h["beacon"]["data"]
+            line("BEACON (история #"+str(p["source"]["run"])+"):",p["observations"],"наблюдений |",p["gradient_updates"],"обновлений |",p["architecture"]["parameters"],"параметр | точное восстановление:",p["restore_exact_weights"],"| допуск:",p["admission"])
         if "heredity" in h:
             p=h["heredity"]["data"]
             line("RIVER / NIMB (история #"+p["run_id"]+"):",p["accepted_local_generations"],"/",p["generation_attempts"],"локальных поколений | производство: нет")

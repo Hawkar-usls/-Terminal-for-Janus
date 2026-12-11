@@ -135,6 +135,33 @@ janus.cmd --all-public --logs none
 
 Replace the example run ID with a real ID displayed by the observer. Default polling: five minutes; large scopes may be slowed further to preserve the shared API budget, while focused scans may run faster. Each scan shows its actual UTC/local observation time, source statuses, and UNKNOWN/PARTIAL when data is inaccessible or incomplete. The latest 20 runs per repository are sampled, plus explicit active-status queries (up to three pages per active status, with changing counts marked PARTIAL); detailed steps are bounded by `--job-limit`. Completed-run activity tails omit setup/cleanup by default (use `--raw-logs` to include them). Log tails are bounded by `--log-limit` and `--tail`; in-progress raw stdout is not guaranteed by GitHub. Common credential patterns are redacted, but logs may still contain sensitive data; do not publish the window. No synthetic telemetry or GS inference from successful workflows. Stop with Ctrl+C.
 
+## PowerShell — live observatory R2
+
+Update the existing checkout, then launch directly in PowerShell:
+
+```powershell
+Set-Location "$env:USERPROFILE\janus-terminal-monitor"
+git pull --ff-only
+python -u .\tools\janus_live_observer.py
+```
+
+Colors: cyan = active workflow, green = successful execution, yellow = incomplete/degraded/unknown, red = failure, magenta = transition. Color is enabled only on a compatible interactive terminal; use `--no-color` to disable it.
+
+R2 reads the original DEMIURGE committed weight telemetry, SCOUT swarm receipt and CONDUCTOR state. Weight counter deltas compare consecutive observations within the session; no adaptive-loss comparability is assumed. SCOUT snapshots and model-synthesis success are distinct from live neural-agent concurrency. CONDUCTOR workflow timing uses GitHub run timestamps (elapsed / estimated completed duration), not exact cognitive-cycle time. Historical Gear Score R3.5/R3.6 receipts are displayed with dates; current R4 remains UNKNOWN until a canonical current source is bound. No inferred GS.
+
+The default local shared metadata journal is `%LOCALAPPDATA%\JANUS\observer`. It has UTC-dated JSONL files (`observer-YYYY-MM-DD.jsonl`, `events-YYYY-MM-DD.jsonl`, `errors-YYYY-MM-DD.jsonl`). It can be read simultaneously by the operator and authorized Remote Desktop Commander; no public upload, token storage or raw job stdout retention. Source-derived metadata may still be sensitive. Files accumulate locally; use `--no-journal` or `--journal-dir` to change this behavior.
+
+Separate PowerShell window, live events or errors:
+
+```powershell
+$d = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+Get-Content "$env:LOCALAPPDATA\JANUS\observer\events-$d.jsonl" -Tail 20 -Wait
+# Or errors:
+Get-Content "$env:LOCALAPPDATA\JANUS\observer\errors-$d.jsonl" -Tail 20 -Wait
+```
+
+An events/errors file appears when its first matching record is written. Reopen the tail command after UTC midnight to follow the next file. The journal is local observation, not a native JANUS learning or attestation record.
+
 ## Habitat
 
 The original `.janus/HABITAT_LINK.json` remains authoritative for the repository-to-Habitat safety boundary: repository source history stays authoritative, write-back is denied by default, and explicit human authorization is required for writes.

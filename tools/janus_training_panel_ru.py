@@ -7,6 +7,7 @@ import time
 from janus_live_pulse import check_update, RELOAD
 from janus_runner_inventory import RunnerWatch, valid_resources
 import janus_observatory_r2 as journal
+from janus_distributed_metrology import Metrology
 
 CORE = "Hawkar-usls/Janus-Demiurge"
 STATUS = {"in_progress":"В РАБОТЕ", "queued":"В ОЧЕРЕДИ", "pending":"ОЖИДАНИЕ",
@@ -87,7 +88,7 @@ def receipt(api, link, s):
     return d, row
 
 
-def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
+def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, metrology=None, agents=False):
     # Collect first, then draw. Do not erase the existing screen while network calls run.
     link.bind()
     s = link.source("model_state")
@@ -182,6 +183,7 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
     if d.get("checkpoint_sha256")==link.checkpoint() and d.get("native_model_decision") is True and all(d.get("authority",{}).get(k) is False for k in ("truth","evidence","direct_repository_mutation","autonomous_merge")):
         line("Решение Януса:",status(d.get("status")))
     line("GEAR SCORE: текущий подтверждённый итог не подключён.")
+    fleet = None
     if runner_watch:
         fleet, fault, busy = runner_watch.view()
         line("5. ВЫЧИСЛИТЕЛЬНЫЕ УЗЛЫ  (все обнаруженные активные jobs)")
@@ -210,6 +212,12 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
                 line("Часть источников недоступна; показан последний снимок.",kind="warning")
         else:
             line("Инвентаризация выполняется..." if busy else "Инвентаризация недоступна.",kind="warning")
+    if metrology:
+        try:
+            spine=link.source("research")
+        except Exception:
+            spine={}
+        metrology.show(line,fleet,progress,s,scout,spine,agents)
     line("═"*76)
     line("Автообновление • Ctrl+C — выход • --full — технический журнал")
     snapshot = {"attempt_count":s.get("attempt_count"),"promotion_count":s.get("promotion_count"),
@@ -223,6 +231,8 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
 
 def run(a, api, link, out, discover):
     watch = RunnerWatch(api, discover, journal_dir=journal.JOURNAL)
+    metrology = Metrology(api, journal.JOURNAL)
+    metrology.request(sync=a.once)
     if a.once:
         watch._collect()
     else:
@@ -241,7 +251,8 @@ def run(a, api, link, out, discover):
             if budget["remaining"] < 200:
                 raise RuntimeError("budget")
             watch.request()
-            prev = render(api,link,out,prev,redraw=not a.once,runner_watch=watch)
+            metrology.request()
+            prev = render(api,link,out,prev,redraw=not a.once,runner_watch=watch,metrology=metrology,agents=a.agents)
             failures = 0
             if a.once:
                 return 0

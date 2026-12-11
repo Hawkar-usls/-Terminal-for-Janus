@@ -4,6 +4,9 @@ Running job != physical machine != neural activity. No job is started by observe
 import concurrent.futures as cf
 import datetime as dt
 import json
+import os
+from pathlib import Path
+import tempfile
 import re
 import threading
 import time
@@ -33,14 +36,15 @@ def pages(api,url,key,limit):
 
 def inventory(api,discover):
     start=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    scope=sorted(set(discover(False)),key=str.lower)
+    janus_scope=sorted(set(discover(False)),key=str.lower)
+    scope=sorted(set(discover(True)),key=str.lower)
     # Recover original Meta Registry contour; union with current observer discovery.
     contour_ok=True
     try:
         c=api(f"repos/{REGISTRY}/contents/agent-observatory/JANUS_CONTOUR_MANIFEST.json?ref=main",
               "-H","Accept: application/vnd.github.raw+json")
-        public={r.lower():r for r in discover(True)}
-        scope=sorted(set(scope)|{public[r["repo"].lower()] for r in c["repositories"]
+        public={r.lower():r for r in scope}
+        janus_scope=sorted(set(janus_scope)|{public[r["repo"].lower()] for r in c["repositories"]
                                 if r["repo"].lower() in public},key=str.lower)
     except Exception:
         contour_ok=False
@@ -86,17 +90,18 @@ def inventory(api,discover):
     jobs.sort(key=lambda j:(j["repo"].lower(),j["job_id"]))
     return {"schema":SCHEMA,"started_utc":start,
             "finished_utc":dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-            "scope":scope,"contour_ok":contour_ok,"unknown_repos":missing,"partial_repos":partial,
+            "scope":scope,"janus_scope":janus_scope,"contour_ok":contour_ok,"unknown_repos":missing,"partial_repos":partial,
             "active_runs":len(active),"unscanned_runs":max(0,len(active)-MAX_RUNS),
             "unknown_jobs":job_unknown,"jobs":jobs,"physical_machine_count":None,
             "neural_concurrency":None,"authority_delta":0}
 
 
 class RunnerWatch:
-    def __init__(self,api,discover,interval=120):
+    def __init__(self,api,discover,interval=120,journal_dir=None):
         self.api=api;self.discover=discover;self.interval=max(120,interval)
         self.snapshot=None;self.error=False;self.busy=False;self.next=0
         self.lock=threading.Lock()
+        self.journal_dir=Path(journal_dir) if journal_dir else None
 
     def request(self):
         with self.lock:
@@ -107,6 +112,16 @@ class RunnerWatch:
     def _collect(self):
         try:
             result=inventory(self.api,self.discover)
+            if self.journal_dir:
+                try:
+                    with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=self.journal_dir,delete=False) as fp:
+                        json.dump(result,fp,ensure_ascii=False,indent=2)
+                        tmp=fp.name
+                    os.replace(tmp,self.journal_dir/"runner-inventory-latest.json")
+                except OSError:
+                    if "tmp" in locals():
+                        try: os.unlink(tmp)
+                        except OSError: pass
             with self.lock:self.snapshot=result;self.error=False
         except Exception:
             with self.lock:self.error=True

@@ -193,7 +193,7 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
             for repo, jobs in groups.items():
                 line(repo+(":" if jobs[0]["repo"] in fleet["janus_scope"] else " (вне контура):"),len(jobs),"|", "; ".join(str(j["job"]) for j in jobs[:3])+
                      (f"; ещё {len(jobs)-3}" if len(jobs)>3 else ""))
-            line("Физические машины, CPU/RAM и нейросетевая параллельность: не подтверждены общим замером.")
+            line("Runner ID:",fleet.get("reported_runner_ids","нет данных"),"| без ID:",fleet.get("jobs_without_runner_id","нет данных"),"| CPU/RAM и нейросетевая параллельность: общий замер отсутствует.")
             if fault or not fleet["contour_ok"]:
                 line("Часть источников недоступна; показан последний снимок.",kind="warning")
         else:

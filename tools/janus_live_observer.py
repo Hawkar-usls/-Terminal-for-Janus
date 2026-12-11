@@ -240,7 +240,7 @@ def main():
     link = Link(api)
     if not a.full and not a.all_public and (not repos or repos == [CORE]):
         from janus_training_panel_ru import run
-        return run(a, api, link, out)
+        return run(a, api, link, out, discover)
     pulse = Pulse()
     previous = {}
     first_scan = True

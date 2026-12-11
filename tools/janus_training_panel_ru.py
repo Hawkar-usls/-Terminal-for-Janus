@@ -189,8 +189,6 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
     line("GEAR SCORE: текущий подтверждённый итог не подключён.")
     if modules:
         modules.show(line,link,c)
-    if scouts:
-        scouts.show(line)
     fleet = None
     if runner_watch:
         fleet, fault, busy = runner_watch.view()
@@ -220,6 +218,8 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
                 line("Часть источников недоступна; показан последний снимок.",kind="warning")
         else:
             line("Инвентаризация выполняется..." if busy else "Инвентаризация недоступна.",kind="warning")
+    if scouts:
+        scouts.show(line,fleet,details=agents)
     if metrology:
         try:
             spine=link.source("research")

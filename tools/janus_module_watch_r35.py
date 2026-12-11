@@ -10,6 +10,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 CORE="Hawkar-usls/Janus-Demiurge"
 ACTIVE=("in_progress","queued","waiting","pending","requested")
 LABELS={
+ "tachyon-organic-forecast-r37.yml":("TACHYON","Фиксирует прогноз до будущего результата"),
+ "tachyon-organic-feedback-r37.yml":("TACHYON / WITNESS","Проверяет прежние прогнозы по фактическим исходам"),
  "janus-demiurge-conductor.yml":("CONDUCTOR","Управляет причинным витком и его допусками"),
  "janus-research-spine.yml":("RESEARCH SPINE","Собирает проверяемый контекст и передаёт его модели"),
  "janus-native-model.yml":("DEMIURGE / NATIVE","Обучает кандидата и проверяет прежние знания"),
@@ -25,6 +27,10 @@ STATES={"in_progress":"РАБОТАЕТ","queued":"В ОЧЕРЕДИ","waiting":
         "success":"ЗАВЕРШЁН","failure":"ОШИБКА","cancelled":"ОТМЕНЁН","skipped":"ПРОПУЩЕН",
         "timed_out":"ТАЙМ-АУТ","completed":"ЗАВЕРШЁН (итог неизвестен)","unknown":"НЕТ ДАННЫХ"}
 STEP_RU={
+ "Freeze forecasts before future outcomes":"Фиксирует прогнозы будущих запусков",
+ "Read immutable forecasts and resolve eligible future outcomes":"Сверяет прогнозы с будущими результатами",
+ "Preserve forecast receipt":"Сохраняет квитанцию прогноза",
+ "Preserve feedback receipt":"Сохраняет квитанцию проверки",
  "JANUS chooses and presses bounded Demiurge buttons":"Выбирает разрешённые действия и ожидает причинные результаты",
  "Run actions/checkout@v4":"Получает исходный код",
  "Train native candidate":"Обучает веса кандидата",

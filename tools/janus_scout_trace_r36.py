@@ -136,9 +136,16 @@ class ScoutWatch:
         for a in d["agents"]:
             active=[x for x in a["execution"] if x["status"]=="in_progress"]
             modes={x["mode"] for x in active}
-            state=("синтез модели" if "MODEL_SYNTHESIS" in modes else "снимает состояние репозитория" if "REPOSITORY_SNAPSHOT" in modes else "выполняется служебный этап" if active else "нет активного задания в выборке")
+            waiting=any(x["status"] in ("queued","pending","waiting","requested") for x in a["execution"])
+            state=("синтез модели (не обучение)" if "MODEL_SYNTHESIS" in modes else "снимает состояние репозитория" if "REPOSITORY_SNAPSHOT" in modes else "выполняется служебный этап" if active else "ожидает запуска задания" if waiting else "нет активного задания в выборке")
             kind="event" if "MODEL_SYNTHESIS" in modes else "success" if "REPOSITORY_SNAPSHOT" in modes else "active" if active else "warning" if any(x["status"] in ("queued","pending","waiting") for x in a["execution"]) else "info"
             line(a["agent_id"],"|",state,"| виток",a["turn"],kind=kind)
             line("  "+TASKS.get(a["role"],a["role"]),"|",str(a["target"]).split("/")[-1])
+            if active or waiting:
+                for x in a["execution"]:
+                    if x["status"] in ("in_progress","queued","pending","waiting","requested"):
+                        line("  Запуск #"+str(x["run_id"]),"| задание #"+str(x["job_id"]),"|",x["stage"] or "этап ещё не опубликован")
             rep=a["report"] or {}
             line("  Последний отчёт:",("снимок получен" if a["snapshot"] else "снимок не подтверждён"),"|",("синтез успешен" if a["model_ok"] else "синтез ограничен" if a["model_degraded"] else "синтез не подтверждён"),"|",("новые свидетельства" if a["ascent"]=="ASCENDED_NEW_EVIDENCE" else "новые свидетельства не подтверждены"),"|",rep.get("created_at_utc") or "нет квитанции")
+            if rep.get("failure_reason")=="policy_hold":line("  Причина ограничения синтеза: политика допуска; снимок сохранён.")
+            if details and rep.get("target_commit"):line("  Исходный коммит:",rep["target_commit"][:12])

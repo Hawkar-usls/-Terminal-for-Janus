@@ -1,0 +1,42 @@
+name: TERMINAL R3.3 real neural receipt verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/terminal-neural-sync-r33.yml'
+      - 'tools/janus_neural_sync_r33.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate original completed KENSHI receipts and inspect current native spans
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m py_compile tools/janus_neural_sync_r33.py tools/janus_distributed_metrology.py
+          PYTHONPATH=tools python3 - <<'PY'
+          import json
+          from janus_live_observer import api
+          from janus_neural_sync_r33 import load_bundle, collect, compare, SWARM, CORE
+          run=api(f"repos/{SWARM}/actions/runs/48851209357")
+          assert run["head_sha"]=="2f95524f968d6f40e8433195811ec98bab644fad"
+          b=load_bundle(api,SWARM,run,"terminal-agent-steps-r11","causal-collective-plasticity")
+          assert b is not None
+          rows=b["rows"]
+          assert len(rows)==864
+          assert len({(r["seed"],r["arm"],r["agent_id"]) for r in rows})==36
+          assert all(r["gradient_kind"]=="PRECLIP_L2" and r["gradient_norm"] is not None for r in rows)
+          print("R33_REAL_AGENT_ARTIFACT_PASS",json.dumps({"run_id":b["run_id"],"artifact_id":b["artifact_id"],"runner_id":b["runner_id"],"steps":len(rows),"trajectories":36,"parameter_counts":sorted({r["trainable_parameters"] for r in rows})}))
+          d=collect(api)
+          print("R33_CURRENT_SOURCE_COVERAGE",json.dumps({"bundles":[{"repository":v["repository"],"run_id":v["run_id"],"runner_id":v["runner_id"],"rows":len(v["rows"])} for v in d["bundles"]],"missing":d["missing"],"comparison":d["comparison"]}))
+          assert compare([b])["confirmed_cross_runner_neural_concurrency"] is None
+          assert d["comparison"]["confirmed_cross_runner_neural_concurrency"] is None
+          PY

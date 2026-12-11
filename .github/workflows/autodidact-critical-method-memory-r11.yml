@@ -64,6 +64,79 @@ jobs:
           (out/"summary.json").write_text(m.canon(summary)+"\n")
           print("AUTODIDACT_ORIGINAL_METHOD_EVENTS=3;REPLAY=PASS;CONFLICT=REJECTED;HEAD="+head)
           PY
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 09018ef79b3b383e1f7364eed808b830f6e3ac73
+          path: river-registry
+          sparse-checkout: data/JANUS-RIVER-R12B-NEGATIVE-METHOD-EVIDENCE-2026-12-11.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/-Terminal-for-Janus
+          ref: a5bbefc154f6510698817bcc735a9e04bd3462ed
+          path: previous-custody
+          sparse-checkout: research/autodidact/critical-recovery-r11
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Original AUTODIDACT inherits real negative River method events
+        run: |
+          python3 - <<'PY'
+          import pathlib,sys
+          sys.path.insert(0,"original/tools")
+          import janus_autodidact_method_memory as m
+          P=pathlib.Path
+          prior=P("previous-custody/research/autodidact/critical-recovery-r11/journal.jsonl").read_bytes()
+          assert prior==P("journal/journal.jsonl").read_bytes()
+          rows=[m.strict(line) for line in prior.splitlines()]
+          parent=m.verify_chain(rows)
+          assert len(rows)==3
+          pin={"repository":"Hawkar-usls/janus-meta-registry","commit":"09018ef79b3b383e1f7364eed808b830f6e3ac73","blob":"c2cdd3a8212bf4376d80f74b536bd0931605b936","path":"data/JANUS-RIVER-R12B-NEGATIVE-METHOD-EVIDENCE-2026-12-11.json"}
+          doc=m.load_pinned(P("river-registry")/pin["path"],pin)
+          assert doc["schema"]=="janus.river.r12b.negative_method_evidence.v1"
+          assert doc["native_training_admitted"] is False and doc["production_promotion"] is False
+          assert {x["run"] for x in doc["records"]}=={48758456542,48760038726} and len(doc["records"])==2
+          events=[]
+          for rec in doc["records"]:
+              r=rec["report"];g=r["generations"][1];a=g["validation"]
+              assert r["run_id"]==str(rec["run"]) and r["status"]=="HOLD_INCOMPLETE_LOCAL_CHAIN"
+              assert r["generation_attempts"]==2 and r["accepted_local_generations"]==1
+              assert g["same_budget_reset_control"] is True and g["accepted_for_local_research_only"] is False
+              assert g["parent_receipt_sha256"]==r["generations"][0]["receipt_sha256"]
+              assert g["parent_tensor_sha256"]==r["generations"][0]["candidate_tensor_sha256"]
+              assert all(m.digest({k:v for k,v in row.items() if k!="receipt_sha256"})==row["receipt_sha256"] for row in r["generations"])
+              assert rec["cause"]=="UNKNOWN" and rec["decision"]=="HOLD"
+              delta=a["reset"]["log_loss"]-a["candidate"]["log_loss"]
+              assert abs(delta-rec["delta_nll"])<1e-9 and delta<0
+              arm=g["gradient_observation"]
+              assert len(arm["adaptive"])==len(arm["reset"])==4
+              assert all(x["steps"]==60 for k in ("adaptive","reset") for x in arm[k])
+              event={"source":pin,"run":str(rec["run"]),"scope":"RIVER_REAL_CHRONOLOGY_OVERLAPPING_SNAPSHOTS","method":rec["method"],"skill":"RIVER_HEREDITARY_PLASTICITY","model_family":"OCEAN_TINY_TRANSFORMER","parent":g["parent_tensor_sha256"],"candidate":g["candidate_tensor_sha256"],"measurements":{"snapshot":r["snapshot_sha256"],"validation":a,"delta_nll":delta,"rejected_receipt":g["receipt_sha256"],"cause":"UNKNOWN","hypotheses":doc["hypotheses"],"independent_replicates":False},"cost":m.costs(gradient_evaluations=480,optimizer_updates=480),"cost_scope":"G2 two arms only; 4 workers x 60 updates each; CPU seconds unknown","decision":"HOLD","decision_reason":"Inherited arm lost to matched reset; preserve evidence, do not infer mechanism or admit weights"}
+              events.append(event)
+              rows,added=m.append(rows,event);assert added
+          head=m.verify_chain(rows)
+          assert len(rows)==5 and rows[3]["previous_sha256"]==parent
+          for event in events:
+              rows,added=m.append(rows,event);assert not added
+          assert m.verify_chain(rows)==head
+          try:m.append(rows,dict(events[0],decision="SHADOW_CONFIRMED"))
+          except ValueError:pass
+          else:raise AssertionError("conflicting replay accepted")
+          out=P("river-journal");out.mkdir()
+          payload="".join(m.canon(row)+"\n" for row in rows).encode()
+          assert payload.startswith(prior)
+          (out/"journal.jsonl").write_bytes(payload)
+          summary=m.summary(rows);summary.update(parent_journal_head=parent,river_events=2,cause="UNKNOWN",native_training_admitted=False,provider_calls=0,gs_delta=0)
+          (out/"summary.json").write_text(m.canon(summary)+"\n")
+          print("AUTODIDACT_RIVER_EVENTS=2;TOTAL=5;REPLAY=PASS;CONFLICT=REJECTED;HEAD="+head)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: river-r12b-original-method-journal
+          path: river-journal/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: critical-recovery-original-method-journal
@@ -107,3 +180,37 @@ jobs:
           fi
           test "$(git ls-remote --heads origin "$branch" | cut -f1)" = "$sha"
           echo "AUTODIDACT_JOURNAL_CUSTODY_SHA=$sha"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: river-r12b-original-method-journal
+          path: river-journal
+      - name: Append immutable River successor to existing AUTODIDACT custody
+        run: |
+          set -euo pipefail
+          branch=refs/heads/janus/autodidact-critical-recovery-r11
+          git fetch --depth=1 origin "$branch"
+          git worktree add --detach "$RUNNER_TEMP/river-custody" FETCH_HEAD
+          target=research/autodidact/river-r12b
+          old="$RUNNER_TEMP/river-custody/research/autodidact/critical-recovery-r11/journal.jsonl"
+          python3 - "$old" river-journal/journal.jsonl <<'PY'
+          import pathlib,sys
+          a,b=map(pathlib.Path,sys.argv[1:])
+          assert len(a.read_bytes().splitlines())==3
+          assert len(b.read_bytes().splitlines())==5 and b.read_bytes().startswith(a.read_bytes())
+          PY
+          if [ -e "$RUNNER_TEMP/river-custody/$target" ]; then
+            diff -r river-journal "$RUNNER_TEMP/river-custody/$target"
+          else
+            mkdir -p "$RUNNER_TEMP/river-custody/$target"
+            cp river-journal/journal.jsonl river-journal/summary.json "$RUNNER_TEMP/river-custody/$target/"
+            git -C "$RUNNER_TEMP/river-custody" add -f -- "$target"
+            git -C "$RUNNER_TEMP/river-custody" -c user.name=janus-autodidact -c user.email=janus-autodidact@users.noreply.github.com commit -m "AUTODIDACT: append two real River method failures"
+            git -C "$RUNNER_TEMP/river-custody" push origin "HEAD:$branch"
+          fi
+          sha=$(git -C "$RUNNER_TEMP/river-custody" rev-parse HEAD)
+          test "$(git ls-remote --heads origin "$branch" | cut -f1)" = "$sha"
+          git fetch --depth=1 origin "$sha"
+          git show "FETCH_HEAD:$target/journal.jsonl" | cmp - river-journal/journal.jsonl
+          git show "FETCH_HEAD:$target/summary.json" | cmp - river-journal/summary.json
+          echo "AUTODIDACT_RIVER_CUSTODY_SHA=$sha"

@@ -132,10 +132,47 @@ def cycle_receipt(api,link,state):
         or d.get("repository")!=CORE or d.get("authority_delta")!=0):return None
     return d
 
+
+def behavior_trace(receipt,state):
+    """SALO-inspired structured view; retain every actual result, no severity suppression."""
+    if receipt.get("cycle_id")!=state.get("last_cycle_id"):raise ValueError("CYCLE_ID")
+    children=receipt["child_runs"]
+    decisions=[d for d in receipt["decisions"] if d.get("chosen",{}).get("kind")=="WORKFLOW"]
+    if len(children)!=len(decisions) or receipt["dispatch_count"]!=len(children):raise ValueError("TRACE_COUNT")
+    rows=[]
+    for child,decision in zip(children,decisions):
+        chosen=decision["chosen"]
+        if any(child.get(k)!=chosen.get(k) for k in ("workflow","phase")):raise ValueError("TRACE_BINDING")
+        ms=child.get("observation_ms")
+        if type(ms) is not int or ms<0:ms=None
+        count=decision.get("candidate_count")
+        rows.append({"workflow":child["workflow"],"phase":child["phase"],"run_id":child.get("run_id"),
+            "conclusion":child.get("conclusion"),"status":child.get("status"),"terminal":child.get("terminal") is True,
+            "observation_ms":ms,"candidate_count":count if type(count) is int and count>0 else None,
+            "selection_scope":"ONLY_ADMITTED_OPTION" if count==1 else "MULTIPLE_ADMITTED_OPTIONS" if type(count) is int and count>1 else "UNKNOWN"})
+    return {"schema":"janus.terminal.heritage.behavior_trace.r50.v1","cycle_id":receipt["cycle_id"],
+            "receipt_sha256":state["last_receipt_sha256"],"source_sha":receipt["source_sha"],
+            "rows":rows,"planned_order":state.get("module_boot_order",[]),
+            "terminal_reason":receipt["terminal_reason"],"original_mode_executed":None,
+            "scope":"COMPLETED_CAUSAL_RECEIPT_NOT_INTERNAL_PYTHON_EXECUTION","authority_delta":0}
+
+def show_behavior(line,d):
+    line("ПОВЕДЕНИЕ CONDUCTOR — подтверждённый виток",d["cycle_id"])
+    if d["planned_order"]:
+        line("  План запуска:", " → ".join(LABELS.get(w,(w,""))[0] for w in d["planned_order"]))
+    for row in d["rows"]:
+        name=LABELS.get(row["workflow"],(row["workflow"],""))[0]
+        reason={"ONLY_ADMITTED_OPTION":"единственный допущенный вариант","MULTIPLE_ADMITTED_OPTIONS":"выбор среди допущенных вариантов","UNKNOWN":"основание выбора не измерено"}[row["selection_scope"]]
+        ms=row["observation_ms"]
+        line("  "+row["phase"],"→",name,"| #"+str(row["run_id"] or "—"),"|",
+             STATES.get(row["conclusion"],"нет подтверждения"),"|",f"{ms/1000:.1f} с наблюдения" if ms is not None else "время неизвестно",
+             "|",reason,"|",row["status"],kind="success" if row["terminal"] and row["conclusion"]=="success" else "warning")
+    line("  Режимы оригинального CORE V7.2: исполнение не подтверждено. Время наблюдения ≠ CPU-время.")
+
 class ModuleWatch:
     def __init__(self,api,root=None):
         self.api=api;self.root=root;self.data=None;self.lock=threading.Lock();self.busy=False;self.next=0;self.failed=False
-        self.cycle_id=None;self.cycle=None
+        self.cycle_id=None;self.cycle=None;self.last_saved_trace=None
     def request(self,sync=False):
         with self.lock:
             if self.busy or time.monotonic()<self.next:return
@@ -191,8 +228,13 @@ class ModuleWatch:
             try:self.cycle=cycle_receipt(self.api,link,state);self.cycle_id=cid
             except Exception:self.cycle=None
         if self.cycle:
-            line("Последний причинный виток (сверена квитанция):")
-            for child in self.cycle.get("child_runs",[]):
-                name=LABELS.get(child.get("workflow"),(child.get("workflow"),""))[0]
-                line("  "+str(child.get("phase")),"→",name,"| #"+str(child.get("run_id") or "—"),"|",STATES.get(child.get("conclusion"),"нет подтверждения"))
+            try:
+                trace=behavior_trace(self.cycle,state)
+                if trace["receipt_sha256"]!=self.last_saved_trace:
+                    from janus_distributed_metrology import save_atomic
+                    save_atomic(self.root,"conductor-behavior-latest.json",trace)
+                    self.last_saved_trace=trace["receipt_sha256"]
+                show_behavior(line,trace)
+            except Exception:
+                line("Поведенческий след не аттестован; квитанция витка получена.",kind="warning")
         else:line("Причинная квитанция последнего витка пока не получена.",kind="warning")

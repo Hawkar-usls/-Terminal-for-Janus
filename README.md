@@ -113,6 +113,28 @@ Terminal may be used with multiple execution surfaces:
 
 Credentials must never be committed into this repository.
 
+## Windows CMD — live organism observation (R1)
+
+From an ordinary Windows CMD with Git, Python 3 and authenticated GitHub CLI (`gh auth login`):
+
+```bat
+git clone https://github.com/Hawkar-usls/-Terminal-for-Janus.git janus-terminal
+cd janus-terminal
+janus.cmd
+```
+
+An existing checkout can use `git pull --ff-only` and then `janus.cmd`. The observer queries the actual GitHub Actions runs of the existing organism, active job/step metadata, and committed Demiurge weight/research telemetry. The default scope is non-archived public non-fork projects, plus canonical public nodes, excluding the ecosystem observer's explicit exclusions. It does not start runs, perform training, change weights, write remote data, or use the PC as a runner.
+
+```bat
+janus.cmd --once
+janus.cmd --repo Janus-Demiurge --interval 120
+janus.cmd --repo Janus_Genesis --repo janus-lapis --logs failed
+janus.cmd --repo Janus-Demiurge --run 123456 --tail 50
+janus.cmd --all-public --logs none
+```
+
+Replace the example run ID with a real ID displayed by the observer. Default polling: five minutes; faster focused scans are bounded by the shared API budget. Each scan shows its actual UTC/local observation time, source statuses, and UNKNOWN/PARTIAL when data is inaccessible or incomplete. The latest 20 runs per repository are sampled, plus explicit active-status queries (100 per status maximum); detailed steps are bounded by `--job-limit`. Completed-run log tails are bounded by `--log-limit` and `--tail`; in-progress raw stdout is not guaranteed by GitHub. Common credential patterns are redacted, but logs may still contain sensitive data; do not publish the window. No synthetic telemetry or GS inference from successful workflows. Stop with Ctrl+C.
+
 ## Habitat
 
 The original `.janus/HABITAT_LINK.json` remains authoritative for the repository-to-Habitat safety boundary: repository source history stays authoritative, write-back is denied by default, and explicit human authorization is required for writes.

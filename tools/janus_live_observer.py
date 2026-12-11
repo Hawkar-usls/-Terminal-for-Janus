@@ -197,6 +197,7 @@ def main():
     p.add_argument("--all-public", action="store_true", help="Include forks/excluded public projects.")
     p.add_argument("--interval", type=int, default=300, help="Seconds between scans; minimum 120.")
     p.add_argument("--once", action="store_true")
+    p.add_argument("--agents", action="store_true", help="Show individual historical neural agent metrics.")
     p.add_argument("--full", action="store_true", help="Full technical observer instead of Russian training panel.")
     p.add_argument("--auto-update", action="store_true", help="Enable trusted main fast-forward updates through supervisor.")
     p.add_argument("--pulse-interval", type=int, default=30, help="DEMIURGE heartbeat seconds (15..300; 0 disables).")

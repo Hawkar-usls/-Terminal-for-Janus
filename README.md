@@ -191,6 +191,22 @@ The supervisor opts into executing future updates from the operator's trusted Te
 python -u .\tools\janus_live_supervisor.py --repo Janus-Demiurge --interval 120 --pulse-interval 15
 ```
 
+## Русское окно обучения DEMIURGE
+
+По умолчанию непрерывный наблюдатель показывает компактную панель обучения, вдохновлённую оригинальными `core.py`, `trainer.py` и `janus_gui.py` в DEMIURGE. Она не запускает вычисления на ПК. Для полной технической выдачи используйте `--full`.
+
+- Train Loss — ошибка на учебной порции; показывается последняя завершённая попытка и, при наличии, последний фактический шаг текущего запуска.
+- Eval Loss — парное сравнение действующей модели и кандидата на одной текущей контрольной выборке. Не сравнивать разные корпуса как один экзамен.
+- Anchor Loss — фиксированный контрольный экзамен на сохранение знаний. Положительная разность кандидат минус действующая модель означает ухудшение на этом экзамене.
+- MAAT — норма градиента до ограничения, только из фактического завершённого шага. LR — скорость обучения, заданная текущему запуску. Живые данные публикует наблюдательный ретранслятор оригинального workflow в отдельную ветку `janus/terminal-training-telemetry`; панель сверяет номер запуска, попытку, commit события и возраст записи. Отсутствие данных не заменяется нулём или прогнозом.
+- CONDUCTOR, RESEARCH SPINE, NATIVE MODEL, REX, OUTCOME LEARNING, KEY, NIMB и MAAT показываются с краткими русскими описаниями. Статусы GitHub не являются доказательством прироста интеллекта.
+
+```powershell
+python -u .\tools\janus_live_supervisor.py
+# Полный технический вывод при необходимости:
+python -u .\tools\janus_live_supervisor.py --full
+```
+
 ## Habitat
 
 The original `.janus/HABITAT_LINK.json` remains authoritative for the repository-to-Habitat safety boundary: repository source history stays authoritative, write-back is denied by default, and explicit human authorization is required for writes.

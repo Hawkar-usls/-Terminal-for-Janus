@@ -115,6 +115,7 @@ def save_atomic(root,name,value):
 class Metrology:
     def __init__(self,api,root=None):
         self.api=api;self.root=root;self.data=None;self.busy=False;self.next=0;self.lock=threading.Lock()
+        self.live_watch=sync.LiveWatch(api)
         self.samples={}
         if root:
             try:
@@ -124,6 +125,7 @@ class Metrology:
             except (OSError,ValueError,KeyError):pass
 
     def request(self,sync=False):
+        self.live_watch.request()
         with self.lock:
             if self.busy or time.monotonic()<self.next:return
             self.busy=True
@@ -178,6 +180,7 @@ class Metrology:
                      "| RAM",f(sum(r["memory_total_kib"]-r["memory_available_kib"] for r in rs)/1048576,2),"/",f(sum(r["memory_total_kib"] for r in rs)/1048576,2),"ГиБ (разновременные замеры)")
             else:line("Суммарные ресурсы: свежих индивидуальных замеров нет.")
         line("Обучающиеся агенты одновременно: не измерено; jobs ≠ агенты.")
+        self.live_watch.show(line,f)
         ext=spine.get("external_context",{})
         line("BEETLE / RESEARCH SPINE: обработанная последовательность",ext.get("beetle_processed_sequence","нет данных"),"| маршрутов",ext.get("beetle_route_count","нет данных"),"(контекст, не усвоение)")
         with self.lock:d=self.data

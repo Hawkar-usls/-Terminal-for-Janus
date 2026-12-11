@@ -5,6 +5,7 @@ import re
 import sys
 import time
 from janus_live_pulse import check_update, RELOAD
+from janus_runner_inventory import RunnerWatch
 
 CORE = "Hawkar-usls/Janus-Demiurge"
 STATUS = {"in_progress":"В РАБОТЕ", "queued":"В ОЧЕРЕДИ", "pending":"ОЖИДАНИЕ",
@@ -85,7 +86,7 @@ def receipt(api, link, s):
     return d, row
 
 
-def render(api, link, out, prev, color=True, redraw=True):
+def render(api, link, out, prev, color=True, redraw=True, runner_watch=None):
     # Collect first, then draw. Do not erase the existing screen while network calls run.
     link.bind()
     s = link.source("model_state")
@@ -177,6 +178,25 @@ def render(api, link, out, prev, color=True, redraw=True):
     if d.get("checkpoint_sha256")==link.checkpoint() and d.get("native_model_decision") is True and all(d.get("authority",{}).get(k) is False for k in ("truth","evidence","direct_repository_mutation","autonomous_merge")):
         line("Решение Януса:",status(d.get("status")))
     line("GEAR SCORE: текущий подтверждённый итог не подключён.")
+    if runner_watch:
+        fleet, fault, busy = runner_watch.view()
+        line("5. ВЫЧИСЛИТЕЛЬНЫЕ УЗЛЫ  (все обнаруженные активные jobs)")
+        if fleet:
+            gaps=len(fleet["unknown_repos"])+len(fleet["partial_repos"])+len(fleet["unknown_jobs"])+fleet["unscanned_runs"]
+            line("Репозиториев:",len(fleet["scope"]),"| активных запусков:",fleet["active_runs"],"| активных jobs:",len(fleet["jobs"]),
+                 "| пробелов:",gaps,"| снимок UTC:",fleet["finished_utc"],
+                 kind="warning" if gaps or fault or not fleet["contour_ok"] else "info")
+            groups={}
+            for job in fleet["jobs"]:
+                groups.setdefault(job["repo"].split("/",1)[1],[]).append(job)
+            for repo, jobs in groups.items():
+                line(repo+":",len(jobs),"|", "; ".join(str(j["job"]) for j in jobs[:3])+
+                     (f"; ещё {len(jobs)-3}" if len(jobs)>3 else ""))
+            line("Физические машины, CPU/RAM и нейросетевая параллельность: не подтверждены общим замером.")
+            if fault or not fleet["contour_ok"]:
+                line("Часть источников недоступна; показан последний снимок.",kind="warning")
+        else:
+            line("Инвентаризация выполняется..." if busy else "Инвентаризация недоступна.",kind="warning")
     line("═"*76)
     line("Автообновление • Ctrl+C — выход • --full — технический журнал")
     snapshot = {"attempt_count":s.get("attempt_count"),"promotion_count":s.get("promotion_count"),
@@ -188,7 +208,12 @@ def render(api, link, out, prev, color=True, redraw=True):
     return snapshot
 
 
-def run(a, api, link, out):
+def run(a, api, link, out, discover):
+    watch = RunnerWatch(api, discover)
+    if a.once:
+        watch._collect()
+    else:
+        watch.request()
     prev = {}
     next_update = 0
     failures = 0
@@ -202,7 +227,8 @@ def run(a, api, link, out):
             budget = api("rate_limit")["resources"]["core"]
             if budget["remaining"] < 200:
                 raise RuntimeError("budget")
-            prev = render(api,link,out,prev,redraw=not a.once)
+            watch.request()
+            prev = render(api,link,out,prev,redraw=not a.once,runner_watch=watch)
             failures = 0
             if a.once:
                 return 0

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 import janus_observatory_r2 as r2
+from janus_demiurge_link import Link
 
 ROOT = Path(__file__).resolve().parents[1]
 OWNER = "Hawkar-usls"
@@ -102,9 +103,9 @@ def scan(repo):
     return list(runs.values()), incomplete
 
 
-def show_weights():
+def show_weights(link):
     try:
-        s = state_file("JANUS_WEIGHT_TELEMETRY.json")
+        s = link.verified_weights()
         m = s.get("checkpoint_meta", {})
         out("NATIVE WEIGHTS | committed telemetry, not GPU live memory")
         out("  attempts:", s.get("attempt_count", "UNKNOWN"),
@@ -121,9 +122,9 @@ def show_weights():
         out("  DETAIL:", exc, persist=False)
 
 
-def show_spine():
+def show_spine(link):
     try:
-        s = state_file("JANUS_RESEARCH_SPINE.json").get("external_context", {})
+        s = link.source("research").get("external_context", {})
         out("RESEARCH SPINE | committed context | BEETLE sequence:", s.get("beetle_processed_sequence", "UNKNOWN"),
             "| public bound:", s.get("public_repository_bound_count", "UNKNOWN"),
             "| status:", s.get("org_surface_status", "UNKNOWN"))
@@ -228,11 +229,12 @@ def main():
             p.error("--run requires exactly one --repo and positive run ID.")
         r = api(f"repos/{repos[0]}/actions/runs/{a.run}")
         return 0 if show_log(repos[0], r, a.tail, True) else 1
+    link = Link(api)
     previous = {}
     first_scan = True
     logged = set()
     # Never start jobs or write remote state; only a local metadata journal.
-    out("JANUS TERMINAL | LIVE OBSERVER R2 | READ_ONLY | Ctrl+C to exit")
+    out("JANUS TERMINAL | LIVE OBSERVER R2.1 | READ_ONLY | Ctrl+C to exit")
     while True:
         began = time.monotonic()
         targets = repos
@@ -243,7 +245,7 @@ def main():
             if not targets:
                 raise RuntimeError("no discovered repositories")
             budget = rate()
-            required = 9 * len(targets) + 10 + a.job_limit + a.log_limit * 20 + 50
+            required = 9 * len(targets) + 17 + a.job_limit + a.log_limit * 20 + 50
             # Reserve headroom for other real JANUS sessions.
             if budget["remaining"] < required:
                 raise RuntimeError("API budget low; scan skipped, state UNKNOWN")
@@ -304,11 +306,16 @@ def main():
                     out("  DETAIL:", exc, persist=False)
             if len([r for _, r in active if r["status"] == "in_progress"]) > a.job_limit:
                 out("Job detail capped; use --repo to focus.")
-            show_weights()
-            show_spine()
+            try:
+                link.bind()
+            except Exception:
+                out("DEMIURGE LINK HOLD | reciprocal source binding failed", kind="warning")
+            link.report(out)
+            show_weights(link)
+            show_spine(link)
             r2.gear(api, out)
-            r2.agents(api, out, all_runs)
-            r2.conductor(api, out)
+            r2.agents(link.routed_api, out, all_runs)
+            r2.conductor(link.routed_api, out)
             current = {(repo, r["id"], r.get("run_attempt", 1)):
                        (r["status"], r.get("conclusion")) for repo, r in all_runs}
             old = previous
@@ -335,7 +342,7 @@ def main():
                 logged.intersection_update(current)
             out("SCAN COMPLETE |", utc(), "| job statuses may be live; raw logs depend on GitHub publication")
             if a.once:
-                return 1 if unknown or partial else 0
+                return 1 if unknown or partial or not link.verified else 0
         except Exception as exc:
             out("SCAN UNKNOWN: source or budget unavailable")
             out("  DETAIL:", exc, persist=False)

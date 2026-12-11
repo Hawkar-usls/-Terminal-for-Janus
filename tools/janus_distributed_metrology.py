@@ -190,7 +190,7 @@ class Metrology:
             line("NIMB: восстановленный шаг",c.get("restored_step"),"→",c.get("final_step"),"| цепочка внутри попытки:",c.get("within_attempt"),"| между запусками: не подтверждено")
         if "spawnch" in h:
             p=h["spawnch"]["data"]
-            line("SPAWNCH (история #"+str(p["run_id"])+"):",p["completed_candidates"],"кандидатов |",p["gradient_steps"],"шагов | допуск",p["native_gate_pass"],"| не одновременные агенты")
+            line("SPAWNCH (история #"+str(p["run_id"])+"):",p["completed_candidates"],"кандидатов |",p["gradient_steps"],"шагов | обучаемых параметров/агент",p["trainable_parameters_per_agent"],"| допуск",p["native_gate_pass"],"| не одновременные агенты")
         if "kenshi" in h:
             p=h["kenshi"]["data"];s=p["stats"]
             line("KENSHI (история #"+p["run_id"]+"):",s["causal_ack_count"],"ACK | полных трасс",s["status_counts"].get("COMPLETE_TRACE",0),"| изменений состояния",s["state_change_count"],"| не доказательство усвоения")
@@ -206,5 +206,6 @@ class Metrology:
             if agents:
                 for a in p["agents"]:
                     ident=a["resident_id"]
-                    line(ident,"| виток",scout.get("agent_spiral_turns",{}).get(ident,"?"),"| исторический Loss",spark(a["train_losses"]),"| Anchor",f(a["anchor_loss"]),"| шагов",a["gradient_steps"],"| градиент: нет данных")
+                    losses=[v for v in a.get("train_losses",[]) if number(v)]
+                    line(ident,"| виток",scout.get("agent_spiral_turns",{}).get(ident,"?"),"| исторический Loss",spark(losses),f(losses[-1] if losses else None),"| Anchor",f(a["anchor_loss"]),"| шагов",a["gradient_steps"],"| градиент/параметры: нет данных")
         if d["missing"]:line("Не получены квитанции:",", ".join(d["missing"]),kind="warning")

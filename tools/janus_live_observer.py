@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import time
+import janus_observatory_r2 as r2
 
 ROOT = Path(__file__).resolve().parents[1]
 OWNER = "Hawkar-usls"
@@ -29,8 +30,8 @@ def clean(value):
     return SECRET.sub(r"\1[REDACTED]", TOKEN.sub("[REDACTED]", s))
 
 
-def out(*args):
-    print(*(clean(a) for a in args), flush=True)
+def out(*args, persist=True, kind=None):
+    r2.emit(" ".join(clean(a) for a in args), kind=kind, persist=persist)
 
 
 def utc():
@@ -97,7 +98,7 @@ def scan(repo):
                     incomplete.append(status + ": count changed or pagination bounded")
             runs.update(found)
         except Exception as exc:
-            incomplete.append(status + ": " + clean(exc))
+            incomplete.append(status + ": source request failed")
     return list(runs.values()), incomplete
 
 
@@ -114,8 +115,10 @@ def show_weights():
         out("  last promoted evaluation loss:", m.get("candidate_eval_loss", "UNKNOWN"),
             "anchor loss:", m.get("candidate_anchor_eval_loss", "UNKNOWN"),
             "global L2:", s.get("global_l2", "UNKNOWN"))
+        r2.weight_delta(s, out)
     except Exception as exc:
-        out("NATIVE WEIGHTS UNKNOWN:", exc)
+        out("NATIVE WEIGHTS UNKNOWN: source unavailable")
+        out("  DETAIL:", exc, persist=False)
 
 
 def show_spine():
@@ -125,7 +128,8 @@ def show_spine():
             "| public bound:", s.get("public_repository_bound_count", "UNKNOWN"),
             "| status:", s.get("org_surface_status", "UNKNOWN"))
     except Exception as exc:
-        out("RESEARCH SPINE UNKNOWN:", exc)
+        out("RESEARCH SPINE UNKNOWN: source unavailable")
+        out("  DETAIL:", exc, persist=False)
 
 
 def stale(r):
@@ -170,10 +174,11 @@ def show_log(repo, r, tail, raw_log=False):
         if not lines:
             out("  LOG EMPTY OR NOT PUBLISHED")
         for line in lines[-tail:]:
-            out(" ", line[:500])
+            out(" ", line[:500], persist=False)
         return bool(lines)
     except Exception as exc:
-        out("  LOG UNAVAILABLE:", exc)
+        out("  LOG UNAVAILABLE", kind="warning")
+        out("  LOG DETAIL:", exc, persist=False)
         return False
 
 
@@ -190,6 +195,9 @@ def main():
     p.add_argument("--all-public", action="store_true", help="Include forks/excluded public projects.")
     p.add_argument("--interval", type=int, default=300, help="Seconds between scans; minimum 120.")
     p.add_argument("--once", action="store_true")
+    p.add_argument("--no-color", action="store_true")
+    p.add_argument("--no-journal", action="store_true")
+    p.add_argument("--journal-dir")
     p.add_argument("--logs", choices=("all", "failed", "none"), default="all")
     p.add_argument("--tail", type=int, default=8)
     p.add_argument("--raw-logs", action="store_true", help="Include setup and cleanup log lines.")
@@ -202,6 +210,12 @@ def main():
         p.error("GitHub CLI (gh) is required. Run gh auth login first.")
     if a.interval < 120 or not 1 <= a.tail <= 100 or not 0 <= a.log_limit <= 10 or not 0 <= a.job_limit <= 20:
         p.error("interval >=120, tail 1..100, log-limit 0..10, job-limit 0..20")
+    try:
+        journal = r2.configure(a.no_color, a.no_journal, a.journal_dir)
+    except OSError:
+        journal = None
+        out("JOURNAL UNKNOWN: cannot initialize local journal")
+    out("JOURNAL", journal if journal else "disabled", persist=False)
     repos = []
     for name in a.repo or []:
         full = name if "/" in name else f"{OWNER}/{name}"
@@ -217,8 +231,8 @@ def main():
     previous = {}
     first_scan = True
     logged = set()
-    # Never start jobs or write remote/local state; only a terminal observation.
-    out("JANUS TERMINAL | LIVE OBSERVER R1 | READ_ONLY | Ctrl+C to exit")
+    # Never start jobs or write remote state; only a local metadata journal.
+    out("JANUS TERMINAL | LIVE OBSERVER R2 | READ_ONLY | Ctrl+C to exit")
     while True:
         began = time.monotonic()
         targets = repos
@@ -229,7 +243,7 @@ def main():
             if not targets:
                 raise RuntimeError("no discovered repositories")
             budget = rate()
-            required = 6 * len(targets) + 2 + a.job_limit + a.log_limit * 20 + 50
+            required = 9 * len(targets) + 10 + a.job_limit + a.log_limit * 20 + 50
             # Reserve headroom for other real JANUS sessions.
             if budget["remaining"] < required:
                 raise RuntimeError("API budget low; scan skipped, state UNKNOWN")
@@ -251,10 +265,12 @@ def main():
                         out("REPO", repo.split("/", 1)[1], "| active observed:", sum(counts.values()),
                             "| latest:", (latest.get("name", "?") + " / " +
                             (latest.get("conclusion") or latest.get("status", "?"))) if latest else "NO RUNS",
-                            "| coverage:", "PARTIAL" if gaps else "OK")
+                            "| coverage:", "PARTIAL" if gaps else "OK",
+                            kind="warning" if gaps else ("active" if any(r["status"] == "in_progress" and not stale(r) for r in runs) else ("success" if latest and latest.get("conclusion") == "success" else ("error" if latest and latest.get("conclusion") == "failure" else "info"))))
                     except Exception as exc:
                         unknown.append(repo)
-                        out("UNKNOWN", repo, "|", exc)
+                        out("UNKNOWN", repo, "| source read failed")
+                        out("  DETAIL:", exc, persist=False)
             active = sorted([(repo, r) for repo, r in all_runs if r["status"] in ACTIVE],
                             key=lambda x: x[1].get("updated_at", ""), reverse=True)
             completed = sorted([(repo, r) for repo, r in all_runs if r["status"] == "completed"],
@@ -284,11 +300,15 @@ def main():
                     for line in jobs(repo, r):
                         out(line)
                 except Exception as exc:
-                    out("  JOB STATUS UNKNOWN:", exc)
+                    out("  JOB STATUS UNKNOWN: source unavailable")
+                    out("  DETAIL:", exc, persist=False)
             if len([r for _, r in active if r["status"] == "in_progress"]) > a.job_limit:
                 out("Job detail capped; use --repo to focus.")
             show_weights()
             show_spine()
+            r2.gear(api, out)
+            r2.agents(api, out, all_runs)
+            r2.conductor(api, out)
             current = {(repo, r["id"], r.get("run_attempt", 1)):
                        (r["status"], r.get("conclusion")) for repo, r in all_runs}
             old = previous
@@ -296,7 +316,11 @@ def main():
                 for repo, r in all_runs:
                     k = (repo, r["id"], r.get("run_attempt", 1))
                     if previous.get(k) != current[k]:
-                        out("EVENT", describe(repo, r))
+                        out("EVENT", describe(repo, r), kind="error" if r.get("conclusion") == "failure" else "event")
+            if first_scan:
+                for repo, r in completed[:20]:
+                    if r.get("conclusion") == "failure":
+                        out("EVENT INITIAL FAILURE", describe(repo, r), kind="error")
             previous = current
             eligible = [(repo, r) for repo, r in completed if
                         (a.logs == "all" or (a.logs == "failed" and r["conclusion"] == "failure"))
@@ -313,7 +337,8 @@ def main():
             if a.once:
                 return 1 if unknown or partial else 0
         except Exception as exc:
-            out("SCAN UNKNOWN:", exc)
+            out("SCAN UNKNOWN: source or budget unavailable")
+            out("  DETAIL:", exc, persist=False)
             if a.once:
                 return 1
         # Global scope can be large: cap average calls and leave shared API headroom.

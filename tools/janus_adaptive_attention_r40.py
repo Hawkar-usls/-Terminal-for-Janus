@@ -227,6 +227,95 @@ def causal_observation():
     except Exception:result["gaps"].append("NATIVE_RUN_READ")
     return result
 
+# R5.3: learn only from causally witnessed native outcomes, never from a missing label.
+CAUSAL_CLASSES=("FAILURE","ABSTENTION","MISSED_OPPORTUNITY")
+def causal_attention_r53(cutoff):
+    result={"schema":"janus.terminal.causal_attention.r53.v1","authority":False,
+            "production_admission":False,"steps":0,"rows":[],"gaps":[],"fit":None,
+            "scope":"native workflow; FAILURE means observed native train step failure, not inferred root cause; ABSTENTION means enforced policy, not optimality; no qualified counterfactual intake yet",
+            "missed_opportunity_contract":{"requires":["sealed prior HOLD","same parent and corpus","actual isolated alternative training","original MAAT and independent EGO pass","measured net benefit"],"status":"HOLD_NO_INDEPENDENT_MATCHED_COUNTERFACTUAL_INTAKE"}}
+    try:
+        head=api(f"repos/{CORE}/git/ref/heads/main")["object"]["sha"]
+        result["source_sha"]=head
+        runs=api(f"repos/{CORE}/actions/workflows/janus-native-model.yml/runs?branch=main&status=completed&per_page=40")["workflow_runs"]
+        runs=[r for v in runs if (r:=slim(CORE,v)) and stamp(r["updated_at"])<cutoff]
+    except Exception:
+        result["status"]="HOLD_SOURCE_UNAVAILABLE";return seal(result)
+    def inspect(r):
+        row={"id":r["id"],"head_sha":r["head_sha"],"created_at":r["created_at"],"updated_at":r["updated_at"],
+             "event":r["event"],"state":"UNKNOWN","label":None,"witness":None,"features":None}
+        try:
+            jobs=api(f"repos/{CORE}/actions/runs/{r['id']}/attempts/1/jobs?per_page=100")
+            if jobs["total_count"]>len(jobs["jobs"]):raise ValueError("JOB_PAGE")
+            j=next(j for j in jobs["jobs"] if j["name"]=="native")
+            steps={s["name"]:s["conclusion"] for s in j["steps"]}
+            row.update(job=j["id"],train_step=steps.get("Train native candidate"))
+            if row["train_step"]=="failure":
+                row.update(state="FAILURE",label="FAILURE",evidence="PLATFORM_NATIVE_STEP_FAILURE")
+            elif row["train_step"]=="success":
+                row.update(state="TRAIN_STEP_SUCCESS_OUTSIDE_TARGET",evidence="PLATFORM_NATIVE_STEP_SUCCESS")
+            elif row["train_step"]=="skipped":
+                base=f"janus_model/state/counterfactual-r311i/observations/{r['id']}/1/"
+                a=raw(CORE,base+"method-admission.json",head);w=raw(CORE,base+"anticipatory-execution.json",head)
+                if not (verified(a) and verified(w) and a["schema"]=="janus.phylogenesis.r311e.admission"
+                    and w["schema"]=="janus.anticipatory_plasticity.r311h.execution.v1"
+                    and a["run"]==w["run"]==str(r["id"]) and a["attempt"]==w["attempt"]=="1"
+                    and w["admission_sha256"]==a["sha256"] and w["parent"]==a["parent"]
+                    and w["plan_sha256"]==a["plan_sha256"] and a["promotion_authority"] is False
+                    and w["authority"] is False and a["allow_training"] is False and w["allow_training"] is False
+                    and w["native_training_step_outcome"]=="skipped" and w["observed_native_candidate_updates"]==0
+                    and w["status"]=="HOLD_ENFORCED"):raise ValueError("WITNESS_BINDING")
+                row.update(state="ABSTENTION",label="ABSTENTION",witness=w["sha256"],admission=a["sha256"],
+                           parent=a["parent"],reason=a["reason"],evidence="SEALED_POLICY_EXECUTION")
+            else:row["gap"]="NO_NATIVE_STEP_OUTCOME"
+        except Exception:row["gap"]="MISSING_OR_INVALID_EVIDENCE"
+        return row
+    # Receipt reads are bounded; labels are read back from the current immutable core head.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        rows=list(pool.map(inspect,runs))
+    # Use only platform completion history before target creation, not present-day witness availability.
+    # Restrict predictions to the conditional population of these observed target classes.
+    for row,r in zip(rows,runs):
+        f=features(r,[v for v in runs if v["conclusion"] in ("success","failure")])
+        if f:row["features"]=f
+    rows.sort(key=lambda x:(x["created_at"],x["id"]))
+    result["rows"]=rows
+    result["counts"]={k:sum(r["state"]==k for r in rows) for k in (*CAUSAL_CLASSES,"UNKNOWN","TRAIN_STEP_SUCCESS_OUTSIDE_TARGET")}
+    result["research_requests"]=[{"run":r["id"],"question":"Which sealed admission and execution witness explains the skipped native training step?","status":"OPEN_EVIDENCE_REQUEST"} for r in rows if r["state"]=="UNKNOWN" and r.get("train_step")=="skipped"]
+    result["gaps"]=[{"run":r["id"],"gap":r["gap"]} for r in rows if "gap" in r]
+    known=[r for r in rows if r["label"] in CAUSAL_CLASSES and r["features"] is not None]
+    if len(known)<12:
+        result.update(status="HOLD_INSUFFICIENT_CAUSAL_LABELS",eligible_rows=len(known));return seal(result)
+    cut=stamp(known[int(.75*len(known))]["created_at"])
+    tr=[r for r in known if stamp(r["updated_at"])<cut]
+    te=[r for r in known if stamp(r["created_at"])>=cut]
+    def counts(rs):return [sum(r["label"]==k for r in rs) for k in CAUSAL_CLASSES]
+    a,b=counts(tr),counts(te)
+    result["split"]={"cutoff":iso(cut),"train_support":a,"test_support":b,"classes":list(CAUSAL_CLASSES)}
+    # An absent class cannot be learned by treating unknown or safe HOLD as a negative example.
+    if min(a)<3 or min(b)<2:
+        result["status"]="HOLD_CLASS_SUPPORT";return seal(result)
+    prior=[(v+1)/(len(tr)+len(a)) for v in a]
+    w=[[0.]*(len(FEATURES)+1) for _ in a]
+    def pred(r):
+        x=[1.]+r["features"]["x"]
+        z=[math.log(p)+sum(v*q for v,q in zip(x,ww)) for p,ww in zip(prior,w)]
+        z=[math.exp(v-max(z)) for v in z];return [v/sum(z) for v in z]
+    if any(max(abs(x-y) for x,y in zip(pred(r),prior))>1e-12 for r in tr):raise ValueError("R53_ZERO_IDENTITY")
+    for _ in range(120):
+        grad=[[0.]*len(w[0]) for _ in w]
+        for r in tr:
+            x=[1.]+r["features"]["x"];p=pred(r);y=CAUSAL_CLASSES.index(r["label"])
+            for k in range(len(w)):
+                for i,v in enumerate(x):grad[k][i]+=(p[k]-int(k==y))*v
+        for k in range(len(w)):
+            for i in range(len(w[k])):w[k][i]-=.1*(grad[k][i]/len(tr)+.05*w[k][i])
+    def metric(rs,fn):
+        vals=[sum((p-int(k==CAUSAL_CLASSES.index(r["label"])))**2 for k,p in enumerate(fn(r))) for r in rs]
+        return {"brier":sum(vals)/len(vals),"by_class":{k:sum(v for r,v in zip(rs,vals) if r["label"]==k)/sum(r["label"]==k for r in rs) for k in CAUSAL_CLASSES}}
+    result.update(status="SHADOW_TRAINED_NO_ADMISSION",steps=120,fit={"weights":w,"prior":prior,"train_ids":[r["id"] for r in tr],"test_ids":[r["id"] for r in te],"baseline":metric(te,lambda r:prior),"residual":metric(te,pred)})
+    return seal(result)
+
 def collect(root):
     cutoff=now();feedback=prior_feedback(root,cutoff);names,mh=scope(root);history=[];active=[];coverage={}
     def safe(repo):
@@ -268,6 +357,7 @@ def collect(root):
         "attention_candidates":points,"mandatory_recent_failures":critical,"native_training":native,
         "feedback":feedback,"active_without_features":len(active)-len(points),"production_admission":False,"authority_delta":0,
         "gs_delta":0,"label_scope":"WORKFLOW_FAILURE_PROXY_NOT_INTELLECTUAL_VALUE",
+        "causal_attention_r53":causal_attention_r53(cutoff),
         "causal_silence":dict(causal_observation(),observed_workflow_failures=len(critical),unknown_repository_reads=sum(v=="UNKNOWN" for v in coverage.values()))})
 def main():
     root=Path(sys.argv[1]);d=collect(root)

@@ -1,0 +1,30 @@
+name: AI Lounge R2 resource cloud
+on:
+  push:
+    branches: [research/native-mcp-autonomy-r2]
+    paths:
+      - 'research/resource_intelligence/**'
+      - '.github/workflows/ai-lounge-resource-cloud.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ai-lounge-resource-cloud
+  cancel-in-progress: false
+jobs:
+  public-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check fail-closed controls
+        run: python3 research/resource_intelligence/cloud_probe.py test
+      - name: Read public catalogs only
+        run: python3 research/resource_intelligence/cloud_probe.py probe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-lounge-resource-public-receipt
+          path: resource-receipt.json
+          retention-days: 14

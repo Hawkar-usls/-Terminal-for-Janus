@@ -1,5 +1,7 @@
 """Русский компактный монитор нативного обучения DEMIURGE. Только чтение."""
 import datetime as dt
+import hashlib
+import json
 import math
 import re
 import sys
@@ -35,6 +37,8 @@ ORGANS = [
 ]
 STEPS = {
     "Train native candidate":"Обучение кандидата (обновление весов)",
+    "R3.11I reserve one bounded audit before any gradient":"Резервирование изолированного обучения",
+    "R3.11I measure bounded rejected option without promotion":"Обучение изолированной копии основной сети (без допуска)",
     "Promote or reject candidate and persist lineage state":"Сравнение кандидата и сохранение результата",
     "Native checkpoint acceptance gate":"Проверка допуска весов",
     "Build EYE-firewalled neural corpus":"Подготовка защищённого корпуса знаний",
@@ -113,7 +117,7 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
         try:
             jobs = api(f"repos/{CORE}/actions/runs/{training['id']}/jobs?per_page=30")["jobs"]
             stage = next((st["name"] for j in jobs for st in j.get("steps",[]) if st["status"]=="in_progress"),None)
-            training_step_active = stage == "Train native candidate"
+            training_step_active = stage in ("Train native candidate","R3.11I measure bounded rejected option without promotion")
         except Exception:
             pass
         try:
@@ -121,7 +125,7 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
                     "-H", "Accept: application/vnd.github.raw+json")
             age = (dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(p["observed_at_utc"])).total_seconds()
             if (p.get("schema")=="janus.terminal.native_training_progress.v1"
-                and p.get("authority_delta")==0 and str(training["id"])==p.get("run_id")
+                and p.get("authority_delta")==0 and p.get("training_scope","NATIVE_ADMITTED_CANDIDATE") in ("NATIVE_ADMITTED_CANDIDATE","ISOLATED_NATIVE_RESEARCH_NO_PROMOTION") and str(training["id"])==p.get("run_id")
                 and str(training["run_attempt"])==p.get("run_attempt")
                 and training.get("head_sha")==p.get("event_sha")
                 and type(p.get("step")) is int and type(p.get("total_steps")) is int
@@ -136,6 +140,24 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
         rec, row = receipt(api,link,s)
     except Exception:
         rec, row = {}, {}
+    # Research observations are a separate ledger: never inflate promotion counters.
+    research=[]
+    def sealed(obj):
+        body={k:v for k,v in obj.items() if k!="sha256"}
+        return obj.get("sha256")==hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+    for rr in native[:5]:
+        if rr.get("status")!="completed" or rr.get("run_attempt")!=1:continue
+        try:
+            rid=str(rr["id"]);base=f"janus_model/state/counterfactual-r311i/observations/{rid}/1/"
+            o=api(f"repos/{CORE}/contents/{base}counterfactual-observation.json?ref={link.head}","-H","Accept: application/vnd.github.raw+json")
+            w0=api(f"repos/{CORE}/contents/{base}anticipatory-execution.json?ref={link.head}","-H","Accept: application/vnd.github.raw+json")
+            if (sealed(o) and sealed(w0) and o.get("schema")=="janus.counterfactual.r311i.observation.v1"
+                and o.get("run")==w0.get("run")==rid and o.get("attempt")==w0.get("attempt")=="1"
+                and o.get("witness_sha256")==w0.get("sha256") and o.get("parent")==w0.get("parent")
+                and o.get("authority") is False and o.get("production_promotion") is False
+                and o.get("actual_audit_updates")==24 and o.get("production_checkpoint_unchanged") is True):
+                research.append(o)
+        except Exception:pass
     if redraw and sys.stdout.isatty():
         print("\x1b[2J\x1b[H",end="",flush=True)
     def line(*a, kind=None):
@@ -154,10 +176,12 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
         line("Причина:",REASONS.get(rec.get("promotion_reason"),"см. квитанцию: "+str(rec.get("promotion_reason","нет данных"))),kind="warning" if rec.get("status")=="REJECTED" else "info")
     line("Попыток:",count(s.get("attempt_count")),"| принято:",count(s.get("promotion_count")),"| отклонено:",count(s.get("rejection_count")),"| параметров:",count(w.get("parameter_count")))
     line("Изменение попыток с прошлого опроса:",diff(s.get("attempt_count"),prev.get("attempt_count")) if prev else "первый замер")
+    line("Изолированное обучение основной сети (последние 5 запусков):",sum(o["actual_audit_updates"] for o in research) if research else "нет подтверждённых квитанций","| рабочие веса не заменены")
     line("2. ОБУЧЕНИЕ СЕЙЧАС")
     if training:
         line("Нативный запуск #"+str(training["id"]),"|",runtime(training),"|",STEPS.get(stage,"служебный этап GitHub" if stage else "этап не опубликован"),kind="active")
         if progress:
+            line("Контур:", "ИЗОЛИРОВАННОЕ ИССЛЕДОВАНИЕ, БЕЗ ДОПУСКА" if progress.get("training_scope")=="ISOLATED_NATIVE_RESEARCH_NO_PROMOTION" else "НАТИВНЫЙ КАНДИДАТ",kind="active")
             line("Последний измеренный Train Loss текущего запуска:",fmt(progress["train_loss"]),"| шаг:",str(progress["step"])+"/"+str(progress["total_steps"]),"| градиент:",fmt(progress["preclip_grad_norm"]),"| LR:",fmt(progress["learning_rate"],7),"| возраст:",progress["age"],"с",kind="active")
             res=progress.get("resources")
             if progress.get("repository")=="Hawkar-usls/Janus-Demiurge" and progress.get("job")=="native" and valid_resources(res):
@@ -231,10 +255,10 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
     snapshot = {"attempt_count":s.get("attempt_count"),"promotion_count":s.get("promotion_count"),
                 "rejection_count":s.get("rejection_count"),"last_run":row.get("run_id"),"train_loss":rec.get("final_train_loss"),
                 "anchor":rec.get("candidate_anchor_eval_loss"),"training":training["id"] if training else None,
-                "stage":stage,"cycle":c.get("last_cycle_id"),"live_step":progress.get("step"),"live_loss":progress.get("train_loss")}
+                "stage":stage,"cycle":c.get("last_cycle_id"),"live_step":progress.get("step"),"live_loss":progress.get("train_loss"),"live_scope":progress.get("training_scope"),"research_updates_recent":sum(o["actual_audit_updates"] for o in research) if research else None}
     if snapshot != prev:
         if progress:
-            message=("измеренный шаг "+str(snapshot["live_step"])+" | Loss "+fmt(snapshot["live_loss"]))
+            message=("измеренный шаг "+str(snapshot["live_step"])+" | Loss "+fmt(snapshot["live_loss"])+(" | исследование без допуска" if snapshot["live_scope"]=="ISOLATED_NATIVE_RESEARCH_NO_PROMOTION" else ""))
         elif training:
             message="обучающий шаг не измерен; "+("ожидание телеметрии" if training_step_active else "другой этап или статус неизвестен")
         else:

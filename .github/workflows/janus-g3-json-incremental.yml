@@ -1,0 +1,66 @@
+name: JANUS G3 JSON incremental corpus and durable parent
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_g3_json_incremental.py'
+      - 'tools/janus_g3_durable_parent.py'
+      - '.github/workflows/janus-g3-json-incremental.yml'
+permissions:
+  contents: read
+concurrency:
+  group: janus-g3-json-incremental
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Index all current public Registry JSON and prepare bounded metadata cohort
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m py_compile tools/janus_g3_json_incremental.py
+          python tools/janus_g3_json_incremental.py --out incremental
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-g3-json-incremental
+          path: incremental/
+          retention-days: 90
+  persist-parent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/essence-g3-portal
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify and archive original G3 adapter with license
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15858377141/zip > parent.zip
+          python tools/janus_g3_durable_parent.py --archive parent.zip --root research/weights/g3
+          p=research/weights/g3/55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d
+          git add -f "$p/adapter_model.safetensors" "$p/adapter_config.json" "$p/BASE_LICENSE" "$p/MODEL_CARD.md" "$p/lineage.json"
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'JANUS research checkpoint[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Archive exact original G3 research adapter and license'
+          git push origin HEAD:refs/heads/research/essence-g3-portal
+          echo 'DURABLE_RESEARCH_PARENT_PERSISTED=TRUE' >> "$GITHUB_STEP_SUMMARY"

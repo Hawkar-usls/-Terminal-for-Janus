@@ -144,7 +144,7 @@ def render(api, link, out, prev, color=True, redraw=True, runner_watch=None, met
     research=[]
     def sealed(obj):
         body={k:v for k,v in obj.items() if k!="sha256"}
-        return obj.get("sha256")==hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+        return obj.get("sha256")==hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode()).hexdigest()
     for rr in native[:5]:
         if rr.get("status")!="completed" or rr.get("run_attempt")!=1:continue
         try:

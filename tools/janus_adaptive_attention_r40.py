@@ -77,6 +77,30 @@ def features(r,history):
             "baseline_p":p,"prior_run_ids":[x["id"] for x in prior]}
 def sigmoid(z):return 1/(1+math.exp(-max(-35,min(35,z))))
 def predict(x,w):return sigmoid(w[0]+sum(a*b for a,b in zip(x,w[1:])))
+def residual_predict(x,baseline,w):
+    # The unchanged empirical probability is the offset; w=0 reproduces it.
+    if not 0<baseline<1:raise ValueError("BASELINE_PROBABILITY")
+    return sigmoid(math.log(baseline/(1-baseline))+w[0]+sum(a*b for a,b in zip(x,w[1:])))
+def residual_fit(train,test):
+    w=[0.]*(len(FEATURES)+1)
+    if any(abs(residual_predict(r["x"],r["baseline_p"],w)-r["baseline_p"])>1e-12 for r in train+test):
+        raise ValueError("ZERO_RESIDUAL_IDENTITY")
+    for _ in range(120):
+        grad=[0.]*len(w)
+        for r in train:
+            e=residual_predict(r["x"],r["baseline_p"],w)-r["y"]
+            for i,v in enumerate([1.]+r["x"]):grad[i]+=e*v
+        for i in range(len(w)):w[i]-=.15*(grad[i]/len(train)+.05*w[i])
+    preds=[residual_predict(r["x"],r["baseline_p"],w) for r in test]
+    brier=sum((p-r["y"])**2 for p,r in zip(preds,test))/len(test)
+    # Minority support is explicit; a good pooled Brier does not imply a safe failure classifier.
+    by={}
+    for label in (0,1):
+        vals=[(p-r["y"])**2 for p,r in zip(preds,test) if r["y"]==label]
+        by[str(label)]={"n":len(vals),"brier":sum(vals)/len(vals) if vals else None}
+    return {"status":"SHADOW_RESIDUAL_TRAINED","weights":w,"steps":120,"brier":brier,"by_class":by,
+            "zero_correction_identity":True,"production_admission":False,
+            "label_scope":"WORKFLOW_FAILURE_PROXY_ONLY_NOT_CAUSAL_SILENCE"}
 def train(rows):
     # Pooled operational failure target only; never mix Loss from different models.
     rows=sorted(rows,key=lambda r:(r["created_at"],r["id"]))
@@ -102,7 +126,7 @@ def train(rows):
             "train_failures":sum(r["y"] for r in train),"test_failures":sum(r["y"] for r in test),
             "cutoff_utc":iso(cut),"initial_objective":before,"final_objective":objective(),
             "baseline_brier":b,"shadow_brier":s,"train_ids":[r["id"] for r in train],"test_ids":[r["id"] for r in test],
-            "production_admission":False}
+            "production_admission":False,"residual":residual_fit(train,test)}
 
 def prior_feedback(root,cutoff):
     """Reopen prior durable packet; score only subsequent terminal outcomes.
@@ -140,6 +164,7 @@ def prior_feedback(root,cutoff):
             rows.append({"repo":r["repo"],"id":r["id"],"head_sha":r["head_sha"],"actual_failure":y,
                 "baseline_p":r["baseline_p"],"shadow_p":r["shadow_p"],"baseline_brier":(r["baseline_p"]-y)**2,
                 "shadow_brier":(r["shadow_p"]-y)**2 if r["shadow_p"] is not None else None,
+                "residual_p":r.get("residual_p"),"residual_brier":(r["residual_p"]-y)**2 if r.get("residual_p") is not None else None,
                 "frozen_after_utc":iso(since),"last_job_completed_utc":iso(max(ends))})
         except Exception:gaps.append({"repo":r["repo"],"id":r["id"]})
     return {"status":"PLATFORM_READBACK_NOT_EGO_ATTESTED","previous_packet_sha256":d["sha256"],"rows":rows,"pending":pending,"gaps":gaps}
@@ -164,7 +189,8 @@ def collect(root):
     for r in active:
         f=features(r,byrepo[r["repo"]])
         if not f:continue
-        points.append(dict(r,**f,shadow_p=predict(f["x"],fit["weights"]) if fit["weights"] is not None else None))
+        points.append(dict(r,**f,shadow_p=predict(f["x"],fit["weights"]) if fit["weights"] is not None else None,
+            residual_p=residual_predict(f["x"],f["baseline_p"],fit["residual"]["weights"]) if fit.get("residual") else None))
     points.sort(key=lambda r:(-r["baseline_p"],r["repo"],r["id"]))
     # Failures always visible independently of the model.
     critical=sorted([r for r in history if r["conclusion"]=="failure"],key=lambda r:r["updated_at"],reverse=True)
@@ -183,7 +209,8 @@ def collect(root):
         "features":FEATURES,"training_samples":samples,"source_history":history,"fit":fit,
         "attention_candidates":points,"mandatory_recent_failures":critical,"native_training":native,
         "feedback":feedback,"active_without_features":len(active)-len(points),"production_admission":False,"authority_delta":0,
-        "gs_delta":0,"label_scope":"WORKFLOW_FAILURE_PROXY_NOT_INTELLECTUAL_VALUE"})
+        "gs_delta":0,"label_scope":"WORKFLOW_FAILURE_PROXY_NOT_INTELLECTUAL_VALUE",
+        "causal_silence":{"status":"HOLD_NO_ATTESTED_SEMANTIC_LABELS","observed_workflow_failures":len(critical),"unknown_repository_reads":sum(v=="UNKNOWN" for v in coverage.values()),"intentional_abstention":None,"missed_learning_opportunity":None,"authority":False}})
 def main():
     root=Path(sys.argv[1]);d=collect(root)
     dest=root/"data"/"terminal-adaptive-attention"/"r40";dest.mkdir(parents=True,exist_ok=True)

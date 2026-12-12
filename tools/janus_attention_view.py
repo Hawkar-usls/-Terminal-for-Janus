@@ -41,11 +41,26 @@ def show(line,d):
     def pct(x):return f"{100*x:.1f}%" if type(x) in (int,float) and 0<=x<=1 else "нет данных"
     line("Наблюдение UTC",d["finished_utc"],"| обучение",f["train_n"],"| контроль",f["test_n"],"| шагов",f["steps"])
     line("Brier (исторический контроль): база",num(f.get("baseline_brier")),"| нейрон",num(f.get("shadow_brier")),"| допуск: нет")
+    residual=f.get("residual")
+    if residual:
+        failure=residual.get("by_class",{}).get("1",{})
+        line("R5.1 остаточное внимание | Brier",num(residual.get("brier")),"| отказов в контроле",failure.get("n","нет данных"),"| Brier отказов",num(failure.get("brier")),"| допуск: нет")
+    causal=d.get("causal_silence",{})
+    if causal.get("source_sha"):
+        line("R5.2 причины тишины | замер UTC",causal.get("observed_utc"),"| SHA",causal["source_sha"][:12])
+        for pin in causal.get("pins",[]):
+            if pin["status"]=="PIN_DRIFT":
+                line("  БЛОКЕР CONDUCTOR",pin["workflow"],"| ожидался",pin["expected"][:12],"| получен",pin["actual"][:12],kind="warning")
+        native=causal.get("native")
+        if native:
+            line("  NATIVE #"+str(native["run"]),"|",native["state"],"| шаг обучения",native.get("train_step"),"| причина",native.get("reason","не доказана"))
+        if causal.get("gaps"):line("  Недостаток свидетельств:",", ".join(causal["gaps"]),kind="warning")
+    line("  Причинная модель внимания: HOLD; наблюдение не равно обучающей метке.")
     line("Будущих исходов проверено в последнем пакете:",len(d.get("feedback",{}).get("rows",[])),"| ожидают:",len(d.get("feedback",{}).get("pending",[])))
     for r in d["mandatory_recent_failures"][:5]:
         line("ОШИБКА",r["repo"].split("/")[-1],r["path"].split("/")[-1],"#"+str(r["id"]),kind="error")
     if len(d["mandatory_recent_failures"])>5:line("Остальные ошибки в Meta Registry:",len(d["mandatory_recent_failures"])-5)
     for r in d["attention_candidates"][:5]:
-        line("РИСК",r["repo"].split("/")[-1],r["path"].split("/")[-1],"#"+str(r["id"]),"| база",pct(r["baseline_p"]),"| эксперимент",pct(r["shadow_p"]))
+        line("РИСК",r["repo"].split("/")[-1],r["path"].split("/")[-1],"#"+str(r["id"]),"| база",pct(r["baseline_p"]),"| R4",pct(r["shadow_p"]),"| R5.1",pct(r.get("residual_p")))
     line("Риск — отказ workflow, не оценка интеллекта. Loss и ошибки не скрываются.")
     show_method_event(line,d.get("_historical_method_event"))

@@ -169,6 +169,64 @@ def prior_feedback(root,cutoff):
         except Exception:gaps.append({"repo":r["repo"],"id":r["id"]})
     return {"status":"PLATFORM_READBACK_NOT_EGO_ATTESTED","previous_packet_sha256":d["sha256"],"rows":rows,"pending":pending,"gaps":gaps}
 
+
+def causal_observation():
+    """Separate measured pin drift, completed step outcomes and missing evidence.
+    Never derive a cause label from a successful workflow alone.
+    """
+    result={"status":"HOLD_NO_ATTESTED_SEMANTIC_LABELS","observed_utc":iso(now()),
+            "source_sha":None,"pins":[],"native":None,"gaps":[],
+            "intentional_abstention":None,"missed_learning_opportunity":None,"authority":False}
+    try:
+        head=api(f"repos/{CORE}/git/ref/heads/main")["object"]["sha"]
+        result["source_sha"]=head
+        policy=raw(CORE,"demiurge/JANUS_CONDUCTOR_POLICY.json",head)
+        pins=policy["workflow_blob_pins"]
+        if set(pins)!=set(policy["startup_sequence"]) or len(pins)>16:raise ValueError("PIN_SCOPE")
+        for name,expected in pins.items():
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+\.yml",name) or not re.fullmatch(r"[0-9a-f]{40}",expected):raise ValueError("PIN_FORMAT")
+            try:
+                obj=api(f"repos/{CORE}/contents/.github/workflows/{name}?ref={head}")
+                actual=obj["sha"]
+                if not re.fullmatch(r"[0-9a-f]{40}",actual):raise ValueError("BLOB")
+                result["pins"].append({"workflow":name,"expected":expected,"actual":actual,
+                                       "status":"MATCH" if actual==expected else "PIN_DRIFT"})
+            except Exception:result["gaps"].append("WORKFLOW:"+name)
+    except Exception:result["gaps"].append("POLICY_READ")
+    try:
+        runs=api(f"repos/{CORE}/actions/workflows/janus-native-model.yml/runs?branch=main&status=completed&per_page=5")["workflow_runs"]
+        r=next(x for x in runs if x.get("head_branch")=="main" and x.get("run_attempt")==1)
+        jobs=api(f"repos/{CORE}/actions/runs/{r['id']}/attempts/1/jobs?per_page=100")
+        if jobs["total_count"]>len(jobs["jobs"]):raise ValueError("JOB_PAGE")
+        job=next(j for j in jobs["jobs"] if j["name"]=="native")
+        steps={s["name"]:s["conclusion"] for s in job["steps"]}
+        row={"run":r["id"],"head_sha":r["head_sha"],"completed_utc":r["updated_at"],"conclusion":r["conclusion"],
+             "job":job["id"],"admission_step":steps.get("R3.11E guard automatic method budget"),
+             "train_step":steps.get("Train native candidate"),"state":"UNKNOWN","witness_sha256":None}
+        if row["train_step"]=="success":row["state"]="TRAIN_STEP_SUCCESS_UPDATES_UNVERIFIED"
+        elif row["train_step"]=="failure":row["state"]="TRAIN_STEP_FAILURE"
+        elif row["train_step"]=="skipped":row["state"]="SKIPPED_CAUSE_UNKNOWN"
+        if row["train_step"]=="skipped" and result["source_sha"]:
+            try:
+                base=f"janus_model/state/counterfactual-r311i/observations/{r['id']}/1/"
+                a=raw(CORE,base+"method-admission.json",result["source_sha"])
+                w=raw(CORE,base+"anticipatory-execution.json",result["source_sha"])
+                if (verified(a) and verified(w) and a["schema"]=="janus.phylogenesis.r311e.admission"
+                    and w["schema"]=="janus.anticipatory_plasticity.r311h.execution.v1"
+                    and a["run"]==w["run"]==str(r["id"]) and a["attempt"]==w["attempt"]=="1"
+                    and w["admission_sha256"]==a["sha256"] and w["parent"]==a["parent"]
+                    and a["promotion_authority"] is False and w["authority"] is False
+                    and a["allow_training"] is False and w["allow_training"] is False
+                    and w["native_training_step_outcome"]=="skipped" and w["observed_native_candidate_updates"]==0
+                    and w["status"]=="HOLD_ENFORCED"):
+                    row.update(state="ATTESTED_POLICY_ABSTENTION",witness_sha256=w["sha256"],reason=a["reason"],observed_candidate_updates=0)
+                    result["intentional_abstention"]=True
+                else:result["gaps"].append("NATIVE_WITNESS_BINDING")
+            except Exception:result["gaps"].append("NATIVE_WITNESS_UNAVAILABLE")
+        result["native"]=row
+    except Exception:result["gaps"].append("NATIVE_RUN_READ")
+    return result
+
 def collect(root):
     cutoff=now();feedback=prior_feedback(root,cutoff);names,mh=scope(root);history=[];active=[];coverage={}
     def safe(repo):
@@ -210,7 +268,7 @@ def collect(root):
         "attention_candidates":points,"mandatory_recent_failures":critical,"native_training":native,
         "feedback":feedback,"active_without_features":len(active)-len(points),"production_admission":False,"authority_delta":0,
         "gs_delta":0,"label_scope":"WORKFLOW_FAILURE_PROXY_NOT_INTELLECTUAL_VALUE",
-        "causal_silence":{"status":"HOLD_NO_ATTESTED_SEMANTIC_LABELS","observed_workflow_failures":len(critical),"unknown_repository_reads":sum(v=="UNKNOWN" for v in coverage.values()),"intentional_abstention":None,"missed_learning_opportunity":None,"authority":False}})
+        "causal_silence":dict(causal_observation(),observed_workflow_failures=len(critical),unknown_repository_reads=sum(v=="UNKNOWN" for v in coverage.values()))})
 def main():
     root=Path(sys.argv[1]);d=collect(root)
     dest=root/"data"/"terminal-adaptive-attention"/"r40";dest.mkdir(parents=True,exist_ok=True)
@@ -222,5 +280,5 @@ def main():
     (dest/"latest.json").write_text(raw,encoding="utf-8")
     print("TERMINAL_R40",json.dumps({"sha":d["sha256"],"coverage":d["coverage"],"samples":len(d["training_samples"]),
          "fit":{k:v for k,v in d["fit"].items() if k not in ("train_ids","test_ids")},"attention":len(d["attention_candidates"]),
-         "critical":len(d["mandatory_recent_failures"]),"feedback_rows":len(d["feedback"]["rows"]),"native":d["native_training"]}))
+         "critical":len(d["mandatory_recent_failures"]),"feedback_rows":len(d["feedback"]["rows"]),"native":d["native_training"],"causal_silence":d["causal_silence"]}))
 if __name__=="__main__":main()

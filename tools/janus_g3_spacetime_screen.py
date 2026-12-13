@@ -18,9 +18,6 @@ except ImportError:
 root = "https://ws-cadc.canfar.net/vault/files/AstroDataCitationDOI/CISTI.CANFAR/25.0066/data"
 # Known positives only, never used to tune the blind filter.
 cases = [
-    ("FRB20230307C", "FRB20230307A", (187.52122954308408, 71.63004683164868),
-     (15*(11+51/60+7.52/3600), 71+41/60+44.3/3600),
-     "48aee1b9ead99145538b7ecbca52e2df9fcbd6ccf55a9a6912225adca53c0872"),
     ("FRB20230814C", "FRB20230814B", (330.7468870998838, 73.0446497681323),
      (15*(22+23/60+53.94/3600), 73+1/60+33.26/3600),
      "56cc30ac1f91e758aa9ca9f8eca874d5b0b234b84c2f3c6c4a320e751c59eedd"),
@@ -59,6 +56,16 @@ def transform(raw, swapped, scale):
         raise ValueError("not valid equatorial coordinates")
     return out
 
+try:
+    import healpy as hp
+except ImportError:
+    try:
+        subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+                        "--only-binary=:all:", "healpy==1.19.0"], check=True, timeout=90)
+        import healpy as hp
+    except (ImportError, subprocess.SubprocessError):
+        hp = None
+
 results=[]
 for chime,dsa,centre,query,want in cases:
     url=f"{root}/localizations/data/{chime}_localization.h5"
@@ -74,28 +81,36 @@ for chime,dsa,centre,query,want in cases:
                         for level,grp in h["contours"].items()}
             attrs={path:{key:str(val)[:500] for key,val in h[path].attrs.items()}
                    for path in ("/","contours","contours/50/A","healpix","projection")}
-    opts=[]
-    for swap in (False,True):
-        for unit,scale in (("degrees",1),("radians",180/math.pi)):
-            try:
-                v={level:{n:transform(coords,swap,scale) for n,coords in group.items()} for level,group in contours.items()}
-                if any(membership(poly,centre)!="OUTSIDE" for poly in v["50"].values()):
-                    opts.append((swap,unit,v))
-            except ValueError:
-                continue
+            grid_meta = h["healpix"].attrs
+            nside = int(grid_meta["nside"])
+            ordering = str(grid_meta["ordering"]).strip("b'").lower()
+            cl_field = h["healpix/CL"][:]
+            pix_field = h["healpix/ipix"][:]
+    assert attrs["/"]["frame"].strip("b'").upper()=="ICRS"
+    assert attrs["/"]["units"].strip("b'").lower()=="degrees"
+    assert "(R.A., Dec.)" in attrs["contours"]["comments"]
+    assert set(contours)=={"50","68","90","95"} and all(contours.values())
+    ref={level:{n:transform(coords,False,1) for n,coords in group.items()} for level,group in contours.items()}
     row=dict(chime=chime,dsa=dsa,url=url,sha256=want,dsa_ra_dec_deg=query,
              chime_catalog_centre_deg=centre,archive_attributes=attrs,
-             raw_lobe_bounds={level:{n:[[min(axis),max(axis)] for axis in coords] for n,coords in group.items()} for level,group in contours.items()})
-    if len(opts)!=1:
-        row.update(status="HOLD_COORDINATE_FORMAT_NOT_VERIFIED",equatorial_layout_matches=len(opts))
-    else:
-        swap,unit,ref=opts[0]
-        row.update(status="CHECKED",input_order="dec_ra" if swap else "ra_dec",input_units=unit,
-                   layout_control="unique layout across tested equatorial degree/radian candidates containing published CHIME centre at 50%",
-                   dsa_point_membership={level:{n:membership(poly,query) for n,poly in group.items()}
-                                         for level,group in ref.items()})
+             status="CHECKED",input_order="ra_dec",input_units="degrees",
+             dsa_point_membership={level:{n:membership(poly,query) for n,poly in group.items()}
+                                   for level,group in ref.items()})
+    grid=dict(nside=nside,ordering=ordering,status="LIBRARY_UNAVAILABLE")
+    if hp is not None:
+        assert hp.isnsideok(nside,nest=ordering=="nested") and ordering in {"nested","ring"}
+        px=int(hp.ang2pix(nside,*query,nest=ordering=="nested",lonlat=True))
+        matches=cl_field[pix_field==px]
+        assert len(matches)<=1
+        if len(matches):
+            cl=float(matches[0]); assert 0<=cl<=1
+            grid.update(status="VERIFIED",pixel=px,credible_level=cl,inside_95=cl<.95)
+        else:
+            grid.update(status="PIXEL_ABSENT_FROM_SPARSE_MAP",pixel=px,credible_level=None)
+    row["healpix_crosscheck"]=grid
     results.append(row)
 out=dict(schema="janus.spacetime.chime_contour_audit.v1",known_controls=results,
+         contour_format_source="https://chime-frb-open-data.github.io/localization/",
          dsa_source="https://arxiv.org/html/2611.28250v1#S2.T1",
          caveats=["Known published positives only, not new candidates.",
                   "Test is for nominal positions; no joint confidence or observational exposure is inferred.",

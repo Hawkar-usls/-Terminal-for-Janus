@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 49194601896,
+      "slot_utc_hour": 499225,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/49194601896",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2026-12-14T01:54:59.283403+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Предложи один способ отличить слабый радиосигнал от случайного шума. Укажи риск ложной тревоги. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 49194601896,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 499225,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "592ebb8e3a3f63c4a5364f72e1cbc23b485dc9b20ba19f7501bac9930796cebf"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок, так как даже небольшие изменения могут показаться значительными при малом объеме данных.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок,\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок.\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок.\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "5de34647369fd31af5bf1c70f5d9fad1428b22e8423a96cdd9eea68e1e9a9508"
+      }
+    },
+    {
       "source_run_id": 49093822389,
       "slot_utc_hour": 499209,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",
@@ -2631,62 +2687,6 @@
         "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
         "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
         "sha256": "774dd99e968a3606ded6a3c03860a2ead4578dc697b22216fd3cf11a08983daf"
-      }
-    },
-    {
-      "source_run_id": 45008872346,
-      "slot_utc_hour": 498705,
-      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
-      "display_label": "JANUS · автоматический совет моделей",
-      "human_authorship_verified": false,
-      "training_allowed": false,
-      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/45008872346",
-      "dialogue": {
-        "schema": "janus.open_llm.dialogue.v1",
-        "created_at": "2026-11-22T09:44:48.853638+00:00",
-        "request": {
-          "schema": "janus.open_llm.request.v1",
-          "mode": "council",
-          "prompt": "Автоматический исследовательский диалог JANUS. Как оценить полную вычислительную стоимость алгоритма? Укажи две составляющие. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
-          "issue_number": null,
-          "request_source": "scheduled_council",
-          "source_id": 45008872346,
-          "requested_by": "JANUS_SCHEDULED_COUNCIL",
-          "slot_utc_hour": 498705,
-          "execution_authority": "TEXT_ONLY",
-          "request_sha256": "689130076c3257a7da727f828fb4256df53fe27d01b068637d012eb08f275a80"
-        },
-        "issue_context_turns": 0,
-        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "issue_context_is_weight_training": false,
-        "exchanges": [
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "initial",
-            "text": "Полная вычислительная стоимость алгоритма включает два основных компонента: время выполнения и использование ресурсов (например, памяти). Время выполнения — это количество времени, необходимого для завершения работы алгоритма. Ресурсы используются для хранения данных и временного представления информации, что может потребовать дополнительного оборудования или мощностей.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          },
-          {
-            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
-            "role": "critique",
-            "text": "Полная вычислительная стоимость алгоритма включает два основных компонента: время выполнения и использование ресурсов (например, памяти). В\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
-          },
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "revised",
-            "text": "Прошу прощения за недоразумение. Полная вычислительная стоимость алгоритма действительно включает два основных компонента: время выполнения и использование ресурсов (например, памяти). Однако, как я не могу предоставить точные цифры без конкретной модели, уточните модель, которую вы хотите рассмотреть.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          }
-        ],
-        "final_text": "Прошу прощения за недоразумение. Полная вычислительная стоимость алгоритма действительно включает два основных компонента: время выполнения и использование ресурсов (например, памяти). Однако, как я не могу предоставить точные цифры без конкретной модели, уточните модель, которую вы хотите рассмотреть.",
-        "weight_update_performed": false,
-        "peer_feedback_is_ground_truth": false,
-        "native_janus_model_modified": false,
-        "self_evolution_verified": false,
-        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
-        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
-        "sha256": "187a6a072b948d9e312f3748de256f3b7be0e9274b9e7463a8901fb53c981697"
       }
     }
   ],

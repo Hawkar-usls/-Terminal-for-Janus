@@ -56,16 +56,58 @@ def transform(raw, swapped, scale):
         raise ValueError("not valid equatorial coordinates")
     return out
 
-try:
-    import healpy as hp
-except ImportError:
+def check_grid(raw, query):
+    import numpy as np
+    grid = {}
     try:
-        subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
-                        "--only-binary=:all:", "healpy==1.19.0"], check=True, timeout=90)
-        import healpy as hp
-    except (ImportError, subprocess.SubprocessError):
-        hp = None
+        with tempfile.TemporaryFile() as tmp:
+            tmp.write(raw)
+            tmp.seek(0)
+            with h5py.File(tmp, "r") as h:
+                group=h["healpix"]
+                attrs=group.attrs
+                nside=int(attrs["nside"])
+                ordering=str(attrs["ordering"]).strip("b'").lower()
+                cl=group["CL"][:]
+                pix=group["ipix"][:]
+                grid.update(nside=nside, ordering=ordering,
+                            fields={key:dict(dtype=str(group[key].dtype),shape=list(group[key].shape),
+                                             attrs={k:str(v)[:500] for k,v in group[key].attrs.items()})
+                                    for key in ("CL","ipix")})
+        if pix.ndim != 1 or pix.shape != cl.shape or pix.dtype.kind not in "iu" or cl.dtype.kind != "f":
+            return dict(grid,status="HOLD_UNALIGNED_FIELDS")
+        try:
+            import healpy as hp
+        except ImportError:
+            subprocess.run([sys.executable,"-m","pip","install","--disable-pip-version-check",
+                            "--only-binary=:all:","healpy==1.19.0"],check=True,timeout=90)
+            import healpy as hp
+        if ordering not in {"nested","ring"} or not hp.isnsideok(nside,nest=ordering=="nested"):
+            return dict(grid,status="HOLD_INVALID_GRID")
+        px=int(hp.ang2pix(nside,*query,nest=ordering=="nested",lonlat=True))
+        vals=cl[pix==px]
+        grid.update(pixel=px, match_count=int(vals.size))
+        if not vals.size:
+            return dict(grid,status="PIXEL_ABSENT_FROM_SPARSE_MAP")
+        values=[float(v) for v in np.unique(vals) if math.isfinite(float(v))]
+        grid.update(unique_finite_cl=values, nonfinite_count=int((~np.isfinite(vals)).sum()),
+                    cl_range=[min(values),max(values)] if values else None)
+        if grid["nonfinite_count"] or not all(0<=v<=1 for v in values):
+            return dict(grid,status="HOLD_INVALID_CL")
+        if len(values)!=1:
+            return dict(grid,status="HOLD_CONFLICTING_CL",
+                        straddles_95=min(values)<.95<=max(values))
+        value=values[0]
+        return dict(grid,status="VERIFIED_IDENTICAL_DUPLICATES" if vals.size>1 else "VERIFIED",
+                    credible_level=value, inside_95=value<.95)
+    except Exception as exc:
+        return dict(grid,status="HOLD_OPTIONAL_CROSSCHECK_ERROR",error=f"{type(exc).__name__}: {exc}"[:500])
 
+def save(out):
+    p=Path("spacetime-output"); p.mkdir(exist_ok=True)
+    (p/"chime-contour-audit.json").write_text(json.dumps(out,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+
+products=[]
 results=[]
 for chime,dsa,centre,query,want in cases:
     url=f"{root}/localizations/data/{chime}_localization.h5"
@@ -80,12 +122,7 @@ for chime,dsa,centre,query,want in cases:
                                 if ds.ndim==2 and ds.shape[0]==2}
                         for level,grp in h["contours"].items()}
             attrs={path:{key:str(val)[:500] for key,val in h[path].attrs.items()}
-                   for path in ("/","contours","contours/50/A","healpix","projection")}
-            grid_meta = h["healpix"].attrs
-            nside = int(grid_meta["nside"])
-            ordering = str(grid_meta["ordering"]).strip("b'").lower()
-            cl_field = h["healpix/CL"][:]
-            pix_field = h["healpix/ipix"][:]
+                   for path in ("/","contours","contours/50/A","projection")}
     assert attrs["/"]["frame"].strip("b'").upper()=="ICRS"
     assert attrs["/"]["units"].strip("b'").lower()=="degrees"
     assert "(R.A., Dec.)" in attrs["contours"]["comments"]
@@ -96,25 +133,18 @@ for chime,dsa,centre,query,want in cases:
              status="CHECKED",input_order="ra_dec",input_units="degrees",
              dsa_point_membership={level:{n:membership(poly,query) for n,poly in group.items()}
                                    for level,group in ref.items()})
-    grid=dict(nside=nside,ordering=ordering,status="LIBRARY_UNAVAILABLE")
-    if hp is not None:
-        assert hp.isnsideok(nside,nest=ordering=="nested") and ordering in {"nested","ring"}
-        px=int(hp.ang2pix(nside,*query,nest=ordering=="nested",lonlat=True))
-        matches=cl_field[pix_field==px]
-        assert len(matches)<=1
-        if len(matches):
-            cl=float(matches[0]); assert 0<=cl<=1
-            grid.update(status="VERIFIED",pixel=px,credible_level=cl,inside_95=cl<.95)
-        else:
-            grid.update(status="PIXEL_ABSENT_FROM_SPARSE_MAP",pixel=px,credible_level=None)
-    row["healpix_crosscheck"]=grid
+    row["healpix_crosscheck"]={"status":"PENDING"}
     results.append(row)
+    products.append(raw)
 out=dict(schema="janus.spacetime.chime_contour_audit.v1",known_controls=results,
          contour_format_source="https://chime-frb-open-data.github.io/localization/",
          dsa_source="https://arxiv.org/html/2611.28250v1#S2.T1",
          caveats=["Known published positives only, not new candidates.",
                   "Test is for nominal positions; no joint confidence or observational exposure is inferred.",
                   "An absent contour match is not evidence of artificial origin. No blind threshold changes."])
-p=Path("spacetime-output"); p.mkdir(exist_ok=True)
-(p/"chime-contour-audit.json").write_text(json.dumps(out,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+save(out)
+print("JANUS_CHIME_GEOMETRY",json.dumps(out,allow_nan=False),flush=True)
+for raw,row in zip(products,results):
+    row["healpix_crosscheck"]=check_grid(raw,row["dsa_ra_dec_deg"])
+    save(out)
 print("JANUS_CHIME_CONTOURS",json.dumps(out,allow_nan=False),flush=True)

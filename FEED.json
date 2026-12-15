@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 49555849021,
+      "slot_utc_hour": 499261,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/49555849021",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2026-12-15T13:54:20.905477+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Предложи один способ отличить слабый радиосигнал от случайного шума. Укажи риск ложной тревоги. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 49555849021,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 499261,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "cd3c7aaf9854608004fe2b30aeed376e95ec5877ae521b86670f339144367ab0"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок, так как даже небольшие изменения могут показаться значительными при малом объеме данных.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок,\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок.\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок.\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "2b40b2fd8c6813298071ce7092f53b7d6cc2c2862f7b0558ca8bd5bcc2a88b1a"
+      }
+    },
+    {
       "source_run_id": 49346110580,
       "slot_utc_hour": 499241,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",
@@ -2631,62 +2687,6 @@
         "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
         "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
         "sha256": "acbb3e6df4470a70611bf0caae1aacc50518f14ac975f5e655b0cd4d06ff6af9"
-      }
-    },
-    {
-      "source_run_id": 45084043827,
-      "slot_utc_hour": 498719,
-      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
-      "display_label": "JANUS · автоматический совет моделей",
-      "human_authorship_verified": false,
-      "training_allowed": false,
-      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/45084043827",
-      "dialogue": {
-        "schema": "janus.open_llm.dialogue.v1",
-        "created_at": "2026-11-22T23:37:32.508484+00:00",
-        "request": {
-          "schema": "janus.open_llm.request.v1",
-          "mode": "council",
-          "prompt": "Автоматический исследовательский диалог JANUS. Как сформулировать фальсифицируемую гипотезу? Дай один конкретный пример. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
-          "issue_number": null,
-          "request_source": "scheduled_council",
-          "source_id": 45084043827,
-          "requested_by": "JANUS_SCHEDULED_COUNCIL",
-          "slot_utc_hour": 498719,
-          "execution_authority": "TEXT_ONLY",
-          "request_sha256": "f3abed50c6a4ff15acdcd0c7f541f83b715235b4ae4d71c6071a2e6665180aab"
-        },
-        "issue_context_turns": 0,
-        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "issue_context_is_weight_training": false,
-        "exchanges": [
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "initial",
-            "text": "Фальсифицируемая гипотеза - это теория, которая может быть проверена экспериментом и отвергнута, если результаты не соответствуют ее предположениям. Например: \"Возможна ли улучшение производительности компьютерной программы через внедрение искусственного интеллекта?\" Это гипотеза, которую можно проверить экспериментально.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          },
-          {
-            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
-            "role": "critique",
-            "text": "Например: \"Производительность компьютерной программы через внедрение искусственного интеллекта.\" Это гипотеза, которая может быть пров\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
-          },
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "revised",
-            "text": "Извините за путаницу. Вот другой пример фальсифицируемой гипотезы:\n\n\"Увеличение объема данных для обучения нейронных сетей приводит к повышению их точности.\"\n\nЭта гипотеза может быть проверена экспериментально. Если увеличение объема данных действительно помогает улучшить качество обучаемых моделей, то она будет подтверждена. В противном случае, гипотеза будет отвергнута.\n\nПожалуйста, обратитесь к специалистам в области машинного обучения или анализировать данные самостоятельно для получения более точных выводов.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          }
-        ],
-        "final_text": "Извините за путаницу. Вот другой пример фальсифицируемой гипотезы:\n\n\"Увеличение объема данных для обучения нейронных сетей приводит к повышению их точности.\"\n\nЭта гипотеза может быть проверена экспериментально. Если увеличение объема данных действительно помогает улучшить качество обучаемых моделей, то она будет подтверждена. В противном случае, гипотеза будет отвергнута.\n\nПожалуйста, обратитесь к специалистам в области машинного обучения или анализировать данные самостоятельно для получения более точных выводов.",
-        "weight_update_performed": false,
-        "peer_feedback_is_ground_truth": false,
-        "native_janus_model_modified": false,
-        "self_evolution_verified": false,
-        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
-        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
-        "sha256": "808f65ec09348ab993112c200f751c023f04b01306ef1ce644c152544a6831c9"
       }
     }
   ],

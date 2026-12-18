@@ -21,6 +21,10 @@
   "added_records": 0,
   "errors": [
     {
+      "run_id": 47185020081,
+      "status": "HOLD_EXPECTED_ARTIFACT_NOT_FOUND"
+    },
+    {
       "run_id": 43744404390,
       "status": "HOLD_EXPECTED_ARTIFACT_NOT_FOUND"
     },

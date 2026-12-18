@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 50321949743,
+      "slot_utc_hour": 499335,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/50321949743",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2026-12-18T15:07:04.214288+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Назови один способ измерить потерю старых навыков при обучении модели и объясни ограничение. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 50321949743,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 499335,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "829d64156380d3b85427090e155e76786b529a02b412ee1f22f9a9811f4e7da6"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Старые навыки могут быть потеряны в процессе обучения модели из-за переобучения или несбалансированного тренировочного набора данных. Это может привести к тому, что модель начинает учиться на основе случайных шумов вместо основной информации. Ограничение здесь заключается в том, что новые данные часто не учитывают старые знания, что делает обучение более сложным для модели.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Назови один способ измерить потерю старых навыков при обучении модели и объясни ограничение. Назови один способ измерить потерю старых нав\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Извините за путаницу. Вот один способ измерить потерю старых навыков при обучении модели:\n\n1. **Проверка на переобучение**: Попробуйте уменьшить количество фолдов в сетке оптимизации. Переобучение может быть следствием слишком большого количества фолдов.\n\nОграничение: Переобучение может привести к тому, что модель начинает учиться на основе случайных шумов вместо основной информации.\n\nТеперь, если вы хотите измерить потерю старых навыков, вам нужно будет использовать специализированные метрики, такие как \"accuracy\" или \"precision\", которые учитывают только правильные ответы относительно целевой класса. Однако важно помнить, что эти метрики могут не отражать полную картину качества модели, так как они не учитывают ошибок, сделанных моделью с целью предотвращения ошиб\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Извините за путаницу. Вот один способ измерить потерю старых навыков при обучении модели:\n\n1. **Проверка на переобучение**: Попробуйте уменьшить количество фолдов в сетке оптимизации. Переобучение может быть следствием слишком большого количества фолдов.\n\nОграничение: Переобучение может привести к тому, что модель начинает учиться на основе случайных шумов вместо основной информации.\n\nТеперь, если вы хотите измерить потерю старых навыков, вам нужно будет использовать специализированные метрики, такие как \"accuracy\" или \"precision\", которые учитывают только правильные ответы относительно целевой класса. Однако важно помнить, что эти метрики могут не отражать полную картину качества модели, так как они не учитывают ошибок, сделанных моделью с целью предотвращения ошиб\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "52fa72aa37665b1d3834085f0a2de820a15dce9ff7c8657005317763f262a5e4"
+      }
+    },
+    {
       "source_run_id": 50255337724,
       "slot_utc_hour": 499328,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",
@@ -2631,62 +2687,6 @@
         "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
         "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
         "sha256": "64a4a7112a260e7304824e49fc3a978e6d6b039c892ab01a3655ffedb1f74e4a"
-      }
-    },
-    {
-      "source_run_id": 45903929613,
-      "slot_utc_hour": 498814,
-      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
-      "display_label": "JANUS · автоматический совет моделей",
-      "human_authorship_verified": false,
-      "training_allowed": false,
-      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/45903929613",
-      "dialogue": {
-        "schema": "janus.open_llm.dialogue.v1",
-        "created_at": "2026-11-26T22:20:38.883394+00:00",
-        "request": {
-          "schema": "janus.open_llm.request.v1",
-          "mode": "council",
-          "prompt": "Автоматический исследовательский диалог JANUS. Как обнаружить утечку тестовых данных при обучении? Назови один способ и его ограничение. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
-          "issue_number": null,
-          "request_source": "scheduled_council",
-          "source_id": 45903929613,
-          "requested_by": "JANUS_SCHEDULED_COUNCIL",
-          "slot_utc_hour": 498814,
-          "execution_authority": "TEXT_ONLY",
-          "request_sha256": "4fc825f7eda928d5e902a59944090d41643d1101d419db0eed0e0f56d2f91bce"
-        },
-        "issue_context_turns": 0,
-        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "issue_context_is_weight_training": false,
-        "exchanges": [
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "initial",
-            "text": "Один из способов обнаружения утечки тестовых данных - это использование метрик качества модели на отдельных наборах данных. Однако этот метод может быть ограниченным, так как он не всегда позволяет выявить все типы утечек данных, особенно если они происходят в процессе обучения или после него. В таких случаях могут потребоваться более сложные методы анализа данных и проверки кода.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          },
-          {
-            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
-            "role": "critique",
-            "text": "Один из способов обнаружения утечки тестовых данных - это использование метрик качества модели на отдельных наборах данных. Однако этот мет\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
-          },
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "revised",
-            "text": "Один из способов обнаружения утечки тестовых данных - это использование метрик качества модели на отдельных наборах данных. Однако этот метод может быть ограниченным, так как он не всегда позволяет выявить все типы утечек данных, особенно если они происходят в процессе обучения или после него. В таких случаях могут потребоваться более сложные методы анализа данных и проверки кода.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          }
-        ],
-        "final_text": "Один из способов обнаружения утечки тестовых данных - это использование метрик качества модели на отдельных наборах данных. Однако этот метод может быть ограниченным, так как он не всегда позволяет выявить все типы утечек данных, особенно если они происходят в процессе обучения или после него. В таких случаях могут потребоваться более сложные методы анализа данных и проверки кода.",
-        "weight_update_performed": false,
-        "peer_feedback_is_ground_truth": false,
-        "native_janus_model_modified": false,
-        "self_evolution_verified": false,
-        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
-        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
-        "sha256": "d27db63341c6f779507326cd51f8cf1509b76eff611447bbf150f4de3c6d1a5a"
       }
     }
   ],

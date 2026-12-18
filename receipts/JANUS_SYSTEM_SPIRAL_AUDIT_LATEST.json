@@ -11,13 +11,13 @@
       "reason": "Private repository content is not copied into a public audit runtime."
     }
   ],
-  "files_scanned": 19138,
+  "files_scanned": 19167,
   "counts": {
     "HARD_RING": 0,
     "LEGACY_COMPAT": 13,
     "REVIEW": 2620,
-    "SAFE_INFRA_LOOP": 4903,
-    "HISTORICAL_FROZEN": 1138
+    "SAFE_INFRA_LOOP": 4912,
+    "HISTORICAL_FROZEN": 1152
   },
   "active_hard_ring_count": 0,
   "active_hard_rings": [],
@@ -1627,7 +1627,7 @@
     {
       "repository": "Hawkar-usls/iNaiHR",
       "path": "janus-synth/state/JANUS_SYNTH_LATEST.json",
-      "line": 8347,
+      "line": 8345,
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",

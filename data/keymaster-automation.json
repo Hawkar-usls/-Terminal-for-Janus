@@ -1,7 +1,7 @@
 {
   "attack_semantic": {
     "advance_forge": false,
-    "attack_sha256": "470b72fdaa0006f3467854476a4843a59cab1995c7567164fce3df11a74b698a",
+    "attack_sha256": "44314ab1af299dfe871e36fa7ab2f8bc440becda9e5671da5c968150f6ff5597",
     "candidate": null,
     "candidate_is_keymaster_edge": false,
     "candidate_is_proved": false,
@@ -64,7 +64,7 @@
       "writes_fundamentum_main": false,
       "writes_user_research_branch": false
     },
-    "forge_state_sha256": "732d5b53800a0f297dfe932d037106e1cba12ca6f454e8a3bc5c9d279dae1671",
+    "forge_state_sha256": "69ad231f62b40e58a2437f61796c9e15532840cb4074eb291d6b73d06c57b0e9",
     "forge_target": {
       "barrier_penalty": 4,
       "barriers": [
@@ -102,7 +102,7 @@
       "materialized_variant_falsified": false,
       "status": "NOT_RUN"
     },
-    "keymaster_report_sha256": "d38630dd14432571304239ef8a93cc1edc6770e47e51a991cfe082e460067c97",
+    "keymaster_report_sha256": "6c825dcc478e68e191ba31dbf60cb794515230a2ee1e7c5489e777edb3d0fbf6",
     "keymaster_shadow_admission": false,
     "materialization": null,
     "materialized_variant_falsified": false,
@@ -225,7 +225,7 @@
     "candidate_error": null,
     "candidate_proposal_count": 53,
     "candidate_proposer": "NONE",
-    "cycle_count": 386,
+    "cycle_count": 387,
     "deferred_candidate_count": 25,
     "distinct_candidate_count": 45,
     "duplicate_candidate_count": 8,
@@ -242,7 +242,7 @@
       "writes_fundamentum_main": false,
       "writes_user_research_branch": false
     },
-    "keymaster_report_sha256": "d38630dd14432571304239ef8a93cc1edc6770e47e51a991cfe082e460067c97",
+    "keymaster_report_sha256": "6c825dcc478e68e191ba31dbf60cb794515230a2ee1e7c5489e777edb3d0fbf6",
     "keymaster_shadow_admission": false,
     "last_candidate_attack": {
       "advance_forge": true,
@@ -259,7 +259,7 @@
     "mathematically_falsified_candidate_count": 20,
     "mode": "AUTONOMOUS_TARGETED_LOCKPICK_FORGE",
     "next_action": "WAIT_FOR_NEW_DONOR_OR_MODEL_CAPACITY",
-    "prompt_sha256": "3d98fa89f32bc302287b0eb083ee5545bc2898cadd2da9f6730f935992bfabf1",
+    "prompt_sha256": "ede0b824a968e22ec2428817c1996a35280896b999c7f86fb5b95c03b23cc7b8",
     "recent_candidate_fingerprints": [
       "1ed4cc08ded17a6c32138d1ea872adc1b9b5610b056377d80612e9c98c584fde",
       "dbbad10c56a2154ba1b6b8f45a483b0509b00bfef82d844c748b339499eff9b0",
@@ -413,11 +413,11 @@
       }
     ],
     "source_memory": {
-      "hrain_source_commit": "d5424f320b04fbd42145b6163b72af5817294d5a",
-      "inaihr_source_commit": "d5424f320b04fbd42145b6163b72af5817294d5a",
+      "hrain_source_commit": "0e2fd5d381aa20f0e4ea4587beb68b2324baf336",
+      "inaihr_source_commit": "0e2fd5d381aa20f0e4ea4587beb68b2324baf336",
       "topa_record_count_seen": 192
     },
-    "state_sha256": "69ad231f62b40e58a2437f61796c9e15532840cb4074eb291d6b73d06c57b0e9",
+    "state_sha256": "134bbd4c7608b611ef3cf8d6f223f7467f17c078019750e71e4f0d7aa6fd2233",
     "status": "SEARCHED_NO_NOVEL_FALLBACK_CANDIDATE",
     "target": {
       "barrier_penalty": 4,
@@ -451,11 +451,11 @@
       "to_type": "EP_COMPACT_REPRESENTATION"
     }
   },
-  "generated_at": "2026-12-18T13:58:47.016503Z",
+  "generated_at": "2026-12-18T18:43:46.530015Z",
   "materializer_semantic": {
     "candidate": null,
     "candidate_proposal_count": 53,
-    "cycle_count": 386,
+    "cycle_count": 387,
     "deferred_candidate_count": 25,
     "distinct_candidate_count": 45,
     "firewall": {
@@ -469,7 +469,7 @@
     },
     "forge_next_action": "WAIT_FOR_NEW_DONOR_OR_MODEL_CAPACITY",
     "forge_status": "SEARCHED_NO_NOVEL_FALLBACK_CANDIDATE",
-    "generated_at": "2026-12-18T11:15:24.258665Z",
+    "generated_at": "2026-12-18T17:40:48.154727Z",
     "schema": "janus.keymaster.candidate_materialization.v1",
     "status": "IDLE_NO_CANDIDATE"
   },
@@ -487,34 +487,34 @@
   "source": "github-actions-api+forge+materializer+attack-receipts",
   "workflow_runs": [
     {
-      "conclusion": null,
-      "created_at": "2026-12-18T13:57:15Z",
-      "display_title": "JANUS Keymaster Attribution",
-      "event": "workflow_run",
+      "conclusion": "success",
+      "created_at": "2026-12-18T17:39:55Z",
+      "display_title": "JANUS Keymaster Candidate Materializer",
+      "event": "schedule",
       "head_branch": "main",
-      "head_sha": "38b62e7bf5978b9d2188a0b7b9931ff4319b703f",
-      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/50309980191",
-      "id": 50309980191,
-      "name": "JANUS Keymaster Attribution",
-      "path": ".github/workflows/janus-keymaster-attribution.yml",
-      "run_started_at": "2026-12-18T13:57:15Z",
-      "status": "in_progress",
-      "updated_at": "2026-12-18T13:57:18Z"
+      "head_sha": "6b1b101924485adfa4393f3a62b63a8a945ed557",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/50351852864",
+      "id": 50351852864,
+      "name": "JANUS Keymaster Candidate Materializer",
+      "path": ".github/workflows/janus-keymaster-candidate-materializer.yml",
+      "run_started_at": "2026-12-18T17:39:55Z",
+      "status": "completed",
+      "updated_at": "2026-12-18T17:40:58Z"
     },
     {
       "conclusion": "success",
-      "created_at": "2026-12-18T12:57:58Z",
-      "display_title": "JANUS DADDY_KEYMASTER Compute Registry Witness",
+      "created_at": "2026-12-18T16:17:53Z",
+      "display_title": "JANUS Keymaster Mechanism Composition",
       "event": "schedule",
       "head_branch": "main",
-      "head_sha": "163c70dbb7fd8eae4b2181a61cb7fc9a883b49b6",
-      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/50300041845",
-      "id": 50300041845,
-      "name": "JANUS DADDY_KEYMASTER Compute Registry Witness",
-      "path": ".github/workflows/janus-daddy-keymaster.yml",
-      "run_started_at": "2026-12-18T12:57:58Z",
+      "head_sha": "327d5deb57d79d66f7c07e6c4bbc376074239591",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/50336270954",
+      "id": 50336270954,
+      "name": "JANUS Keymaster Mechanism Composition",
+      "path": ".github/workflows/janus-keymaster-mechanism-composition.yml",
+      "run_started_at": "2026-12-18T16:17:53Z",
       "status": "completed",
-      "updated_at": "2026-12-18T12:59:13Z"
+      "updated_at": "2026-12-18T16:19:08Z"
     }
   ]
 }

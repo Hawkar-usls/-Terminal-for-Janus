@@ -1,0 +1,157 @@
+{
+  "schema": "janus.voice.evidence.snapshot.v1",
+  "date": "2026-12-01",
+  "scope": "connector-observed public repositories, selected facts only; not full index",
+  "catalogue": {
+    "names": [
+      "-Terminal-for-Janus",
+      "AI-Cardputer-adv-A-Portable-AI-Assistant",
+      "AIFC",
+      "ATOM-ELITE-1989---M5stack-ATOMS3R-2026-",
+      "ATOM-RPG",
+      "Arduino-AI-Chat-Library",
+      "BFain",
+      "Cardputer-Game-Station-Emulators",
+      "DIVINE_REALM",
+      "Demi_Head",
+      "ESP32-TWAI-CAN",
+      "Echo-Pyramid",
+      "Fast-CAT-SHAiTan",
+      "Hawkar-usls",
+      "HotdRemake_ArcadePlugin",
+      "Hrain",
+      "JANUS-MACHINE-MARKET",
+      "Janus",
+      "Janus-Cosmos",
+      "Janus-Demiurge",
+      "Janus-Fundamentum",
+      "Janus-HELIOS",
+      "Janus-Portal",
+      "Janus_Genesis",
+      "Linear-A-decipherment-programme",
+      "M5Unit-ENV",
+      "RadioPlayerV3",
+      "SCOBY-D0",
+      "SLOT",
+      "SSlot",
+      "Simptomat",
+      "TOPA",
+      "The-Voice-of-Janus",
+      "arduino-ide",
+      "aura-oracle-tg",
+      "clawdbot",
+      "emoji",
+      "iNaiHR",
+      "janus-distributed-ai-swarm",
+      "janus-first-followers-club-",
+      "janus-io-public",
+      "janus-lapis",
+      "janus-meta-registry",
+      "lineara.xyz",
+      "neuromorphic-vision-sensor",
+      "oolite",
+      "player",
+      "tranception",
+      "vcmi",
+      "xiaozhi-esp32"
+    ],
+    "complete": false,
+    "source": "GitHub connector public repo search pages 1 and 2; archived/visibility coverage not guaranteed"
+  },
+  "facts": [
+    {
+      "id": "F01",
+      "source": "https://github.com/Hawkar-usls/Janus-Demiurge/blob/f40ae61237e1f97d73bd664dee13547f3361e2e6/janus_model/state/JANUS_MODEL_STATE.json",
+      "blob": "2a0b65c5a72e872f1acca2f02d374dea68086875",
+      "data": {
+        "status": "NATIVE_MODEL_PROMOTED",
+        "config": {
+          "context_length": 128,
+          "d_model": 128,
+          "dropout": 0.1,
+          "ff_mult": 4,
+          "n_heads": 4,
+          "n_layers": 2,
+          "vocab_size": 258
+        },
+        "checkpoint_sha256": "06d7e6228ca9aef2dc58eb55fe1c805aa3b66e4f8fb90b0e946ce6af47b1a662"
+      }
+    },
+    {
+      "id": "F02",
+      "source": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/46543745615/job/142288884557",
+      "data": {
+        "questions": 20,
+        "profiles": 108,
+        "baseline": {
+          "invalid_utf8_byte_rate": 0.040625,
+          "any_context_overflow_rate": 0.25,
+          "EOS_RATE": 0,
+          "FINAL_RATE": 0,
+          "QA_OVERLAP": 0,
+          "SCORE": 0.5829842408274785
+        },
+        "selected_sweep": {
+          "invalid_utf8_byte_rate": 0,
+          "any_context_overflow_rate": 0,
+          "EOS_RATE": 0,
+          "FINAL_RATE": 0,
+          "QA_OVERLAP": 0,
+          "SCORE": 0.6348404255319149
+        },
+        "memory_fixture_only": true
+      }
+    },
+    {
+      "id": "F03",
+      "source": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/46544554324/job/142291717328",
+      "data": {
+        "speaker": "ESSENCE G2",
+        "base": "Qwen2.5-0.5B-Instruct",
+        "stop": "LIMIT",
+        "catalogue_count": 0,
+        "catalogue_error": "HTTPError",
+        "source_facts": 0
+      }
+    },
+    {
+      "id": "F04",
+      "source": "https://github.com/Hawkar-usls/Janus-Demiurge/issues/810",
+      "data": {
+        "frozen_G12_documents": 6895,
+        "verified_bytes": 98087626,
+        "independent_blind_QA_requested": true,
+        "scope": "issue-reported corpus figures; not rehashed in this experiment"
+      }
+    },
+    {
+      "id": "F05",
+      "source": "https://github.com/Hawkar-usls/-Terminal-for-Janus/blob/d923e4667e09071c24238a5d4ac6a791e22df29c/config/JANUS_CONSTELLATION.json",
+      "data": {
+        "Hrain": "STRUCTURAL_CONTEXT",
+        "Genesis": "CONTINUITY_AND_MEMORY_BUS",
+        "TOPA": "EPISTEMIC_PROVENANCE_AND_FALSIFICATION_ENGINE",
+        "Meta_Registry": "FROZEN_RECEIPTS_AND_PROVENANCE",
+        "AURA": "SYMBOLIC_REFLECTION_PEER",
+        "default_mode": "READ_ONLY"
+      }
+    },
+    {
+      "id": "F06",
+      "source": "https://github.com/Hawkar-usls/-Terminal-for-Janus/issues/54#issuecomment-7295972453",
+      "data": {
+        "input_tokens": 115,
+        "generated_tokens": 64,
+        "status": "HOLD_INVALID_UTF8",
+        "context": 128
+      }
+    },
+    {
+      "id": "F07",
+      "source": "https://github.com/Hawkar-usls/clawdbot/pull/5",
+      "data": {
+        "scope": "external peer adapter draft; not evidence of deployed gateway"
+      }
+    }
+  ]
+}

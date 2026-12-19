@@ -1,0 +1,63 @@
+{
+  "events": 15,
+  "head_sha256": "0653180fe9b997e0a5fdc7e98a246ba8c08bc957d146560f05848d1a41c9ab19",
+  "scopes": {
+    "G3_1.5B_LoRA|r1_original_held": {
+      "events": 1,
+      "gradient_evaluations_observed": 70,
+      "gradient_evaluation_missing": 0,
+      "decisions": {
+        "HOLD": 1
+      }
+    },
+    "G3_1.5B_LoRA|r3_paired_plus_original": {
+      "events": 1,
+      "gradient_evaluations_observed": 146,
+      "gradient_evaluation_missing": 0,
+      "decisions": {
+        "HOLD": 1
+      }
+    },
+    "LOGISTIC_4_PARAMETERS|synthetic_development_3_seeds": {
+      "events": 12,
+      "gradient_evaluations_observed": 8640,
+      "gradient_evaluation_missing": 0,
+      "decisions": {
+        "NOT_SELECTED": 11,
+        "DEVELOPMENT_ONLY": 1
+      }
+    },
+    "LOGISTIC_4_PARAMETERS|synthetic_final_selected_only": {
+      "events": 1,
+      "gradient_evaluations_observed": 0,
+      "gradient_evaluation_missing": 1,
+      "decisions": {
+        "SHADOW_CONFIRMED": 1
+      }
+    }
+  },
+  "plateau": {
+    "status": "INSUFFICIENT_MATCHED_LONGITUDINAL_HISTORY",
+    "minimum_checkpoints": 6
+  },
+  "amortization": {
+    "status": "HOLD_NO_COMPARABLE_DOWNSTREAM_SAVINGS",
+    "net_cpu_seconds": null,
+    "energy_joules": null
+  },
+  "production_admission": false,
+  "authority_delta": 0,
+  "added": 15,
+  "source_pins": {
+    "r1": {
+      "commit": "a549856a212ac9f0036d7e2ec6dfa130e422d6b9",
+      "path": "data/JANUS-G3-JSON-PLASTICITY-R1-RESULT-20261204.json",
+      "blob": "b7f61051e0dfaa79eabd0d7330ac43fa4a457863"
+    },
+    "r3": {
+      "commit": "0ce76c8a0b99b6a313a4799f8847a652aec0a32d",
+      "path": "data/JANUS-AUTODIDACT-R4-AND-G3-SEMANTIC-R3-RESULT-20261204.json",
+      "blob": "cbba402567c8cfcd79e4e86eb9fb36d7565ad751"
+    }
+  }
+}

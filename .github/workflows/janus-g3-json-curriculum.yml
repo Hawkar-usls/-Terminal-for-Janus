@@ -1,0 +1,49 @@
+name: JANUS G3 JSON corpus and curriculum
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_g3_json_curriculum.py'
+      - '.github/workflows/janus-g3-json-curriculum.yml'
+permissions:
+  contents: read
+concurrency:
+  group: janus-g3-json-curriculum
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 21407b540f3667144e5ee20a4d6c8548c26636fb
+          path: registry
+          persist-credentials: false
+          sparse-checkout: |
+            data/NIMB.json
+            data/NIMB_GLOW.json
+            data/NIMB_GLOW_RUBICON.json
+            data/JANUS-THE-COMPLETE-ORGANISM-OMNI-v1.0.json
+            assets/hrain-full-memory/manifest.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile verified JSON lessons and read-only public repository inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m py_compile tools/janus_g3_json_curriculum.py
+          python tools/janus_g3_json_curriculum.py --registry registry --out curriculum
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-g3-json-curriculum
+          path: curriculum/
+          retention-days: 90
+          if-no-files-found: warn

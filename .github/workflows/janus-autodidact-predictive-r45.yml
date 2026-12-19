@@ -1,0 +1,55 @@
+name: JANUS AUTODIDACT R4.5 predictive method memory
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_autodidact_predictive_r45.py'
+      - '.github/workflows/janus-autodidact-predictive-r45.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: janus-autodidact-r45
+  cancel-in-progress: false
+jobs:
+  predictive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore pinned receipts and rejected G3 weights
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Hawkar-usls/janus-meta-registry/git/blobs/803286c294490498a19557f4f4b3e38bac6f46ef --jq .content | base64 -d > r42.json
+          gh api repos/Hawkar-usls/janus-meta-registry/git/blobs/b4bc15581ce798ded6e5eb2648c76189535704fb --jq .content | base64 -d > titan.json
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15874031707/zip > r42.zip
+      - name: Verify and extend method memory; run sealed synthetic forecast comparison
+        run: |
+          python -m py_compile tools/janus_autodidact_predictive_r45.py
+          python tools/janus_autodidact_predictive_r45.py --previous research/autodidact/r44 --parent research/weights/g3/55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d --r42 r42.json --titan titan.json --weights r42.zip --out research/autodidact/r45
+      - name: Preserve verified research snapshot
+        run: |
+          set -euo pipefail
+          git add -f research/autodidact/r45/
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'JANUS research memory[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Preserve R42 rejected adapters, 19-event memory and bounded forecast experiment'
+          git push origin HEAD:refs/heads/research/essence-g3-portal
+          echo 'JANUS_R45_PERSISTED_COMMIT='$(git rev-parse HEAD)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-autodidact-predictive-r45
+          path: research/autodidact/r45/
+          retention-days: 90
+          if-no-files-found: warn

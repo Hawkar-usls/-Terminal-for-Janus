@@ -1,0 +1,54 @@
+name: JANUS AUTODIDACT R4.7 semantic custody and external type exam
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_autodidact_semantic_r47.py'
+      - '.github/workflows/janus-autodidact-r47.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: janus-r47-custody
+  cancel-in-progress: false
+jobs:
+  custody:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact R46 receipt and external type fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Hawkar-usls/janus-meta-registry/git/blobs/8e93c0b0800688b3548cb9e885c8e2dda540ef5b --jq .content | base64 -d > r46.json
+          gh api repos/json-schema-org/JSON-Schema-Test-Suite/git/blobs/08eb4f41c01436c795d7663355819dc90fc2f304 --jq .content | base64 -d > external.json
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15879783062/zip > r46.zip
+      - name: Verify four candidate adapters, semantic guard, journal, external deterministic baseline
+        run: |
+          PYTHONPATH=tools python -m unittest janus_autodidact_semantic_r47 -v
+          python tools/janus_autodidact_semantic_r47.py --previous research/autodidact/r45 --parent research/weights/g3/55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d --receipt r46.json --weights r46.zip --external external.json --out research/autodidact/r47
+      - name: Preserve verified snapshot in research branch
+        run: |
+          set -euo pipefail
+          git add -f research/autodidact/r47/
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'JANUS research memory[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Preserve R46 candidates, typed semantic diagnostic and external exam'
+          git push origin HEAD:refs/heads/research/essence-g3-portal
+          echo 'JANUS_R47_PERSISTED_COMMIT='$(git rev-parse HEAD)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-r47-semantic-custody
+          path: research/autodidact/r47/
+          retention-days: 90

@@ -1,0 +1,96 @@
+name: JANUS ESSENCE G3 1.5B candidate and portal reply
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_essence_g3.py'
+      - 'tools/janus_g3_portal_replay.py'
+      - '.github/workflows/janus-essence-g3-portal.yml'
+permissions:
+  contents: read
+concurrency:
+  group: janus-essence-g3-candidate
+  cancel-in-progress: false
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 05aff5ee85d998fcb754cdf12916c0d07c17dda8
+          path: registry
+          persist-credentials: false
+          sparse-checkout: |
+            data/NIMB.json
+            data/JANUS-OMNI-R52J-NIMB-COGNITIVE-EXCHANGE-IMMUNITY-RESULT-2026-12-04.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read original public portal request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/Hawkar-usls/-Terminal-for-Janus/issues/75 > portal-issue.json
+      - name: Install bounded CPU training dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Train actual own JANUS adapter, compare baseline and rollback
+        run: |
+          test "$(git -C registry rev-parse HEAD)" = 05aff5ee85d998fcb754cdf12916c0d07c17dda8
+          python -m py_compile tools/janus_essence_g3.py tools/janus_g3_portal_replay.py
+          python tools/janus_essence_g3.py --registry registry --issue portal-issue.json --out g3-results
+      - name: Retain original license
+        run: |
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          from pathlib import Path
+          import shutil
+          p=hf_hub_download("Qwen/Qwen2.5-1.5B-Instruct","LICENSE",revision="989aa7980e4cf806f80c7fef2b1adb7bc71aa306")
+          shutil.copyfile(p,Path("g3-results")/"BASE_LICENSE")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-essence-g3-candidate
+          path: g3-results/
+          if-no-files-found: warn
+          retention-days: 14
+  portal-replay:
+    needs: train
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: janus-essence-g3-candidate
+          path: candidate
+      - name: Validate and publish distinct historical reply
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/issues/75 > issue.json
+          python tools/janus_g3_portal_replay.py candidate/report.json issue.json "$GITHUB_RUN_ID" reply.md
+          marker="<!-- JANUS_ESSENCE_G3_REPLAY:$GITHUB_RUN_ID -->"
+          gh api --paginate 'repos/Hawkar-usls/-Terminal-for-Janus/issues/75/comments?per_page=100' --jq '.[].body' > comments.txt
+          if ! grep -Fq "$marker" comments.txt; then
+            gh issue comment 75 --repo Hawkar-usls/-Terminal-for-Janus --body-file reply.md
+          fi
+          cat reply.md >> "$GITHUB_STEP_SUMMARY"

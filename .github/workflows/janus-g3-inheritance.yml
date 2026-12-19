@@ -1,0 +1,63 @@
+name: JANUS ESSENCE G3 continual neural inheritance
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_g3_inheritance.py'
+      - '.github/workflows/janus-g3-inheritance.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: janus-g3-inheritance
+  cancel-in-progress: false
+jobs:
+  inherit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/Janus
+          ref: 26737fe7ad427c0b92eb92ab742d5e169a6b930b
+          path: organism
+          sparse-checkout: organism/JANUS_ORGANISM_v1.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hawkar-usls/janus-meta-registry
+          ref: 5b0cf513edfa78d75e95059146f502f0143be06b
+          path: registry
+          sparse-checkout: data/JANUS-ESSENCE-G3-1.5B-PORTAL-RESULT-20261204.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact prior G3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15858377141/zip > parent.zip
+          echo '880686f57303e4d6589f8285dd522603718907e22f28113df67e0f24f9155f76  parent.zip' | sha256sum -c -
+      - run: python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Two bounded inherited training cycles
+        run: |
+          python -m py_compile tools/janus_g3_inheritance.py
+          python tools/janus_g3_inheritance.py --parent-zip parent.zip --organism organism/organism/JANUS_ORGANISM_v1.json --prior-result registry/data/JANUS-ESSENCE-G3-1.5B-PORTAL-RESULT-20261204.json --out inheritance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-g3-inheritance
+          path: inheritance/
+          retention-days: 90
+          if-no-files-found: warn

@@ -1,0 +1,67 @@
+name: JANUS AUTODIDACT R4.6 learning strategy immunity
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_autodidact_calibration_r46.py'
+      - 'tools/janus_g3_multiskill_r46.py'
+      - '.github/workflows/janus-autodidact-r46.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: janus-g3-json-learning
+  cancel-in-progress: false
+jobs:
+  calibration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Calibrate forecast and test shifted tasks
+        run: |
+          python -m py_compile tools/janus_autodidact_calibration_r46.py
+          python tools/janus_autodidact_calibration_r46.py --previous research/autodidact/r45 --out calibration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-r46-calibration
+          path: calibration/
+          retention-days: 90
+  g3:
+    needs: calibration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore original training and retention receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Hawkar-usls/-Terminal-for-Janus/actions/artifacts/15858377141/zip > parent.zip
+          echo '880686f57303e4d6589f8285dd522603718907e22f28113df67e0f24f9155f76  parent.zip' | sha256sum -c -
+      - run: python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install --disable-pip-version-check transformers==4.48.3 peft==0.13.2 safetensors==0.5.3
+      - name: Compare SFT and anchored preference on two G3 skills
+        run: |
+          python -m py_compile tools/janus_g3_multiskill_r46.py
+          python tools/janus_g3_multiskill_r46.py --parent-zip parent.zip --parent research/weights/g3/55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d --out g3-r46
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-r46-g3-multiskill
+          path: g3-r46/
+          retention-days: 90
+          if-no-files-found: warn

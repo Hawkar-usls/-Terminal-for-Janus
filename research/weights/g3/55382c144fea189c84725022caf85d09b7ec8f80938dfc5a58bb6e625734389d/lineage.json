@@ -1,0 +1,17 @@
+{
+  "adapter_sha256": "55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d",
+  "archive_sha256": "880686f57303e4d6589f8285dd522603718907e22f28113df67e0f24f9155f76",
+  "artifact": 15858377141,
+  "authority_delta": 0,
+  "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "files": {
+    "BASE_LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "MODEL_CARD.md": "aad58515b67008133807fba942c4ec94b372b8e820f74338008ac155cf096a5e",
+    "adapter_config.json": "698e137125660582324dd1d9be7a0858e38a2bcfe9a8e41a250546157b49a39d",
+    "adapter_model.safetensors": "55382c144fea189c84725022caf85d09b7ec8f80938dfc5a58bb6e625734389d"
+  },
+  "production_admission": false,
+  "schema": "janus.g3.durable_research_parent.v1",
+  "source_run": 47368875543,
+  "source_transfer_gate": false
+}

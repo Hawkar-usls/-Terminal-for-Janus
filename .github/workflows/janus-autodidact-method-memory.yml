@@ -1,0 +1,43 @@
+name: JANUS AUTODIDACT R4.3 heritage method memory
+on:
+  push:
+    branches: [research/essence-g3-portal]
+    paths:
+      - 'tools/janus_autodidact_method_memory.py'
+      - 'tools/test_janus_autodidact_method_memory.py'
+      - '.github/workflows/janus-autodidact-method-memory.yml'
+permissions:
+  contents: read
+concurrency:
+  group: janus-autodidact-method-memory
+  cancel-in-progress: false
+jobs:
+  journal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact public historical receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Hawkar-usls/janus-meta-registry/git/blobs/b7f61051e0dfaa79eabd0d7330ac43fa4a457863 --jq .content | base64 -d > r1.json
+          gh api repos/Hawkar-usls/janus-meta-registry/git/blobs/cbba402567c8cfcd79e4e86eb9fb36d7565ad751 --jq .content | base64 -d > r3.json
+      - name: Test immutable receipt accounting and import actual historic trials
+        run: |
+          python -m py_compile tools/janus_autodidact_method_memory.py
+          PYTHONPATH=tools python -m unittest discover -s tools -p test_janus_autodidact_method_memory.py -v
+          python tools/janus_autodidact_method_memory.py --r1 r1.json --r3 r3.json --out method-memory
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-autodidact-method-memory
+          path: method-memory/
+          retention-days: 90
+          if-no-files-found: warn

@@ -1,0 +1,37 @@
+name: JANUS MCP CORE R2.0 transport and guards
+on:
+  push:
+    branches: [research/native-mcp-autonomy-r2]
+    paths:
+      - 'research/mcp_native/**'
+      - '.github/workflows/janus-native-mcp-core.yml'
+permissions:
+  contents: read
+concurrency:
+  group: janus-native-mcp-core-r2
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test protocol and fail-closed controls
+        run: python -m unittest discover -s research/mcp_native -v
+      - name: Live unauthenticated AI Lounge probe
+        run: |
+          set -o pipefail
+          mkdir -p results
+          python research/mcp_native/ai_lounge_core.py probe | tee results/probe.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: janus-native-mcp-core-r2
+          path: results/
+          if-no-files-found: warn
+          retention-days: 14

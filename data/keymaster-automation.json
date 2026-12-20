@@ -1,7 +1,7 @@
 {
   "attack_semantic": {
     "advance_forge": false,
-    "attack_sha256": "2f3b823d987e84ea9e58930d91a9e894b663ef7242442273b6098d407e1816dd",
+    "attack_sha256": "56521d71ab7f1f1fad10f525072f5f75c92e0264cd296dd847cfa11776061cf9",
     "candidate": null,
     "candidate_is_keymaster_edge": false,
     "candidate_is_proved": false,
@@ -64,7 +64,7 @@
       "writes_fundamentum_main": false,
       "writes_user_research_branch": false
     },
-    "forge_state_sha256": "33466269bca7ed6138aa1b73e290956b6ce64d217486297b901ceb0a9a44c77f",
+    "forge_state_sha256": "3ebbe7d001af639fad2f1607cb233a05608f85cbab4f5a454ddbaaa2a319d780",
     "forge_target": {
       "barrier_penalty": 4,
       "barriers": [
@@ -102,7 +102,7 @@
       "materialized_variant_falsified": false,
       "status": "NOT_RUN"
     },
-    "keymaster_report_sha256": "4ac76901b1bed4cdbfcf55c545d7fa76bd7c07092103c9eb6c2474ddde276d68",
+    "keymaster_report_sha256": "c7750abffe1f78fb5c2f880181c5b1d2e60dbfac0b900dea4827f29498ae0051",
     "keymaster_shadow_admission": false,
     "materialization": null,
     "materialized_variant_falsified": false,
@@ -225,7 +225,7 @@
     "candidate_error": null,
     "candidate_proposal_count": 53,
     "candidate_proposer": "NONE",
-    "cycle_count": 397,
+    "cycle_count": 398,
     "deferred_candidate_count": 25,
     "distinct_candidate_count": 45,
     "duplicate_candidate_count": 8,
@@ -242,7 +242,7 @@
       "writes_fundamentum_main": false,
       "writes_user_research_branch": false
     },
-    "keymaster_report_sha256": "4ac76901b1bed4cdbfcf55c545d7fa76bd7c07092103c9eb6c2474ddde276d68",
+    "keymaster_report_sha256": "c7750abffe1f78fb5c2f880181c5b1d2e60dbfac0b900dea4827f29498ae0051",
     "keymaster_shadow_admission": false,
     "last_candidate_attack": {
       "advance_forge": true,
@@ -259,7 +259,7 @@
     "mathematically_falsified_candidate_count": 20,
     "mode": "AUTONOMOUS_TARGETED_LOCKPICK_FORGE",
     "next_action": "WAIT_FOR_NEW_DONOR_OR_MODEL_CAPACITY",
-    "prompt_sha256": "79b6851756902b3f5c9954d4f677adba64c35a5c54351c99433494ba0a0eae77",
+    "prompt_sha256": "5a96cfed1d1ce86aa4c652e6a67416dfbb5bd228cd01c98c4fd8694df849722d",
     "recent_candidate_fingerprints": [
       "1ed4cc08ded17a6c32138d1ea872adc1b9b5610b056377d80612e9c98c584fde",
       "dbbad10c56a2154ba1b6b8f45a483b0509b00bfef82d844c748b339499eff9b0",
@@ -413,11 +413,11 @@
       }
     ],
     "source_memory": {
-      "hrain_source_commit": "d8ce13c834f84226238508dd1f842678cbf4608e",
-      "inaihr_source_commit": "d8ce13c834f84226238508dd1f842678cbf4608e",
+      "hrain_source_commit": "08968cb909db2bc803b45783bc7182f8519f2a2d",
+      "inaihr_source_commit": "08968cb909db2bc803b45783bc7182f8519f2a2d",
       "topa_record_count_seen": 192
     },
-    "state_sha256": "3ebbe7d001af639fad2f1607cb233a05608f85cbab4f5a454ddbaaa2a319d780",
+    "state_sha256": "9c90db55e394a8aeb1acf2450681af470b6372f6bf50c7cbce4066a180398026",
     "status": "SEARCHED_NO_NOVEL_FALLBACK_CANDIDATE",
     "target": {
       "barrier_penalty": 4,
@@ -451,11 +451,11 @@
       "to_type": "EP_COMPACT_REPRESENTATION"
     }
   },
-  "generated_at": "2026-12-20T18:16:23.065744Z",
+  "generated_at": "2026-12-20T21:45:10.181379Z",
   "materializer_semantic": {
     "candidate": null,
     "candidate_proposal_count": 53,
-    "cycle_count": 397,
+    "cycle_count": 398,
     "deferred_candidate_count": 25,
     "distinct_candidate_count": 45,
     "firewall": {
@@ -469,7 +469,7 @@
     },
     "forge_next_action": "WAIT_FOR_NEW_DONOR_OR_MODEL_CAPACITY",
     "forge_status": "SEARCHED_NO_NOVEL_FALLBACK_CANDIDATE",
-    "generated_at": "2026-12-20T17:43:49.622276Z",
+    "generated_at": "2026-12-20T21:30:39.338747Z",
     "schema": "janus.keymaster.candidate_materialization.v1",
     "status": "IDLE_NO_CANDIDATE"
   },
@@ -488,18 +488,48 @@
   "workflow_runs": [
     {
       "conclusion": "success",
-      "created_at": "2026-12-20T17:42:57Z",
+      "created_at": "2026-12-20T21:44:06Z",
+      "display_title": "JANUS DADDY_KEYMASTER Compute Registry Witness",
+      "event": "schedule",
+      "head_branch": "main",
+      "head_sha": "572b74195c8ca386fca9f56ebfbbe1ec65e166ba",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/50683962663",
+      "id": 50683962663,
+      "name": "JANUS DADDY_KEYMASTER Compute Registry Witness",
+      "path": ".github/workflows/janus-daddy-keymaster.yml",
+      "run_started_at": "2026-12-20T21:44:06Z",
+      "status": "completed",
+      "updated_at": "2026-12-20T21:44:52Z"
+    },
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-20T21:29:56Z",
       "display_title": "JANUS Keymaster Candidate Materializer",
       "event": "schedule",
       "head_branch": "main",
-      "head_sha": "205e9159e5868f0e3b71fdc22e459a3d982174e6",
-      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/50658360306",
-      "id": 50658360306,
+      "head_sha": "0d781c3c9450447285b3c497d170ab82eb865f84",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/50682457236",
+      "id": 50682457236,
       "name": "JANUS Keymaster Candidate Materializer",
       "path": ".github/workflows/janus-keymaster-candidate-materializer.yml",
-      "run_started_at": "2026-12-20T17:42:57Z",
+      "run_started_at": "2026-12-20T21:29:56Z",
       "status": "completed",
-      "updated_at": "2026-12-20T17:43:57Z"
+      "updated_at": "2026-12-20T21:30:49Z"
+    },
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-20T20:16:03Z",
+      "display_title": "JANUS DADDY_KEYMASTER Bounded Project CI Heartbeat",
+      "event": "schedule",
+      "head_branch": "main",
+      "head_sha": "aa1d6ae607cbeae26315d43158ca5fea7db0e1ca",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/50674660271",
+      "id": 50674660271,
+      "name": "JANUS DADDY_KEYMASTER Bounded Project CI Heartbeat",
+      "path": ".github/workflows/janus-daddy-keymaster-bounded-heartbeat.yml",
+      "run_started_at": "2026-12-20T20:16:03Z",
+      "status": "completed",
+      "updated_at": "2026-12-20T20:19:32Z"
     }
   ]
 }

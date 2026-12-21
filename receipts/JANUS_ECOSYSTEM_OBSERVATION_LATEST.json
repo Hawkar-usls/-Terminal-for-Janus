@@ -1,8 +1,8 @@
 {
   "schema": "janus.terminal.ecosystem_observation.v1",
-  "observed_at": "2026-12-15T05:20:17+00:00",
-  "sequence": 10,
-  "predecessor_sha256": "efd731a14bc347aea1b60db5d31c27b3fc380ff3ff732bc5d01d9fbc6e2f674b",
+  "observed_at": "2026-12-21T17:58:46+00:00",
+  "sequence": 11,
+  "predecessor_sha256": "e18c82c908e2c74141c099a537a52b0bf868cf2551ea8b4189dd030453c6c4c6",
   "source": "GITHUB_REST_PUBLIC_API",
   "source_pages_complete": 1,
   "public_repository_count": 57,
@@ -204,5 +204,5 @@
     "external_effect_authorized": false,
     "human_review_required_before_activation": true
   },
-  "observation_sha256": "e18c82c908e2c74141c099a537a52b0bf868cf2551ea8b4189dd030453c6c4c6"
+  "observation_sha256": "55424e34b2f748349211b6ffcbb13debda94544a7f356faa8fc8eeb89e268736"
 }

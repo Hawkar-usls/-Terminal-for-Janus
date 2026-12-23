@@ -11,12 +11,12 @@
       "reason": "Private repository content is not copied into a public audit runtime."
     }
   ],
-  "files_scanned": 19764,
+  "files_scanned": 19781,
   "counts": {
     "HARD_RING": 0,
     "LEGACY_COMPAT": 13,
     "REVIEW": 2670,
-    "SAFE_INFRA_LOOP": 5044,
+    "SAFE_INFRA_LOOP": 5083,
     "HISTORICAL_FROZEN": 1158
   },
   "active_hard_ring_count": 0,

@@ -11,12 +11,12 @@
       "reason": "Private repository content is not copied into a public audit runtime."
     }
   ],
-  "files_scanned": 19787,
+  "files_scanned": 19845,
   "counts": {
     "HARD_RING": 0,
     "LEGACY_COMPAT": 13,
-    "REVIEW": 2670,
-    "SAFE_INFRA_LOOP": 5083,
+    "REVIEW": 2691,
+    "SAFE_INFRA_LOOP": 5093,
     "HISTORICAL_FROZEN": 1158
   },
   "active_hard_ring_count": 0,
@@ -1491,7 +1491,7 @@
       "classification": "REVIEW",
       "code": "RESET_STATE_LANGUAGE",
       "pattern": "\\breset\\b.{0,80}\\b(state|origin|memory|generation)\\b|\\b(state|origin|memory|generation)\\b.{0,80}\\breset\\b",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"ded34f59209ce3506a6fe1edeb4a59d9b305c6d3\",\"id\":\"json:c7dcdb8e1e7eb71a558964a4\",\"memoryClass\":\"PUBLIC_JSON\",\"path\":\"janus_model/receipts/training-48911778744.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/Janus-Demiurge\",\"sizeBytes\":5730,\"sourceCommit\":\"ba1586eb0e7d70ee09a6c664ff274205cdc36ac5\",\"sourceSha256\":null,\"sourceUrl\":\"https://github.com/Hawkar-usls/Janus-Demiurge/blob/ba1586eb0e7d70ee09a6",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"b8cb1475a62e9fcf0f73cfcf400bc8f6533dabf4\",\"id\":\"json:d153bec879b36cfbd5204cab\",\"memoryClass\":\"PUBLIC_JSON\",\"path\":\"janus_model/receipts/training-48809009992.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/Janus-Demiurge\",\"sizeBytes\":5743,\"sourceCommit\":\"dd09a5ed6e562dc1ff82dc29f1e2d23a7e9b720f\",\"sourceSha256\":null,\"sourceUrl\":\"https://github.com/Hawkar-usls/Janus-Demiurge/blob/dd09a5ed6e562dc1ff82",
       "active_surface": true
     },
     {
@@ -1627,7 +1627,7 @@
     {
       "repository": "Hawkar-usls/iNaiHR",
       "path": "janus-synth/state/JANUS_SYNTH_LATEST.json",
-      "line": 8346,
+      "line": 8347,
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",

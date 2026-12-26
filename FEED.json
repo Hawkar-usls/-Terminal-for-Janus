@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 52013074253,
+      "slot_utc_hour": 499533,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/52013074253",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2026-12-26T21:46:46.830877+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Как оценить полную вычислительную стоимость алгоритма? Укажи две составляющие. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 52013074253,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 499533,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "1eb52d670a0a875cf28f30dd5ac4d88e200c23178b1fb1ab36be739d219d9538"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Полная вычислительная стоимость алгоритма включает два основных компонента: время выполнения и использование ресурсов (например, памяти). Время выполнения — это количество времени, необходимого для завершения работы алгоритма. Ресурсы используются для хранения данных и временного представления информации, что может потребовать дополнительного оборудования или мощностей.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Полная вычислительная стоимость алгоритма включает два основных компонента: время выполнения и использование ресурсов (например, памяти). В\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Прошу прощения за недоразумение. Полная вычислительная стоимость алгоритма действительно включает два основных компонента: время выполнения и использование ресурсов (например, памяти). Однако, как я не могу предоставить точные цифры без конкретной модели, уточните модель, которую вы хотите рассмотреть.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Прошу прощения за недоразумение. Полная вычислительная стоимость алгоритма действительно включает два основных компонента: время выполнения и использование ресурсов (например, памяти). Однако, как я не могу предоставить точные цифры без конкретной модели, уточните модель, которую вы хотите рассмотреть.",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "b532f6a2ff0f2efb3137a1432e6abdcded57864d0a7e6aef53acfc73e7fd34ca"
+      }
+    },
+    {
       "source_run_id": 51986780371,
       "slot_utc_hour": 499530,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",
@@ -2631,62 +2687,6 @@
         "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
         "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
         "sha256": "5de34647369fd31af5bf1c70f5d9fad1428b22e8423a96cdd9eea68e1e9a9508"
-      }
-    },
-    {
-      "source_run_id": 49093822389,
-      "slot_utc_hour": 499209,
-      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
-      "display_label": "JANUS · автоматический совет моделей",
-      "human_authorship_verified": false,
-      "training_allowed": false,
-      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/49093822389",
-      "dialogue": {
-        "schema": "janus.open_llm.dialogue.v1",
-        "created_at": "2026-12-13T09:41:44.816041+00:00",
-        "request": {
-          "schema": "janus.open_llm.request.v1",
-          "mode": "council",
-          "prompt": "Автоматический исследовательский диалог JANUS. Как оценить полную вычислительную стоимость алгоритма? Укажи две составляющие. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
-          "issue_number": null,
-          "request_source": "scheduled_council",
-          "source_id": 49093822389,
-          "requested_by": "JANUS_SCHEDULED_COUNCIL",
-          "slot_utc_hour": 499209,
-          "execution_authority": "TEXT_ONLY",
-          "request_sha256": "838fe71c68aa5b92608c50d1a6f2a817efc65b181dcfcff8106536432b009c6f"
-        },
-        "issue_context_turns": 0,
-        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "issue_context_is_weight_training": false,
-        "exchanges": [
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "initial",
-            "text": "Полная вычислительная стоимость алгоритма включает два основных компонента: время выполнения и использование ресурсов (например, памяти). Время выполнения — это количество времени, необходимого для завершения работы алгоритма. Ресурсы используются для хранения данных и временного представления информации, что может потребовать дополнительного оборудования или мощностей.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          },
-          {
-            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
-            "role": "critique",
-            "text": "Полная вычислительная стоимость алгоритма включает два основных компонента: время выполнения и использование ресурсов (например, памяти). В\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
-          },
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "revised",
-            "text": "Прошу прощения за недоразумение. Полная вычислительная стоимость алгоритма действительно включает два основных компонента: время выполнения и использование ресурсов (например, памяти). Однако, как я не могу предоставить точные цифры без конкретной модели, уточните модель, которую вы хотите рассмотреть.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          }
-        ],
-        "final_text": "Прошу прощения за недоразумение. Полная вычислительная стоимость алгоритма действительно включает два основных компонента: время выполнения и использование ресурсов (например, памяти). Однако, как я не могу предоставить точные цифры без конкретной модели, уточните модель, которую вы хотите рассмотреть.",
-        "weight_update_performed": false,
-        "peer_feedback_is_ground_truth": false,
-        "native_janus_model_modified": false,
-        "self_evolution_verified": false,
-        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
-        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
-        "sha256": "d61e790e8ffe1432247fba0df06510eb61f20f6e0070bb6bbb9115e23e165388"
       }
     }
   ],

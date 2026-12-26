@@ -11,13 +11,13 @@
       "reason": "Private repository content is not copied into a public audit runtime."
     }
   ],
-  "files_scanned": 19931,
+  "files_scanned": 19992,
   "counts": {
     "HARD_RING": 0,
     "LEGACY_COMPAT": 13,
-    "REVIEW": 2704,
-    "SAFE_INFRA_LOOP": 5112,
-    "HISTORICAL_FROZEN": 1146
+    "REVIEW": 2721,
+    "SAFE_INFRA_LOOP": 5124,
+    "HISTORICAL_FROZEN": 1158
   },
   "active_hard_ring_count": 0,
   "active_hard_rings": [],
@@ -1417,11 +1417,31 @@
     {
       "repository": "Hawkar-usls/Hrain",
       "path": "index.html",
-      "line": 1003,
+      "line": 1004,
       "classification": "REVIEW",
       "code": "RESET_STATE_LANGUAGE",
       "pattern": "\\breset\\b.{0,80}\\b(state|origin|memory|generation)\\b|\\b(state|origin|memory|generation)\\b.{0,80}\\breset\\b",
       "excerpt": "// Reset State",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/Hrain",
+      "path": "chronos-clock.html",
+      "line": 20,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "function reset(){el(\"receipt\").value=\"\";el(\"status\").textContent=\"\";render(snapshot.gates,null,\"Исходный снимок до активации R3.4 · цикл \"+snapshot.parent.run_id+\". Допуск по истории R3.3 закрыт.\")}",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/Hrain",
+      "path": "chronos-clock.html",
+      "line": 28,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "render(z.pairs,z.applied,\"Цикл \"+r.shadow_queue.pulse_id+\" · \"+(q.order.map(k=>names[k]).join(\" → \")||\"нет готовых задач\"));el(\"status\").textContent=\"Локальная квитанция. История ниже остаётся архивной.\"",
       "active_surface": true
     },
     {
@@ -3132,26 +3152,6 @@
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
       "excerpt": "fixed-base + fixed-uniform-cyclic-voltage",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/R5_E30_UNIFORM_CYCLIC_LIFT_NULLITY_FIREWALL_2026-10-02_v1.0.md",
-      "line": 227,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "E30 does not rule out cyclic or covering ideas in general.  It rules out the",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Janus-Fundamentum",
-      "path": "research/R5_E30_UNIFORM_CYCLIC_LIFT_NULLITY_FIREWALL_2026-10-02_v1.0.md",
-      "line": 252,
-      "classification": "REVIEW",
-      "code": "CYCLE_LANGUAGE",
-      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "not a fixed-base uniform cyclic lift,",
       "active_surface": true
     }
   ],

@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 52168097786,
+      "slot_utc_hour": 499556,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/52168097786",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2026-12-27T20:41:08.791223+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Что такое контрольная группа? Приведи пример для обнаружения радиосигналов. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 52168097786,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 499556,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "8f1e0751872ff1955c9990faa8d3db62fccc9e172e9d14e55d021fc5eb1bc5bc"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Контрольная группа - это группа участников исследования, которая не получает определённую группу воздействия или условия. Это используется для сравнения результатов с другими группами.\n\nПример: Для обнаружения радиосигналов можно использовать методы антенны и приёмника. В качестве контрольной группы можно взять группу людей, которые не используют эти устройства. Они будут сравниваться с участниками, которые используют антенну и приёмник для обнаружения радиосигналов.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Контрольная группа - это группа участников исследования, которая не получает определённую группу воздействия или условия. Эт\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Прошу прощения за недоразумение. Контрольная группа в исследовании обычно представляет собой группу участников, которые не подвергаются определенным воздействиям или условиям, чтобы обеспечить точное сравнение результатов. \n\nПример: Если мы хотим изучить влияние различных типов упражнений на уровень физической активности, контролируемую группу может состоять из тех же людей, которые не принимают никаких дополнительных упражнений. Таким образом, мы можем точно определить, какое влияние оказывает конкретный вид упражнений.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Прошу прощения за недоразумение. Контрольная группа в исследовании обычно представляет собой группу участников, которые не подвергаются определенным воздействиям или условиям, чтобы обеспечить точное сравнение результатов. \n\nПример: Если мы хотим изучить влияние различных типов упражнений на уровень физической активности, контролируемую группу может состоять из тех же людей, которые не принимают никаких дополнительных упражнений. Таким образом, мы можем точно определить, какое влияние оказывает конкретный вид упражнений.",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "9af544ff3151ed5ff5b14ec946b08ca63671e8f5c1e48c00c120b8b702b12dae"
+      }
+    },
+    {
       "source_run_id": 52134912839,
       "slot_utc_hour": 499552,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",
@@ -2631,62 +2687,6 @@
         "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
         "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
         "sha256": "80fa31c2b5ad2330ffb1018c8c77eb4097150fd16c1c4071cf1a4637cbebef23"
-      }
-    },
-    {
-      "source_run_id": 49739411013,
-      "slot_utc_hour": 499278,
-      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
-      "display_label": "JANUS · автоматический совет моделей",
-      "human_authorship_verified": false,
-      "training_allowed": false,
-      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/49739411013",
-      "dialogue": {
-        "schema": "janus.open_llm.dialogue.v1",
-        "created_at": "2026-12-16T06:59:56.264664+00:00",
-        "request": {
-          "schema": "janus.open_llm.request.v1",
-          "mode": "council",
-          "prompt": "Автоматический исследовательский диалог JANUS. Почему совпадение ответов двух ИИ не заменяет независимое доказательство? Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
-          "issue_number": null,
-          "request_source": "scheduled_council",
-          "source_id": 49739411013,
-          "requested_by": "JANUS_SCHEDULED_COUNCIL",
-          "slot_utc_hour": 499278,
-          "execution_authority": "TEXT_ONLY",
-          "request_sha256": "ce14660fbd595ee77e7c11a7250d9b2de43655d564425c7b4937422fb7fea393"
-        },
-        "issue_context_turns": 0,
-        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "issue_context_is_weight_training": false,
-        "exchanges": [
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "initial",
-            "text": "Совпадения ответов двух ИИ могут быть обусловлены различными факторами, такими как схожесть вопросов или алгоритмов обучения, а также возможные ошибки в данных или модели. Однако это не всегда свидетельствует о том, что результаты являются надежными и достоверными. Независимое доказательство требует дополнительных проверок и анализа для установления его точности и полноты.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          },
-          {
-            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
-            "role": "critique",
-            "text": "Совпадение ответов двух ИИ не заменяет независимое доказательство.",
-            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
-          },
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "revised",
-            "text": "Прошу прощения за недоразумение. Совпадение ответов двух ИИ может указывать на общую тенденцию или закономерность, но не является достаточным основанием для признания их абсолютной точности или полноты. Для получения надежного и достоверного вывода необходимо провести дополнительное исследование и анализ.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          }
-        ],
-        "final_text": "Прошу прощения за недоразумение. Совпадение ответов двух ИИ может указывать на общую тенденцию или закономерность, но не является достаточным основанием для признания их абсолютной точности или полноты. Для получения надежного и достоверного вывода необходимо провести дополнительное исследование и анализ.",
-        "weight_update_performed": false,
-        "peer_feedback_is_ground_truth": false,
-        "native_janus_model_modified": false,
-        "self_evolution_verified": false,
-        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
-        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
-        "sha256": "c5732c634b7df78226faff56cbade606c1836f28394ffe9b212e07af104f7f83"
       }
     }
   ],

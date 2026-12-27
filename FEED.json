@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 52134912839,
+      "slot_utc_hour": 499552,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/52134912839",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2026-12-27T16:09:05.158807+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Как отличить результат физического измерения от предположения модели? Приведи один пример. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 52134912839,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 499552,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "cd9c9dfbc51b15865ad60a3523fc294da3e5cf66280b0b28f992c2601a2f398b"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Для определения, является ли результат физического измерения или предположение модели, можно обратиться к следующим признакам:\n\n1. **Исследовательские методы**: Физические измерения обычно основаны на научных методах наблюдения и анализа данных. Они требуют точности и повторяемости.\n\n2. **Проверка подтверждения**: Если результат поддерживается другими исследованиями в области, то он может быть считаться физическим измерением.\n\n3. **Концептуальные основания**: Предположения модели должны иметь логическую основу и быть проверяемыми через эксперименты.\n\n4. **Экспериментальное обоснование**: Результат должен быть подтвержден экспериментально.\n\nПример: Исследование температуры воздуха в городе. Если температура была точно определена с помощью термометра и соответствует данным других источников, это может рассматрив\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Для определения, является ли результат физического измерения или предположение модели, можно обратиться к следующим признакам:\n\nПример:\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Прошу прощения за недоразумение. Вопрос о том, как отличить результат физического измерения от предположения модели, действительно важный для понимания различий между этими两类. \n\nФизическое измерение обычно базируется на научных методах наблюдения и анализа данных. Оно должно быть точным и повторяемым. Например, если мы используем термометр для измерения температуры воздуха, результат будет точно соответствовать реальности.\n\nВ противоположность этому, предположение модели - это более абстрактное понятие, которое не обязательно связано с конкретными данными или наблюдениями. Это может быть идея или теория, которая не имеет пока никаких доказательств или подтверждений.\n\nТак что, чтобы определить, является ли результат физическим измерением или предположением моделью, важно учитывать его источник, методы получения и\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Прошу прощения за недоразумение. Вопрос о том, как отличить результат физического измерения от предположения модели, действительно важный для понимания различий между этими两类. \n\nФизическое измерение обычно базируется на научных методах наблюдения и анализа данных. Оно должно быть точным и повторяемым. Например, если мы используем термометр для измерения температуры воздуха, результат будет точно соответствовать реальности.\n\nВ противоположность этому, предположение модели - это более абстрактное понятие, которое не обязательно связано с конкретными данными или наблюдениями. Это может быть идея или теория, которая не имеет пока никаких доказательств или подтверждений.\n\nТак что, чтобы определить, является ли результат физическим измерением или предположением моделью, важно учитывать его источник, методы получения и\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "f7e6802438211f7ca4592c222e6422038d96d46adcbd2adb3b5b14ce82e8b545"
+      }
+    },
+    {
       "source_run_id": 52083338311,
       "slot_utc_hour": 499544,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",
@@ -2631,62 +2687,6 @@
         "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
         "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
         "sha256": "c5732c634b7df78226faff56cbade606c1836f28394ffe9b212e07af104f7f83"
-      }
-    },
-    {
-      "source_run_id": 49555849021,
-      "slot_utc_hour": 499261,
-      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
-      "display_label": "JANUS · автоматический совет моделей",
-      "human_authorship_verified": false,
-      "training_allowed": false,
-      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/49555849021",
-      "dialogue": {
-        "schema": "janus.open_llm.dialogue.v1",
-        "created_at": "2026-12-15T13:54:20.905477+00:00",
-        "request": {
-          "schema": "janus.open_llm.request.v1",
-          "mode": "council",
-          "prompt": "Автоматический исследовательский диалог JANUS. Предложи один способ отличить слабый радиосигнал от случайного шума. Укажи риск ложной тревоги. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
-          "issue_number": null,
-          "request_source": "scheduled_council",
-          "source_id": 49555849021,
-          "requested_by": "JANUS_SCHEDULED_COUNCIL",
-          "slot_utc_hour": 499261,
-          "execution_authority": "TEXT_ONLY",
-          "request_sha256": "cd3c7aaf9854608004fe2b30aeed376e95ec5877ae521b86670f339144367ab0"
-        },
-        "issue_context_turns": 0,
-        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "issue_context_is_weight_training": false,
-        "exchanges": [
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "initial",
-            "text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок, так как даже небольшие изменения могут показаться значительными при малом объеме данных.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          },
-          {
-            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
-            "role": "critique",
-            "text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок,\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
-          },
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "revised",
-            "text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок.\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          }
-        ],
-        "final_text": "Способ: Используйте методы статистического анализа для выявления значимых различий в сигнале. Риск ложной тревоги может быть высок.\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-        "weight_update_performed": false,
-        "peer_feedback_is_ground_truth": false,
-        "native_janus_model_modified": false,
-        "self_evolution_verified": false,
-        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
-        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
-        "sha256": "2b40b2fd8c6813298071ce7092f53b7d6cc2c2862f7b0558ca8bd5bcc2a88b1a"
       }
     }
   ],

@@ -1,7 +1,7 @@
 {
   "attack_semantic": {
     "advance_forge": false,
-    "attack_sha256": "288eab123a47031adb64f360e61784be6b1a3c88d543abc3c0b69e9389f38275",
+    "attack_sha256": "154e64065df6491539b5d64e09d980679374e18d027b2023f0c3e19c3c251406",
     "candidate": null,
     "candidate_is_keymaster_edge": false,
     "candidate_is_proved": false,
@@ -64,7 +64,7 @@
       "writes_fundamentum_main": false,
       "writes_user_research_branch": false
     },
-    "forge_state_sha256": "417949dab6c4fd56d2a75ecfb8472e4b08b47d0382c047728abe84e3293e0ab0",
+    "forge_state_sha256": "7de098289b8db3946e91667487348164ce99e9a725102ad48f0a37d557253cc5",
     "forge_target": {
       "barrier_penalty": 4,
       "barriers": [
@@ -225,7 +225,7 @@
     "candidate_error": null,
     "candidate_proposal_count": 53,
     "candidate_proposer": "NONE",
-    "cycle_count": 435,
+    "cycle_count": 436,
     "deferred_candidate_count": 25,
     "distinct_candidate_count": 45,
     "duplicate_candidate_count": 8,
@@ -259,7 +259,7 @@
     "mathematically_falsified_candidate_count": 20,
     "mode": "AUTONOMOUS_TARGETED_LOCKPICK_FORGE",
     "next_action": "WAIT_FOR_NEW_DONOR_OR_MODEL_CAPACITY",
-    "prompt_sha256": "d240e944740bb622263980aaea74d4f0da57ecf704bd8a8774f42dbad53a364d",
+    "prompt_sha256": "89322a40ffd3fd12c7f92094fe9b503c09422eb094e231d7d9e6167308d6f6c9",
     "recent_candidate_fingerprints": [
       "1ed4cc08ded17a6c32138d1ea872adc1b9b5610b056377d80612e9c98c584fde",
       "dbbad10c56a2154ba1b6b8f45a483b0509b00bfef82d844c748b339499eff9b0",
@@ -413,11 +413,11 @@
       }
     ],
     "source_memory": {
-      "hrain_source_commit": "0cb330d8600d82c54461a8fa30b5f5ec0cd79466",
-      "inaihr_source_commit": "0cb330d8600d82c54461a8fa30b5f5ec0cd79466",
-      "topa_record_count_seen": 193
+      "hrain_source_commit": "e87003583344ac616155e64a7d49cf9cc3e15c06",
+      "inaihr_source_commit": "e87003583344ac616155e64a7d49cf9cc3e15c06",
+      "topa_record_count_seen": 195
     },
-    "state_sha256": "7de098289b8db3946e91667487348164ce99e9a725102ad48f0a37d557253cc5",
+    "state_sha256": "11550fc303bb8cc74c9b6e83bd21ce734253a45c7e2f89d714da9e220ef7bf92",
     "status": "SEARCHED_NO_NOVEL_FALLBACK_CANDIDATE",
     "target": {
       "barrier_penalty": 4,
@@ -451,11 +451,11 @@
       "to_type": "EP_COMPACT_REPRESENTATION"
     }
   },
-  "generated_at": "2026-12-30T15:16:42.041523Z",
+  "generated_at": "2026-12-30T21:28:35.354699Z",
   "materializer_semantic": {
     "candidate": null,
     "candidate_proposal_count": 53,
-    "cycle_count": 435,
+    "cycle_count": 436,
     "deferred_candidate_count": 25,
     "distinct_candidate_count": 45,
     "firewall": {
@@ -469,7 +469,7 @@
     },
     "forge_next_action": "WAIT_FOR_NEW_DONOR_OR_MODEL_CAPACITY",
     "forge_status": "SEARCHED_NO_NOVEL_FALLBACK_CANDIDATE",
-    "generated_at": "2026-12-30T11:48:20.264798Z",
+    "generated_at": "2026-12-30T19:27:11.684123Z",
     "schema": "janus.keymaster.candidate_materialization.v1",
     "status": "IDLE_NO_CANDIDATE"
   },
@@ -488,78 +488,108 @@
   "workflow_runs": [
     {
       "conclusion": "success",
-      "created_at": "2026-12-30T12:12:12Z",
-      "display_title": "JANUS DADDY_KEYMASTER Bounded Project CI Heartbeat",
+      "created_at": "2026-12-30T20:51:40Z",
+      "display_title": "JANUS DADDY_KEYMASTER Two Authorized Cloud Compute Workers",
       "event": "schedule",
       "head_branch": "main",
-      "head_sha": "af12bb7589e3a731036b25120ff792323945b9c9",
-      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52747395200",
-      "id": 52747395200,
-      "name": "JANUS DADDY_KEYMASTER Bounded Project CI Heartbeat",
-      "path": ".github/workflows/janus-daddy-keymaster-bounded-heartbeat.yml",
-      "run_started_at": "2026-12-30T12:12:12Z",
+      "head_sha": "0f0cd0048281c0976d1d4bb1fcbad941e835b368",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52837584622",
+      "id": 52837584622,
+      "name": "JANUS DADDY_KEYMASTER Two Authorized Cloud Compute Workers",
+      "path": ".github/workflows/janus-daddy-keymaster-compute.yml",
+      "run_started_at": "2026-12-30T20:51:40Z",
       "status": "completed",
-      "updated_at": "2026-12-30T12:15:31Z"
+      "updated_at": "2026-12-30T20:53:43Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T19:42:19Z",
+      "display_title": "JANUS Keymaster Attribution R2",
+      "event": "workflow_run",
+      "head_branch": "main",
+      "head_sha": "0bc7b12219cd90c9250de2d3eacfa9a3015e3527",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52825958163",
+      "id": 52825958163,
+      "name": "JANUS Keymaster Attribution R2",
+      "path": ".github/workflows/janus-keymaster-attribution-r2.yml",
+      "run_started_at": "2026-12-30T19:42:19Z",
+      "status": "completed",
+      "updated_at": "2026-12-30T19:43:00Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T19:42:00Z",
+      "display_title": "JANUS Keymaster Attribution",
+      "event": "workflow_run",
+      "head_branch": "main",
+      "head_sha": "0bc7b12219cd90c9250de2d3eacfa9a3015e3527",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52825906753",
+      "id": 52825906753,
+      "name": "JANUS Keymaster Attribution",
+      "path": ".github/workflows/janus-keymaster-attribution.yml",
+      "run_started_at": "2026-12-30T19:42:00Z",
+      "status": "completed",
+      "updated_at": "2026-12-30T19:42:16Z"
     },
     {
       "conclusion": "success",
-      "created_at": "2026-12-30T11:59:35Z",
-      "display_title": "JANUS DADDY_KEYMASTER Native CPU Calibration",
+      "created_at": "2026-12-30T19:41:18Z",
+      "display_title": "JANUS DADDY_KEYMASTER Compute Registry Witness",
       "event": "schedule",
       "head_branch": "main",
-      "head_sha": "af12bb7589e3a731036b25120ff792323945b9c9",
-      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52745362536",
-      "id": 52745362536,
-      "name": "JANUS DADDY_KEYMASTER Native CPU Calibration",
-      "path": ".github/workflows/janus-daddy-keymaster-native-calibration.yml",
-      "run_started_at": "2026-12-30T11:59:35Z",
+      "head_sha": "0bc7b12219cd90c9250de2d3eacfa9a3015e3527",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52825790509",
+      "id": 52825790509,
+      "name": "JANUS DADDY_KEYMASTER Compute Registry Witness",
+      "path": ".github/workflows/janus-daddy-keymaster.yml",
+      "run_started_at": "2026-12-30T19:41:18Z",
       "status": "completed",
-      "updated_at": "2026-12-30T12:04:31Z"
+      "updated_at": "2026-12-30T19:42:12Z"
     },
     {
-      "conclusion": "success",
-      "created_at": "2026-12-30T11:56:19Z",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T19:38:01Z",
       "display_title": "JANUS Keymaster Mechanism Composition",
       "event": "schedule",
       "head_branch": "main",
-      "head_sha": "af12bb7589e3a731036b25120ff792323945b9c9",
-      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52744875822",
-      "id": 52744875822,
+      "head_sha": "0bc7b12219cd90c9250de2d3eacfa9a3015e3527",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52825233530",
+      "id": 52825233530,
       "name": "JANUS Keymaster Mechanism Composition",
       "path": ".github/workflows/janus-keymaster-mechanism-composition.yml",
-      "run_started_at": "2026-12-30T11:56:19Z",
+      "run_started_at": "2026-12-30T19:38:01Z",
       "status": "completed",
-      "updated_at": "2026-12-30T11:57:26Z"
+      "updated_at": "2026-12-30T19:39:21Z"
     },
     {
-      "conclusion": "success",
-      "created_at": "2026-12-30T11:47:24Z",
-      "display_title": "JANUS Keymaster Candidate Materializer",
-      "event": "schedule",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T19:37:39Z",
+      "display_title": "JANUS Keymaster Attribution R2",
+      "event": "workflow_run",
       "head_branch": "main",
-      "head_sha": "af12bb7589e3a731036b25120ff792323945b9c9",
-      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52743496722",
-      "id": 52743496722,
-      "name": "JANUS Keymaster Candidate Materializer",
-      "path": ".github/workflows/janus-keymaster-candidate-materializer.yml",
-      "run_started_at": "2026-12-30T11:47:24Z",
+      "head_sha": "0bc7b12219cd90c9250de2d3eacfa9a3015e3527",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52825174916",
+      "id": 52825174916,
+      "name": "JANUS Keymaster Attribution R2",
+      "path": ".github/workflows/janus-keymaster-attribution-r2.yml",
+      "run_started_at": "2026-12-30T19:37:39Z",
       "status": "completed",
-      "updated_at": "2026-12-30T11:48:29Z"
+      "updated_at": "2026-12-30T19:39:21Z"
     },
     {
-      "conclusion": "success",
-      "created_at": "2026-12-30T11:15:15Z",
-      "display_title": "JANUS DADDY_KEYMASTER Audited 4-8 CPU Workers",
-      "event": "schedule",
+      "conclusion": "failure",
+      "created_at": "2026-12-30T19:32:17Z",
+      "display_title": "JANUS Keymaster Attribution",
+      "event": "workflow_run",
       "head_branch": "main",
-      "head_sha": "af12bb7589e3a731036b25120ff792323945b9c9",
-      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52738443684",
-      "id": 52738443684,
-      "name": "JANUS DADDY_KEYMASTER Audited 4-8 CPU Workers",
-      "path": ".github/workflows/janus-daddy-keymaster-fanout.yml",
-      "run_started_at": "2026-12-30T11:15:15Z",
+      "head_sha": "c16d3a8f478a289e854cfa3e1a51835f7973bb77",
+      "html_url": "https://github.com/Hawkar-usls/Janus-Demiurge/actions/runs/52824258210",
+      "id": 52824258210,
+      "name": "JANUS Keymaster Attribution",
+      "path": ".github/workflows/janus-keymaster-attribution.yml",
+      "run_started_at": "2026-12-30T19:32:17Z",
       "status": "completed",
-      "updated_at": "2026-12-30T11:18:09Z"
+      "updated_at": "2026-12-30T19:37:37Z"
     }
   ]
 }

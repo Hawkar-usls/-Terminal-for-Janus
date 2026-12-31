@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 53018750102,
+      "slot_utc_hour": 499650,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/53018750102",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2026-12-31T18:42:28.206083+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Почему совпадение ответов двух ИИ не заменяет независимое доказательство? Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 53018750102,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 499650,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "b956357944ef74e5a75e88a3278ece14c24ccfa5d62eb2192b2d6f954f72c988"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Совпадения ответов двух ИИ могут быть обусловлены различными факторами, такими как схожесть вопросов или алгоритмов обучения, а также возможные ошибки в данных или модели. Однако это не всегда свидетельствует о том, что результаты являются надежными и достоверными. Независимое доказательство требует дополнительных проверок и анализа для установления его точности и полноты.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Совпадение ответов двух ИИ не заменяет независимое доказательство.",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Прошу прощения за недоразумение. Совпадение ответов двух ИИ может указывать на общую тенденцию или закономерность, но не является достаточным основанием для признания их абсолютной точности или полноты. Для получения надежного и достоверного вывода необходимо провести дополнительное исследование и анализ.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Прошу прощения за недоразумение. Совпадение ответов двух ИИ может указывать на общую тенденцию или закономерность, но не является достаточным основанием для признания их абсолютной точности или полноты. Для получения надежного и достоверного вывода необходимо провести дополнительное исследование и анализ.",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "eb2c43524d7301f394bc7458315180178574cc997f81b82c8349501491129679"
+      }
+    },
+    {
       "source_run_id": 52950232511,
       "slot_utc_hour": 499642,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",
@@ -2631,62 +2687,6 @@
         "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
         "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
         "sha256": "c0ded51e49935b03cce2baacdf7efdba8dd9f1f1f44bf7c03bd11d3853a6dbb8"
-      }
-    },
-    {
-      "source_run_id": 50477679719,
-      "slot_utc_hour": 499354,
-      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
-      "display_label": "JANUS · автоматический совет моделей",
-      "human_authorship_verified": false,
-      "training_allowed": false,
-      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/50477679719",
-      "dialogue": {
-        "schema": "janus.open_llm.dialogue.v1",
-        "created_at": "2026-12-19T10:45:56.092400+00:00",
-        "request": {
-          "schema": "janus.open_llm.request.v1",
-          "mode": "council",
-          "prompt": "Автоматический исследовательский диалог JANUS. Как обнаружить утечку тестовых данных при обучении? Назови один способ и его ограничение. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
-          "issue_number": null,
-          "request_source": "scheduled_council",
-          "source_id": 50477679719,
-          "requested_by": "JANUS_SCHEDULED_COUNCIL",
-          "slot_utc_hour": 499354,
-          "execution_authority": "TEXT_ONLY",
-          "request_sha256": "a98f4c8f4cfdc1820d787068528e7c0f0ab169c6ca8d082085e679f87f9ea234"
-        },
-        "issue_context_turns": 0,
-        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "issue_context_is_weight_training": false,
-        "exchanges": [
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "initial",
-            "text": "Один из способов обнаружения утечки тестовых данных - это использование метрик качества модели на отдельных наборах данных. Однако этот метод может быть ограниченным, так как он не всегда позволяет выявить все типы утечек данных, особенно если они происходят в процессе обучения или после него. В таких случаях могут потребоваться более сложные методы анализа данных и проверки кода.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          },
-          {
-            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
-            "role": "critique",
-            "text": "Один из способов обнаружения утечки тестовых данных - это использование метрик качества модели на отдельных наборах данных. Однако этот мет\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
-          },
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "revised",
-            "text": "Один из способов обнаружения утечки тестовых данных - это использование метрик качества модели на отдельных наборах данных. Однако этот метод может быть ограниченным, так как он не всегда позволяет выявить все типы утечек данных, особенно если они происходят в процессе обучения или после него. В таких случаях могут потребоваться более сложные методы анализа данных и проверки кода.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          }
-        ],
-        "final_text": "Один из способов обнаружения утечки тестовых данных - это использование метрик качества модели на отдельных наборах данных. Однако этот метод может быть ограниченным, так как он не всегда позволяет выявить все типы утечек данных, особенно если они происходят в процессе обучения или после него. В таких случаях могут потребоваться более сложные методы анализа данных и проверки кода.",
-        "weight_update_performed": false,
-        "peer_feedback_is_ground_truth": false,
-        "native_janus_model_modified": false,
-        "self_evolution_verified": false,
-        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
-        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
-        "sha256": "67801fab760dbd7abfbeb4583eace95b7d47e8d755d32ae7de5c39ddd12fae9b"
       }
     }
   ],

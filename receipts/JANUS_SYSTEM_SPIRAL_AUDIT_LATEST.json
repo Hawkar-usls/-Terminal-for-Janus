@@ -11,13 +11,13 @@
       "reason": "Private repository content is not copied into a public audit runtime."
     }
   ],
-  "files_scanned": 20638,
+  "files_scanned": 20772,
   "counts": {
     "HARD_RING": 0,
     "LEGACY_COMPAT": 13,
-    "REVIEW": 2835,
-    "SAFE_INFRA_LOOP": 5300,
-    "HISTORICAL_FROZEN": 1222
+    "REVIEW": 2857,
+    "SAFE_INFRA_LOOP": 5306,
+    "HISTORICAL_FROZEN": 1214
   },
   "active_hard_ring_count": 0,
   "active_hard_rings": [],
@@ -1471,7 +1471,17 @@
       "classification": "REVIEW",
       "code": "RESET_STATE_LANGUAGE",
       "pattern": "\\breset\\b.{0,80}\\b(state|origin|memory|generation)\\b|\\b(state|origin|memory|generation)\\b.{0,80}\\breset\\b",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"136ae4ec1c01577eb68ef0035b1af99701393d0f\",\"id\":\"json:433a3fcc47e3d9a1fea644a7\",\"memoryClass\":\"PUBLIC_JSON\",\"path\":\"janus_model/receipts/training-48787042769.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/Janus-Demiurge\",\"sizeBytes\":5727,\"sourceCommit\":\"d329ff21b1b4612280d07076b106c66d797d72f1\",\"sourceSha256\":null,\"sourceUrl\":\"https://github.com/Hawkar-usls/Janus-Demiurge/blob/d329ff21b1b4612280d0",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"136ae4ec1c01577eb68ef0035b1af99701393d0f\",\"id\":\"json:433a3fcc47e3d9a1fea644a7\",\"memoryClass\":\"PUBLIC_JSON\",\"path\":\"janus_model/receipts/training-48787042769.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/Janus-Demiurge\",\"sizeBytes\":5727,\"sourceCommit\":\"f4e497acaabb2950e160c02791428357321d6f3b\",\"sourceSha256\":null,\"sourceUrl\":\"https://github.com/Hawkar-usls/Janus-Demiurge/blob/f4e497acaabb2950e160",
+      "active_surface": true
+    },
+    {
+      "repository": "Hawkar-usls/Hrain",
+      "path": "assets/janus-json-atlas/shards/0181.json",
+      "line": 1,
+      "classification": "REVIEW",
+      "code": "CYCLE_LANGUAGE",
+      "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"10702addfb69a82f5abb2232c7fffbb5e9b71c95\",\"id\":\"json:7049e9f8e78493808e380e30\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"registry/myth_busted/FALLOUT-3-JANUS-CATHERINE-JAMES-GECK-TIMELINE-FORENSICS-v1.5.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":11260,\"sourceCommit\":\"61735a5f6ff8eb4cb319a3136f6e24a9d596507f\",\"sourceSha256\":\"b30d67ef467ab1e0351674f7422f51b7b20189",
       "active_surface": true
     },
     {
@@ -1481,7 +1491,7 @@
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"add95068f0087dce043e3d2a05dc5ef1854315a5\",\"id\":\"json:d74a741215dd5094ba928bd1\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-TRUMP-R12-DIRECT-WIDTH4-INTERFACE-COMPILER-UNKNOWN-RESOURCE-LIMIT-2026-09-01-v1.0.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":1160,\"sourceCommit\":\"dacee7e6f38b6aaf6f083d5ea81ae65fe7b43a1f\",\"sourceSha256\":\"df4a3a069cad8b9e1f1001d9a200",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"de4535482e7ae3885ddbb34a29c5962e784cf4d9\",\"id\":\"json:7c320588d6ae3ea81537eb7a\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-TRUMP-P7-CORRIDOR-RIGIDITY-VERIFIED-RESULT-2026-09-19-v1.0.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":5790,\"sourceCommit\":\"61735a5f6ff8eb4cb319a3136f6e24a9d596507f\",\"sourceSha256\":\"433ed94da27c13735b0f2a6e55315935ac7110249ca35c5f42f",
       "active_surface": true
     },
     {
@@ -1491,7 +1501,7 @@
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"825ca29625c546834248dc7e1cdad434d4ef2a71\",\"id\":\"json:801dca31387b81b15404f13d\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-CROFT-HAWARA-FLOODED-PYRAMID-GEOPHYSICS-GATE-2026-09-04-v1.0.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":3354,\"sourceCommit\":\"dacee7e6f38b6aaf6f083d5ea81ae65fe7b43a1f\",\"sourceSha256\":\"f645b67b2f6a08bfb23890f0334565cb46d2fd05761d576f7",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"119af2cf9c3a616c8ac2ce73cdfa048416a47609\",\"id\":\"json:5b2999b53008bff5d04385e9\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-COUSTEAU-SOUTHERN-OCEAN-SOURCE-INTAKE-2026-11-09-v1.0.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":4757,\"sourceCommit\":\"61735a5f6ff8eb4cb319a3136f6e24a9d596507f\",\"sourceSha256\":\"a80e798f98b72cf702a0097a7fa18d4138a04561cc8e5d123ad7ba32",
       "active_surface": true
     },
     {
@@ -1501,7 +1511,7 @@
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"70902b10b7c5d28f4fafea44771788f03414def1\",\"id\":\"json:8cd9ed101b203f3ed5d417a9\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"registry/audit/JANUS-EYE-IN-THE-SKY-v0.2.1-ARCHIVE-RECEIPT.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":670,\"sourceCommit\":\"dacee7e6f38b6aaf6f083d5ea81ae65fe7b43a1f\",\"sourceSha256\":\"663ee8475a6c86cf178be083bda738ef85410e38f244173b2acbc704b713650",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"450ba78b0b08791924b2e669a4c1cfb2f23ba952\",\"id\":\"json:9fdfffd99de6beb64ccd0775\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"registry/ADV-ELITE-Q14-ABSOLUTE-AUDIO-MUTE-2026-08-27.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":1040,\"sourceCommit\":\"61735a5f6ff8eb4cb319a3136f6e24a9d596507f\",\"sourceSha256\":\"66d7f5b974e7c3dcd45cf7ad9a3c7615d85a8c391ff18780ef69cd85c1a5af82\",\"",
       "active_surface": true
     },
     {
@@ -1511,7 +1521,7 @@
       "classification": "REVIEW",
       "code": "CLOSED_LOOP_LANGUAGE",
       "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"dd1a0e213862189129222ff432186061c4f96936\",\"id\":\"json:0eead6064b642a9dc884645f\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-AGAPE-SWARM-CLOSED-LOOP-R1-PROTOCOL-2026-12-13.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":4264,\"sourceCommit\":\"dacee7e6f38b6aaf6f083d5ea81ae65fe7b43a1f\",\"sourceSha256\":\"b7367e6eba07d2fa81b2765fb78d2928df07c45a005ba13ce21aaa89c83448f",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"4c17402fb9ab55294f067de86ebdf5fddc7f3bfd\",\"id\":\"json:1c275703a21e6db2996e72d6\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-ADAPTIVE-CHAMPION-HERITAGE-AUDIT-R2-2026-12-13.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":5466,\"sourceCommit\":\"61735a5f6ff8eb4cb319a3136f6e24a9d596507f\",\"sourceSha256\":\"4df294cb3b004a6077ad94f63e24dab1a4ef1c5d09baee91da7b5199aba65fb",
       "active_surface": true
     },
     {
@@ -1521,17 +1531,7 @@
       "classification": "REVIEW",
       "code": "CLOSED_LOOP_LANGUAGE",
       "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"e24e527804ce8807dc606ae4af16538bd56c8b45\",\"id\":\"json:8170ba1a1eb437878403b5c6\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-OCEAN-MAX-V3-40-RIVERS-REAL-TRAINING-2026-11-06-v1.0.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":16559,\"sourceCommit\":\"dacee7e6f38b6aaf6f083d5ea81ae65fe7b43a1f\",\"sourceSha256\":\"89c71aaf50841a9248043a011f6e03a4de3e2a2afd75350022756dda",
-      "active_surface": true
-    },
-    {
-      "repository": "Hawkar-usls/Hrain",
-      "path": "assets/janus-json-atlas/shards/0151.json",
-      "line": 1,
-      "classification": "REVIEW",
-      "code": "CLOSED_LOOP_LANGUAGE",
-      "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"58ddeb3bc06d7751ec49841aba4dcafc8893a92d\",\"id\":\"json:509f8c1b69a01e1757302855\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/AGAPE_R29_COMBINATORIAL_VALUE_INTELLIGENCE_EVIDENCE_20261210.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":103690,\"sourceCommit\":\"dacee7e6f38b6aaf6f083d5ea81ae65fe7b43a1f\",\"sourceSha256\":\"919e3668f056bc5506feaf4d37db8630416092d3b9b1e12157be3",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"aa57734533b1ab2907974ecadefc8665445de8ec\",\"id\":\"json:dd8fbc16deed1e242dab6088\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-NUCLEAR-ALCHEMICAL-SPIRAL-OIL-SYSTEMIC-AMPLIFIER-PROCESS-HEAT-NOT-TARGET-SIGNAL-v1.1/00-manifest.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":1891,\"sourceCommit\":\"61735a5f6ff8eb4cb319a3136f6e24a9d596507f\",\"sourceSha256\":\"27bd7dac06600",
       "active_surface": true
     },
     {
@@ -1541,7 +1541,7 @@
       "classification": "REVIEW",
       "code": "CLOSED_LOOP_LANGUAGE",
       "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"9575c6a37ca429e6a0e81d9a9561f56bea949ff4\",\"id\":\"json:f07bf19ad3f8cee57b0e0313\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-CHRONOS-GRAVITY-R32-PEER-TRUST-2026-12-26.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":755162,\"sourceCommit\":\"dacee7e6f38b6aaf6f083d5ea81ae65fe7b43a1f\",\"sourceSha256\":\"99e2d8f16b0e49b8cfe326b9a65e1dd3b5cded3169281a119aee5ed5aa723ff9\",",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"f17327d135edf779cf902fc5731853a0f45f8abe\",\"id\":\"json:1ab60a83746305bdeb2ef475\",\"memoryClass\":\"REGISTRY_OBJECT\",\"path\":\"data/JANUS-CHORDETTES-MR-SANDMAN-DREAM-REQUEST-MECHANICS-2026-12-30-v1.0.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":8390,\"sourceCommit\":\"61735a5f6ff8eb4cb319a3136f6e24a9d596507f\",\"sourceSha256\":\"f21fddf6966e3646e1d2cb3a09258e95c41baf6b8f16d970",
       "active_surface": true
     },
     {
@@ -1551,7 +1551,7 @@
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"c4c1fed524c9f738bf21217ebf32ee78898963f4\",\"id\":\"json:6e24e1ab296881004c804b05\",\"memoryClass\":\"OTHER_TRACKED_BLOB\",\"path\":\"JANUS-AGAPE-SIMPTOMAT-R1.9-MUTUAL-NEURAL-PLASTICITY-2026-12-09-v1.0.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":2955,\"sourceCommit\":\"dacee7e6f38b6aaf6f083d5ea81ae65fe7b43a1f\",\"sourceSha256\":\"a00c0129e9a31030b569a2ec876f8652267cf73f83b03f5465",
+      "excerpt": "{\"readOnly\":true,\"records\":[{\"authority\":\"SOURCE_METADATA_ONLY\",\"deleteAllowed\":false,\"gitBlobSha\":\"c4c1fed524c9f738bf21217ebf32ee78898963f4\",\"id\":\"json:6e24e1ab296881004c804b05\",\"memoryClass\":\"OTHER_TRACKED_BLOB\",\"path\":\"JANUS-AGAPE-SIMPTOMAT-R1.9-MUTUAL-NEURAL-PLASTICITY-2026-12-09-v1.0.json\",\"readOnly\":true,\"repository\":\"Hawkar-usls/janus-meta-registry\",\"sizeBytes\":2955,\"sourceCommit\":\"61735a5f6ff8eb4cb319a3136f6e24a9d596507f\",\"sourceSha256\":\"a00c0129e9a31030b569a2ec876f8652267cf73f83b03f5465",
       "active_surface": true
     },
     {
@@ -1641,13 +1641,13 @@
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
-      "excerpt": "{\"authority_delta\": 0, \"candidates\": [{\"authority\": false, \"bridge\": \"Existing relation-machine: SOURCE_A -> Other / cross-project -> SOURCE_B. The synthesis proposes a bridge over that already observed topology, not a new fact.\", \"id\": \"syn:715734bf1bf73b7f9ef2\", \"label\": \"S4 · JANUS-EYE-META-REGISTRY-TRAINING-RECEIPT / EYE TRAINING RECEIPT ↔ janus.external_witness.import_receipt.v\", \"native_nll\": 1.849342747738487, \"source_ids\": [\"obj:ec1fceb09f9b1ad53e10\", \"obj:c15d3714e1985c6c29a6\"], \"source",
+      "excerpt": "{\"authority_delta\": 0, \"candidates\": [{\"authority\": false, \"bridge\": \"Existing relation-machine: SOURCE_A -> Other / cross-project -> SOURCE_B. The synthesis proposes a bridge over that already observed topology, not a new fact.\", \"id\": \"syn:715734bf1bf73b7f9ef2\", \"label\": \"S4 · JANUS-EYE-META-REGISTRY-TRAINING-RECEIPT / EYE TRAINING RECEIPT ↔ janus.external_witness.import_receipt.v\", \"native_nll\": 1.8493428815875137, \"source_ids\": [\"obj:ec1fceb09f9b1ad53e10\", \"obj:c15d3714e1985c6c29a6\"], \"sourc",
       "active_surface": true
     },
     {
       "repository": "Hawkar-usls/iNaiHR",
       "path": "janus-synth/state/JANUS_SYNTH_LATEST.json",
-      "line": 7305,
+      "line": 7045,
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
@@ -1657,7 +1657,7 @@
     {
       "repository": "Hawkar-usls/iNaiHR",
       "path": "janus-synth/state/JANUS_SYNTH_LATEST.json",
-      "line": 7320,
+      "line": 7060,
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
@@ -1667,7 +1667,7 @@
     {
       "repository": "Hawkar-usls/iNaiHR",
       "path": "janus-synth/state/JANUS_SYNTH_LATEST.json",
-      "line": 7347,
+      "line": 7087,
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
@@ -1917,7 +1917,7 @@
     {
       "repository": "Hawkar-usls/Janus-Fundamentum",
       "path": "registry/PHYSARIUS_INTERNAL_REPO_HRAIN_LIVE_v1.json",
-      "line": 8251,
+      "line": 8295,
       "classification": "REVIEW",
       "code": "CYCLE_LANGUAGE",
       "pattern": "\\bcycle\\b|\\bcyclic\\b|\\bцикл\\b|\\bкруг\\b",
@@ -1927,7 +1927,7 @@
     {
       "repository": "Hawkar-usls/Janus-Fundamentum",
       "path": "registry/PHYSARIUS_INTERNAL_REPO_HRAIN_LIVE_v1.json",
-      "line": 9106,
+      "line": 9150,
       "classification": "REVIEW",
       "code": "CLOSED_LOOP_LANGUAGE",
       "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",
@@ -1937,7 +1937,7 @@
     {
       "repository": "Hawkar-usls/Janus-Fundamentum",
       "path": "registry/PHYSARIUS_INTERNAL_REPO_HRAIN_LIVE_v1.json",
-      "line": 9250,
+      "line": 9294,
       "classification": "REVIEW",
       "code": "CLOSED_LOOP_LANGUAGE",
       "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",
@@ -1947,7 +1947,7 @@
     {
       "repository": "Hawkar-usls/Janus-Fundamentum",
       "path": "registry/PHYSARIUS_INTERNAL_REPO_HRAIN_LIVE_v1.json",
-      "line": 11518,
+      "line": 11589,
       "classification": "REVIEW",
       "code": "CLOSED_LOOP_LANGUAGE",
       "pattern": "closed[- ]loop|замкнут(?:ый|ого|ом)?\\s+(?:круг|цикл)|кольцев",

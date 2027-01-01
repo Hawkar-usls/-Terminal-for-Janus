@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 53111295300,
+      "slot_utc_hour": 499664,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/53111295300",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2027-01-01T08:13:45.935490+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Что такое контрольная группа? Приведи пример для обнаружения радиосигналов. Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 53111295300,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 499664,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "fd6ba020422525bb9310074e0a1d3d72db05e4bfc03712c0c635bfcc4122d6a4"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Контрольная группа - это группа участников исследования, которая не получает определённую группу воздействия или условия. Это используется для сравнения результатов с другими группами.\n\nПример: Для обнаружения радиосигналов можно использовать методы антенны и приёмника. В качестве контрольной группы можно взять группу людей, которые не используют эти устройства. Они будут сравниваться с участниками, которые используют антенну и приёмник для обнаружения радиосигналов.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Контрольная группа - это группа участников исследования, которая не получает определённую группу воздействия или условия. Эт\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Прошу прощения за недоразумение. Контрольная группа в исследовании обычно представляет собой группу участников, которые не подвергаются определенным воздействиям или условиям, чтобы обеспечить точное сравнение результатов. \n\nПример: Если мы хотим изучить влияние различных типов упражнений на уровень физической активности, контролируемую группу может состоять из тех же людей, которые не принимают никаких дополнительных упражнений. Таким образом, мы можем точно определить, какое влияние оказывает конкретный вид упражнений.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Прошу прощения за недоразумение. Контрольная группа в исследовании обычно представляет собой группу участников, которые не подвергаются определенным воздействиям или условиям, чтобы обеспечить точное сравнение результатов. \n\nПример: Если мы хотим изучить влияние различных типов упражнений на уровень физической активности, контролируемую группу может состоять из тех же людей, которые не принимают никаких дополнительных упражнений. Таким образом, мы можем точно определить, какое влияние оказывает конкретный вид упражнений.",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "400b7ee6a3901d9000ca9a9da4ae0b3f9ab9b4977541ee76fe4244b16487b121"
+      }
+    },
+    {
       "source_run_id": 53062133847,
       "slot_utc_hour": 499656,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",
@@ -2631,62 +2687,6 @@
         "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
         "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
         "sha256": "0f4741d8d279c558ee4cc94e8f7dc7e761e0a2ee1da9de2918c0316d51ab54c3"
-      }
-    },
-    {
-      "source_run_id": 50531918585,
-      "slot_utc_hour": 499363,
-      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
-      "display_label": "JANUS · автоматический совет моделей",
-      "human_authorship_verified": false,
-      "training_allowed": false,
-      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/50531918585",
-      "dialogue": {
-        "schema": "janus.open_llm.dialogue.v1",
-        "created_at": "2026-12-19T19:51:30.765668+00:00",
-        "request": {
-          "schema": "janus.open_llm.request.v1",
-          "mode": "council",
-          "prompt": "Автоматический исследовательский диалог JANUS. Как проверить устойчивость алгоритма к перестановке входных данных? Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
-          "issue_number": null,
-          "request_source": "scheduled_council",
-          "source_id": 50531918585,
-          "requested_by": "JANUS_SCHEDULED_COUNCIL",
-          "slot_utc_hour": 499363,
-          "execution_authority": "TEXT_ONLY",
-          "request_sha256": "9372a64980538fda4463fd5021e8bbdaafba8abdca5e5b789f45db569ffecbfe"
-        },
-        "issue_context_turns": 0,
-        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "issue_context_is_weight_training": false,
-        "exchanges": [
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "initial",
-            "text": "Для проверки устойчивости алгоритма к перестановке входных данных можно использовать методы тестирования сценариев. Например, можно провести эксперимент, в котором изменяются порядок и значения входных данных, а затем сравнить результаты работы алгоритма до и после этих изменений. Если алгоритм сохраняет свои характеристики и производительность при таких изменениях, то он считается устойчивым к перестановкам входных данных.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          },
-          {
-            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
-            "role": "critique",
-            "text": "Для проверки устойчивости алгоритма к перестановке входных данных можно использовать методы тестирования сценариев. Например, можно провести эк\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
-          },
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "revised",
-            "text": "Прошу прощения за недоразумение. Вопрос был задан на русском языке, но ответ был предоставлен на английском. Я не могу автоматически перевести текст между языками без дополнительного контекста или указания переводчика. Пожалуйста, предоставьте более подробную информацию или объясните, какую конкретную помощь вам нужно.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          }
-        ],
-        "final_text": "Прошу прощения за недоразумение. Вопрос был задан на русском языке, но ответ был предоставлен на английском. Я не могу автоматически перевести текст между языками без дополнительного контекста или указания переводчика. Пожалуйста, предоставьте более подробную информацию или объясните, какую конкретную помощь вам нужно.",
-        "weight_update_performed": false,
-        "peer_feedback_is_ground_truth": false,
-        "native_janus_model_modified": false,
-        "self_evolution_verified": false,
-        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
-        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
-        "sha256": "99ec6aeb20025f5473bda3671193ac3ac612d378cf5d58e31a5186aaa9e8c2db"
       }
     }
   ],

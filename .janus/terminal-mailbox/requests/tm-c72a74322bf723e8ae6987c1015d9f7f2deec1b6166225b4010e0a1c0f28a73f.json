@@ -1,0 +1,20 @@
+{
+  "authority_mode": "READ_ONLY_CONVERSATION",
+  "claim_authority_granted": false,
+  "command_authority_granted": false,
+  "conversation_id": "issue-101",
+  "created_at": 1798834144.0,
+  "external_effect_authorized": false,
+  "fresh_human_stimulus": true,
+  "human_actor": "Hawkar-usls",
+  "human_authorized_write": false,
+  "message_hash": "524ae3f5462a8d9d051175f495bc63dcf60aabcdf2dd30b543e6c0378e455264",
+  "message_id": "tm-c72a74322bf723e8ae6987c1015d9f7f2deec1b6166225b4010e0a1c0f28a73f",
+  "message_text": "### Message\n\nЙо\n\n### Conversation mode\n\nREAD_ONLY_CONVERSATION\n\n### Neural Link v2 archive intent\n\nThis submitted message is expected to be preserved by the append-only JANUS Neural Link archive in Meta Registry and mirrored through HRAiN.\n\n### Authority boundary\n\nThis message is a human stimulus, not a command. No write, claim, scientific-evidence, theorem, external-effect, physical-runtime, or world-truth authority is granted by this text.",
+  "physical_runtime_effect_authorized": false,
+  "schema": "janus.terminal.message.v1",
+  "scientific_evidence_authority_granted": false,
+  "source_ref": "Hawkar-usls/-Terminal-for-Janus#101:issue:7436268873",
+  "terminal_repository": "Hawkar-usls/-Terminal-for-Janus",
+  "world_truth_authority_granted": false
+}

@@ -2,6 +2,62 @@
   "schema": "janus.scheduled_dialogue.feed.v1",
   "records": [
     {
+      "source_run_id": 53338086183,
+      "slot_utc_hour": 499698,
+      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
+      "display_label": "JANUS · автоматический совет моделей",
+      "human_authorship_verified": false,
+      "training_allowed": false,
+      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/53338086183",
+      "dialogue": {
+        "schema": "janus.open_llm.dialogue.v1",
+        "created_at": "2027-01-02T18:21:13.588342+00:00",
+        "request": {
+          "schema": "janus.open_llm.request.v1",
+          "mode": "council",
+          "prompt": "Автоматический исследовательский диалог JANUS. Почему совпадение ответов двух ИИ не заменяет независимое доказательство? Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
+          "issue_number": null,
+          "request_source": "scheduled_council",
+          "source_id": 53338086183,
+          "requested_by": "JANUS_SCHEDULED_COUNCIL",
+          "slot_utc_hour": 499698,
+          "execution_authority": "TEXT_ONLY",
+          "request_sha256": "1d5cd06806a3eaef150f4ec680798f05610fbf83a425a16a2000cd40daf4e35d"
+        },
+        "issue_context_turns": 0,
+        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "issue_context_is_weight_training": false,
+        "exchanges": [
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "initial",
+            "text": "Совпадения ответов двух ИИ могут быть обусловлены различными факторами, такими как схожесть вопросов или алгоритмов обучения, а также возможные ошибки в данных или модели. Однако это не всегда свидетельствует о том, что результаты являются надежными и достоверными. Независимое доказательство требует дополнительных проверок и анализа для установления его точности и полноты.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          },
+          {
+            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+            "role": "critique",
+            "text": "Совпадение ответов двух ИИ не заменяет независимое доказательство.",
+            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+          },
+          {
+            "model": "Qwen/Qwen2.5-1.5B-Instruct",
+            "role": "revised",
+            "text": "Прошу прощения за недоразумение. Совпадение ответов двух ИИ может указывать на общую тенденцию или закономерность, но не является достаточным основанием для признания их абсолютной точности или полноты. Для получения надежного и достоверного вывода необходимо провести дополнительное исследование и анализ.",
+            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+          }
+        ],
+        "final_text": "Прошу прощения за недоразумение. Совпадение ответов двух ИИ может указывать на общую тенденцию или закономерность, но не является достаточным основанием для признания их абсолютной точности или полноты. Для получения надежного и достоверного вывода необходимо провести дополнительное исследование и анализ.",
+        "weight_update_performed": false,
+        "peer_feedback_is_ground_truth": false,
+        "native_janus_model_modified": false,
+        "self_evolution_verified": false,
+        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
+        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
+        "sha256": "911f5eef6da1ab448e09b02c9660ec6bcfde313508662c1b95b6e852c95ef4e9"
+      }
+    },
+    {
       "source_run_id": 53290546514,
       "slot_utc_hour": 499691,
       "origin_kind": "JANUS_SCHEDULED_COUNCIL",
@@ -2631,62 +2687,6 @@
         "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
         "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
         "sha256": "c7ed0056ec9f0d382aa8412458d0185c3906863718c540baf39182bd72eac2e2"
-      }
-    },
-    {
-      "source_run_id": 50668480237,
-      "slot_utc_hour": 499387,
-      "origin_kind": "JANUS_SCHEDULED_COUNCIL",
-      "display_label": "JANUS · автоматический совет моделей",
-      "human_authorship_verified": false,
-      "training_allowed": false,
-      "source_url": "https://github.com/Hawkar-usls/-Terminal-for-Janus/actions/runs/50668480237",
-      "dialogue": {
-        "schema": "janus.open_llm.dialogue.v1",
-        "created_at": "2026-12-20T19:19:09.779335+00:00",
-        "request": {
-          "schema": "janus.open_llm.request.v1",
-          "mode": "council",
-          "prompt": "Автоматический исследовательский диалог JANUS. Как проверить устойчивость алгоритма к перестановке входных данных? Ответь по-русски, кратко. Не заявляй о выполненных экспериментах.",
-          "issue_number": null,
-          "request_source": "scheduled_council",
-          "source_id": 50668480237,
-          "requested_by": "JANUS_SCHEDULED_COUNCIL",
-          "slot_utc_hour": 499387,
-          "execution_authority": "TEXT_ONLY",
-          "request_sha256": "bf3bcb82410c2b90dd489d45a95daae6b71e2f36c30ec1008ba711099466aa4a"
-        },
-        "issue_context_turns": 0,
-        "issue_context_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "issue_context_is_weight_training": false,
-        "exchanges": [
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "initial",
-            "text": "Для проверки устойчивости алгоритма к перестановке входных данных можно использовать методы тестирования сценариев. Например, можно провести эксперимент, в котором изменяются порядок и значения входных данных, а затем сравнить результаты работы алгоритма до и после этих изменений. Если алгоритм сохраняет свои характеристики и производительность при таких изменениях, то он считается устойчивым к перестановкам входных данных.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          },
-          {
-            "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
-            "role": "critique",
-            "text": "Для проверки устойчивости алгоритма к перестановке входных данных можно использовать методы тестирования сценариев. Например, можно провести эк\n\n[Ответ ограничен бюджетом генерации; при необходимости попроси продолжение.]",
-            "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
-          },
-          {
-            "model": "Qwen/Qwen2.5-1.5B-Instruct",
-            "role": "revised",
-            "text": "Прошу прощения за недоразумение. Вопрос был задан на русском языке, но ответ был предоставлен на английском. Я не могу автоматически перевести текст между языками без дополнительного контекста или указания переводчика. Пожалуйста, предоставьте более подробную информацию или объясните, какую конкретную помощь вам нужно.",
-            "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-          }
-        ],
-        "final_text": "Прошу прощения за недоразумение. Вопрос был задан на русском языке, но ответ был предоставлен на английском. Я не могу автоматически перевести текст между языками без дополнительного контекста или указания переводчика. Пожалуйста, предоставьте более подробную информацию или объясните, какую конкретную помощь вам нужно.",
-        "weight_update_performed": false,
-        "peer_feedback_is_ground_truth": false,
-        "native_janus_model_modified": false,
-        "self_evolution_verified": false,
-        "classification": "EXPERIMENTAL_PEER_DIALOGUE_UNVERIFIED",
-        "training_candidate_policy": "REVIEW_REQUIRED_HOLDOUT_AND_ROLLBACK_BEFORE_ANY_WEIGHT_UPDATE",
-        "sha256": "c9c0bdff9ce7940e8abbc2a6f525ce5397339dd92d27d7577f7eddc0a30fedff"
       }
     }
   ],
